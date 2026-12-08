@@ -323,6 +323,7 @@ const pl=[...document.querySelectorAll('#eps audio')];
 pl.forEach((a,k)=>{const q=+a.dataset.k,key='pos'+id+'_'+q;a.src=au(eps[q][1]);
  a.onloadedmetadata=()=>{const p=S(key);if(p&&p<a.duration-3)a.currentTime=p};
  a.ontimeupdate=()=>S(key,a.currentTime);
+ a.onerror=()=>{if(a.nextElementSibling&&a.nextElementSibling.className=='aerr')return;const m=document.createElement('p');m.className='aerr mu';m.style.color='#ff8a8a';const u=au(eps[q][1]);m.innerHTML='تعذّر تحميل هذا الملف. تحقق من الاتصال، وإن استمر ذلك فربما لم يُفعَّل نشر المستودع بعد. <a href="'+u+'" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">اضغط لفتح الملف مباشرة</a>';a.after(m)};
  a.onplay=()=>pl.forEach(o=>{if(o!==a)o.pause()});
  a.onended=()=>{S(key,0);const n=pl[k+1];if(n){n.play().catch(()=>{})}}});
 go('lesson')}
