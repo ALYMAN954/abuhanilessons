@@ -94,15 +94,12 @@ input,select{font-family:inherit;font-size:16px;padding:10px 14px;border-radius:
 <section class="pg" id="index">
 <h2>الفهرس العام</h2><p class="mu">اختر مادة للبدء</p>
 <div class="grid" id="topics"></div>
-<div class="card"><h2>اختبار شامل</h2><p class="mu">يشمل جميع المواد. اختر المستوى:</p>
-<div class="row"><select id="lvAll"></select><button class="btn" onclick="startAll()">ابدأ الاختبار الشامل</button></div></div>
 <div class="grid"><div class="card tile soon"><div class="e">📚</div><b>المكتبة</b><span class="mu">كتب الشيخ — قريبًا</span></div>
 <div class="card tile soon"><div class="e">📝</div><b>المقالات</b><span class="mu">مقالات الشيخ — قريبًا</span></div></div>
 </section>
 
 <section class="pg" id="topic"></section>
 <section class="pg" id="lesson"></section>
-<section class="pg" id="quiz"></section>
 </main>
 
 <div id="msg"><div class="card"><span class="tag" id="mk"></span><p class="t" id="mt"></p><p class="mu" id="ms"></p>
@@ -111,7 +108,6 @@ input,select{font-family:inherit;font-size:16px;padding:10px 14px;border-radius:
 <script>
 const $=s=>document.querySelector(s);
 const S=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
-const LV=['مبتدئ','متوسط','متقدم'];
 /* ===================================================================
    [1] أماكن الصوت (مستودعات GitHub Pages). لكل مستودع اسم قصير.
    بعد إنشاء مستودع جديد أضف سطرًا هنا بنفس النمط.
@@ -131,11 +127,8 @@ const au=u=>{const m=/^(\w+):(?!\/)(.*)$/.exec(u);return m&&BASES[m[1]]?BASES[m[
    =================================================================== */
 const T=[
 {n:'العقيدة',e:'🌙',u:'دروس',intro:'باب العقيدة: شروحات ودروس الشيخ في أصول الاعتقاد. [يُستبدل بتعريف عام معتمد]',L:[
- {t:'مدخل إلى العقيدة الإسلامية',tg:['https://t.me/shikhabuhani/78','https://t.me/shikhabuhani/79','https://t.me/shikhabuhani/80','https://t.me/shikhabuhani/81','https://t.me/shikhabuhani/82','https://t.me/shikhabuhani/83','https://t.me/shikhabuhani/86','https://t.me/shikhabuhani/87','https://t.me/shikhabuhani/88','https://t.me/shikhabuhani/89','https://t.me/shikhabuhani/90','https://t.me/shikhabuhani/91','https://t.me/shikhabuhani/93','https://t.me/shikhabuhani/94','https://t.me/shikhabuhani/95','https://t.me/shikhabuhani/96','https://t.me/shikhabuhani/97','https://t.me/shikhabuhani/98','https://t.me/shikhabuhani/99','https://t.me/shikhabuhani/100','https://t.me/shikhabuhani/101'],yt:'',intro:'تعريف عام بالدرس: [يُستبدل]',q:[
-  ['كم عدد أركان الإيمان؟',['أربعة','خمسة','ستة','سبعة'],2,0],
-  ['أيٌّ مما يلي ليس من أركان الإيمان؟',['الإيمان بالملائكة','الإيمان بالرسل','الحج','الإيمان بالقدر'],2,0],
-  ['أقسام التوحيد المشهورة ثلاثة، فهي:',['الربوبية والألوهية والأسماء والصفات','الصلاة والزكاة والصيام','الإيمان والإسلام والإحسان','الخوف والرجاء والمحبة'],0,1]]},
- {t:'شرح ثلاثة الأصول',tg:'',yt:'',intro:'تعريف عام بالدرس: [يُستبدل]',q:[]},
+ {t:'مدخل إلى العقيدة الإسلامية',tg:['https://t.me/shikhabuhani/78','https://t.me/shikhabuhani/79','https://t.me/shikhabuhani/80','https://t.me/shikhabuhani/81','https://t.me/shikhabuhani/82','https://t.me/shikhabuhani/83','https://t.me/shikhabuhani/86','https://t.me/shikhabuhani/87','https://t.me/shikhabuhani/88','https://t.me/shikhabuhani/89','https://t.me/shikhabuhani/90','https://t.me/shikhabuhani/91','https://t.me/shikhabuhani/93','https://t.me/shikhabuhani/94','https://t.me/shikhabuhani/95','https://t.me/shikhabuhani/96','https://t.me/shikhabuhani/97','https://t.me/shikhabuhani/98','https://t.me/shikhabuhani/99','https://t.me/shikhabuhani/100','https://t.me/shikhabuhani/101'],yt:'',intro:'تعريف عام بالدرس: [يُستبدل]'},
+ {t:'شرح ثلاثة الأصول',tg:'',yt:'',intro:'تعريف عام بالدرس: [يُستبدل]'},
  {t:'التعليقات الرضية على الحائية',tg:'',yt:'',audio:[
   ['الحلقة 1 — الجزء الأول','p1:audio/01-1.mp3'],
   ['الحلقة 1 — الجزء الثاني','p1:audio/01-2.mp3'],
@@ -164,7 +157,7 @@ const T=[
   ['الحلقة 24','p1:audio/24.mp3'],
   ['الحلقة 25','p1:audio/25.mp3'],
   ['الحلقة 26','p1:audio/26.mp3']
- ],intro:'تعريف عام بالدرس: [يُستبدل]',q:[]},
+ ],intro:'تعريف عام بالدرس: [يُستبدل]'},
  {t:'شرح القواعد المثلى',tg:'',yt:'',audio:[
   ['الحلقة 1','p2:audio/01.mp3'],
   ['الحلقة 2','p2:audio/02.mp3'],
@@ -201,19 +194,16 @@ const T=[
   ['الحلقة 32','p2:audio/32.mp3'],
   ['الحلقة 33 — الجزء الأول','p2:audio/33-1.mp3'],
   ['الحلقة 33 — الجزء الثاني','p2:audio/33-2.mp3']
- ],intro:'تعريف عام بالدرس: [يُستبدل]',q:[]},
- {t:'مقدمات في الاعتقاد',tg:'',yt:'',intro:'تعريف عام بالدرس: [يُستبدل]',q:[
-  ['أعظم الذنوب عند الله:',['الشرك','السرقة','الغيبة','ترك النافلة'],0,0],
-  ['معنى توحيد الألوهية:',['إفراد الله بالعبادة','الإقرار بأن الله خالق','إثبات الصفات','الإيمان باليوم الآخر'],0,1],
-  ['حكم الشرك الأكبر:',['يخرج من الملة','معصية صغيرة','مكروه','مباح'],0,2]]},
- {t:'سلسلة ما لا يسع المسلم جهله',tg:'',yt:'',intro:'تعريف عام بالسلسلة: [يُستبدل]',q:[]},
- {t:'تتمة سلسلة ما لا يسع المسلم جهله',tg:'',yt:'',intro:'تتمة السلسلة السابقة: [يُستبدل]',q:[]},
- {t:'شرح العقيدة الواسطية — القسم الأول',tg:'',yt:'',intro:'شرحها الشيخ وفقه الله في مركز الإمام الألباني رحمه الله، وكانت على قسمين. هذا هو القسم الأول.',q:[]},
- {t:'شرح العقيدة الواسطية — القسم الثاني',tg:'',yt:'',intro:'القسم الثاني من شرح العقيدة الواسطية في مركز الإمام الألباني رحمه الله.',q:[]}]},
+ ],intro:'تعريف عام بالدرس: [يُستبدل]'},
+ {t:'مقدمات في الاعتقاد',tg:'',yt:'',intro:'تعريف عام بالدرس: [يُستبدل]'},
+ {t:'سلسلة ما لا يسع المسلم جهله',tg:'',yt:'',intro:'تعريف عام بالسلسلة: [يُستبدل]'},
+ {t:'تتمة سلسلة ما لا يسع المسلم جهله',tg:'',yt:'',intro:'تتمة السلسلة السابقة: [يُستبدل]'},
+ {t:'شرح العقيدة الواسطية — القسم الأول',tg:'',yt:'',intro:'شرحها الشيخ وفقه الله في مركز الإمام الألباني رحمه الله، وكانت على قسمين. هذا هو القسم الأول.'},
+ {t:'شرح العقيدة الواسطية — القسم الثاني',tg:'',yt:'',intro:'القسم الثاني من شرح العقيدة الواسطية في مركز الإمام الألباني رحمه الله.'}]},
 {n:'كلمات نيرات فيما وافق المناسبات',e:'✨',u:'كلمات',intro:'كلمات ألقاها الشيخ في مناسبات متعددة. [يُستبدل بتعريف معتمد]',L:[
- {t:'كلمة للشيخ حول أحكام الشتاء',tg:'',yt:'',intro:'كلمة في أحكام الشتاء. [يُستبدل]',q:[]},
- {t:'كلام حول نزول المطر وسماع صوت الرعد',tg:'',yt:'',intro:'كلام حول نزول المطر وسماع صوت الرعد. [يُستبدل]',q:[]},
- {t:'فضل ذكر النبي صلى الله عليه وسلم ومكانته عند رب العزة جل جلاله',tg:'',yt:'',intro:'كلمة في فضل ذكر النبي صلى الله عليه وسلم ومكانته. [يُستبدل]',q:[]}]}
+ {t:'كلمة للشيخ حول أحكام الشتاء',tg:'',yt:'',intro:'كلمة في أحكام الشتاء. [يُستبدل]'},
+ {t:'كلام حول نزول المطر وسماع صوت الرعد',tg:'',yt:'',intro:'كلام حول نزول المطر وسماع صوت الرعد. [يُستبدل]'},
+ {t:'فضل ذكر النبي صلى الله عليه وسلم ومكانته عند رب العزة جل جلاله',tg:'',yt:'',intro:'كلمة في فضل ذكر النبي صلى الله عليه وسلم ومكانته. [يُستبدل]'}]}
 ];
 /* ===== الرسائل: آيات بالسورة والآية، أحاديث بالمرجع ===== */
 const M=[
@@ -237,13 +227,12 @@ let cur={};
 /* ===== التنقل: زر الرجوع في الجوال والمتصفح يرجع للصفحة السابقة داخل التطبيق ===== */
 let _np=false,lessonKey='';
 function show(id){document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==id));scrollTo({top:0,behavior:'smooth'})}
-function go(id){show(id);if(_np)return;const st={id,t:cur.t,l:cur.l};
- if(history.state&&history.state.id=='quiz'&&id=='quiz')history.replaceState(st,'');else history.pushState(st,'')}
+function go(id){show(id);if(_np)return;history.pushState({id,t:cur.t,l:cur.l},'')}
 history.replaceState({id:'home'},'');
 addEventListener('popstate',e=>{const st=e.state||{id:'home'};_np=true;
  try{if(st.id=='topic')openTopic(st.t);
  else if(st.id=='lesson'){if(lessonKey==st.t+'_'+st.l)show('lesson');else openLesson(st.t,st.l)}
- else if(st.id=='quiz')show('home');
+
  else show(st.id)}finally{_np=false}});
 function theme(){const r=document.documentElement,d=r.dataset.theme=='dark'?'light':'dark';r.dataset.theme=d;$('#tm').textContent=d=='dark'?'🌙':'☀️';S('th',d)}
 const AC={gold:'#d4af37',emerald:'#1fa97a',sapphire:'#3b82f6',rose:'#d6537a',amber:'#e0802b'};
@@ -253,21 +242,18 @@ if(S('th')&&S('th')!=document.documentElement.dataset.theme)theme();if(S('ac'))a
 function msg(manual){let seen=S('seen')||[],p=M.map((_,i)=>i).filter(i=>!seen.includes(i));if(!p.length){seen=[];p=M.map((_,i)=>i)}
 const i=p[Math.floor(Math.random()*p.length)];seen.push(i);S('seen',seen);const m=M[i];
 $('#mk').textContent=m[0];$('#mt').textContent=m[1];$('#ms').textContent=m[2];$('#msg').classList.add('on')}
-const lvOpts='<option value="-1">كل المستويات</option>'+LV.map((l,i)=>`<option value="${i}">${l}</option>`).join('');
-$('#lvAll').innerHTML=lvOpts;
 $('#topics').innerHTML=T.map((t,i)=>`<div class="card tile" onclick="openTopic(${i})"><div class="e">${t.e}</div><b>${t.n}</b><span class="mu">${t.L.length} ${t.u}</span></div>`).join('');
 function openTopic(i){const t=T[i];cur.t=i;
 $('#topic').innerHTML=`<h2>${t.e} ${t.n}</h2><div class="card"><p>${t.intro}</p></div>`+
 t.L.map((l,j)=>`<div class="card lsn" onclick="openLesson(${i},${j})"><span class="n">${j+1}</span><b>${l.t}</b></div>`).join('')+
-`<div class="card"><h2>اختبار المادة</h2><div class="row"><select id="lvT">${lvOpts}</select><button class="btn" onclick="startTopic(${i})">ابدأ اختبار ${t.n}</button></div></div>
-<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('topic')}
+`<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('topic')}
 function openLesson(i,j){const l=T[i].L[j],id=i+'_'+j;cur={t:i,l:j};lessonKey=id;
 const eps=[].concat(l.audio||[]).map((e,k,a)=>Array.isArray(e)?e:[a.length>1?'الحلقة '+(k+1):'',e]);
 $('#lesson').innerHTML=`<h2>${l.t}</h2><div class="card"><p>${l.intro}</p></div>
 <div class="card"><b>🎧 الاستماع</b>${eps.length?`<div id="eps">${eps.map((e,k)=>`<div class="ep2">${eps.length>1||e[0]?`<b>${e[0]}</b>`:''}${e[1]?`<audio controls preload="none" data-k="${k}"></audio>`:`<p class="mu">نعتذر، هذه الحلقة غير متوفرة حاليًا.</p>`}</div>`).join('')}</div><p class="mu">يتذكر التطبيق موضع توقفك ويكمل منه لاحقًا.</p>`:''}
 ${eps.length?'':[].concat(l.tg||[]).map((u,k,a)=>`<div class="ep"><span class="n">${k+1}</span><b>${a.length>1?'الحلقة '+(k+1):'تيليجرام'}</b><button class="btn o" onclick="emb(this,'${u}')">▶ تشغيل هنا</button><a class="btn" target="_blank" rel="noopener" href="${u}">✈️ فتح في تيليجرام</a></div>`).join('')}${l.yt?`<div class="row"><a class="btn" target="_blank" rel="noopener" href="${l.yt}">▶️ شاهد على يوتيوب</a></div>`:''}
 ${(eps.length||l.tg||l.yt)?'':'<p class="mu">رابط الصوت أو المقطع سيُضاف هنا قريبًا.</p>'}</div>
-<div class="row">${l.q.length?`<button class="btn" onclick="startLesson(${i},${j})">اختبار الدرس</button>`:`<button class="btn o" disabled>الاختبار قريبًا</button>`}<button class="btn o" onclick="openTopic(${i})">→ ${T[i].n}</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;
+<div class="row"><button class="btn o" onclick="openTopic(${i})">→ ${T[i].n}</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;
 const pl=[...document.querySelectorAll('#eps audio')];
 pl.forEach((a,k)=>{const q=+a.dataset.k,key='pos'+id+'_'+q;a.src=au(eps[q][1]);
  a.onloadedmetadata=()=>{const p=S(key);if(p&&p<a.duration-3)a.currentTime=p};
@@ -276,50 +262,10 @@ pl.forEach((a,k)=>{const q=+a.dataset.k,key='pos'+id+'_'+q;a.src=au(eps[q][1]);
  a.onended=()=>{S(key,0);const n=pl[k+1];if(n){n.play().catch(()=>{})}}});
 go('lesson')}
 function emb(b,u){const r=b.parentNode,n=r.nextElementSibling;if(n&&n.tagName=='IFRAME'){n.remove();return}const f=document.createElement('iframe');f.src=u+'?embed=1&mode=tme';f.loading='lazy';f.style.cssText='width:100%;height:260px;border:0;border-radius:14px;margin:6px 0';r.after(f)}
-/* ===== الاختبارات ===== */
-const sh=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
-const flt=(qs,lv)=>qs.filter(q=>lv<0||q[3]==lv);
-function begin(qs,title,back){if(!qs.length){alert('لا توجد أسئلة متاحة بعد.');return}cur.qz={qs:sh(qs),title,back,a:[],i:0};ask()}
-function startLesson(i,j){begin(T[i].L[j].q,'اختبار: '+T[i].L[j].t,`openLesson(${i},${j})`)}
-function startTopic(i){begin(flt(T[i].L.flatMap(l=>l.q),+$('#lvT').value),'اختبار مادة '+T[i].n,`openTopic(${i})`)}
-function startAll(){begin(flt(T.flatMap(t=>t.L.flatMap(l=>l.q)),+$('#lvAll').value),'الاختبار الشامل',"go('index')")}
-function ask(){const z=cur.qz,q=z.qs[z.i];
-$('#quiz').innerHTML=`<h2>${z.title}</h2><div class="bar"><i style="width:${z.i/z.qs.length*100}%"></i></div>
-<div class="card"><span class="tag">${LV[q[3]]}</span> <span class="mu">سؤال ${z.i+1} من ${z.qs.length}</span><p style="font-size:20px">${q[0]}</p>
-${q[1].map((o,k)=>`<button class="opt" onclick="pick(${k})">${o}</button>`).join('')}</div>`;go('quiz')}
-function pick(k){const z=cur.qz;z.a.push(k);z.i++;z.i<z.qs.length?ask():done()}
-function done(){const z=cur.qz;let s=0;z.qs.forEach((q,i)=>{if(z.a[i]==q[2])s++});const p=Math.round(s/z.qs.length*100);
-$('#quiz').innerHTML=`<h2>النتيجة</h2><div class="card" style="text-align:center"><div class="score">${s} / ${z.qs.length}</div><p>${p>=80?'ما شاء الله، أحسنت! 🌟':p>=50?'جيد، واصل المراجعة 💪':'لا بأس، أعد الاستماع وحاول مجددًا 🌱'}</p>
-<input id="nm" placeholder="اسم الطالب (اختياري)" value="${S('nm')||''}" oninput="S('nm',this.value)"></div>
-<h2>مراجعة الإجابات</h2>`+z.qs.map((q,i)=>{const ok=z.a[i]==q[2];return `<div class="card q"><p><b>${i+1}. ${q[0]}</b></p>
-<div class="opt ${ok?'ok':'bad'}">${ok?'✅':'❌'} إجابتك: ${q[1][z.a[i]]}</div>${ok?'':`<div class="opt ok">✔ الصحيح: ${q[1][q[2]]}</div>`}</div>`}).join('')+
-`<div class="row"><button class="btn" onclick="begin(cur.qz.qs,cur.qz.title,cur.qz.back)">إعادة الاختبار</button><button class="btn o" onclick="${z.back}">رجوع</button></div>`;go('quiz')}
 /* خلفية جسيمات سينمائية */
 (function(){const c=$('#fx'),x=c.getContext('2d');let w,h,P=[];function rs(){w=c.width=innerWidth;h=c.height=innerHeight}rs();addEventListener('resize',rs);
 for(let i=0;i<60;i++)P.push({x:Math.random()*2000,y:Math.random()*2000,r:Math.random()*1.8+.4,v:Math.random()*.25+.05});
 (function f(){x.clearRect(0,0,w,h);x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--ac2');P.forEach(p=>{p.y-=p.v;if(p.y<0)p.y=h;x.globalAlpha=.5;x.beginPath();x.arc(p.x%w,p.y,p.r,0,7);x.fill()});requestAnimationFrame(f)})()})();
-/* ===== صوت الافتتاح ===== */
-const INTRO={src:'intro.mp3',vol:.7,fade:1.2,max:7}; // max = أقصى مدة بالثواني
-(function(){
-  if(S('introOff'))return;
-  const a=new Audio(INTRO.src);a.volume=0;a.preload='auto';
-  let started=false,t;
-  function fade(to,sec,cb){
-    clearInterval(t);const from=a.volume,st=Date.now();
-    t=setInterval(()=>{const k=Math.min((Date.now()-st)/(sec*1000),1);
-      a.volume=from+(to-from)*k;if(k>=1){clearInterval(t);cb&&cb()}},50)}
-  function play(){
-    if(started)return;started=true;
-    a.play().then(()=>{
-      fade(INTRO.vol,INTRO.fade);
-      setTimeout(()=>fade(0,INTRO.fade,()=>a.pause()),(INTRO.max-INTRO.fade)*1000);
-    }).catch(()=>{started=false});
-  }
-  play(); // يحاول مباشرة
-  // المتصفحات تمنع الصوت التلقائي، فإن فشل يبدأ عند أول لمسة
-  ['pointerdown','touchstart','keydown'].forEach(ev=>
-    addEventListener(ev,play,{once:true,passive:true}));
-})();
 setTimeout(()=>msg(),1200);
 </script>
 </body>
