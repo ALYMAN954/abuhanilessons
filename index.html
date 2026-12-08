@@ -345,10 +345,11 @@ go('lesson')}
 function emb(b,u){const r=b.parentNode,n=r.nextElementSibling;if(n&&n.tagName=='IFRAME'){n.remove();return}const f=document.createElement('iframe');f.src=u+'?embed=1&mode=tme';f.loading='lazy';f.style.cssText='width:100%;height:260px;border:0;border-radius:14px;margin:6px 0';r.after(f)}
 /* ===== كتب الشيخ: أضف كتابًا جديدًا بسطر في هذه القائمة، وضع ملف PDF في مجلد books ===== */
 const BOOKS=[
- {t:'تلخيص المختصر الحثيث',d:'تلخيص لكتاب «المختصر الحثيث في بيان أصول منهج السلف أصحاب الحديث في تلقي الدين وفهمه والعمل به والدعوة إليه» للشيخ عيسى مال الله فرج، لخّصه الشيخ أبو هاني حفظه الله.',f:'books/talkhis-mukhtasar-hathith.pdf',p:66,mb:1.2}
+ {t:'تلخيص المختصر الحثيث',d:'تلخيص لكتاب «المختصر الحثيث في بيان أصول منهج السلف أصحاب الحديث في تلقي الدين وفهمه والعمل به والدعوة إليه» للشيخ عيسى مال الله فرج، لخّصه الشيخ أبو هاني حفظه الله.',f:'books/talkhis-mukhtasar-hathith.pdf',p:66,mb:1.2},
+ {t:'برهان البيان بتحقيق أن العمل من الإيمان',d:'',f:'books/burhan-al-bayan.pdf',p:348,mb:7.3}
 ];
 function openBooks(){cur={};
- $('#books').innerHTML=`<h2>📚 كتب الشيخ</h2>`+BOOKS.map(b=>`<div class="card"><b>${b.t}</b><p class="mu">${b.d}</p><p class="mu">${b.p} صفحة • PDF • ${b.mb} ميغابايت</p><div class="row"><a class="btn" href="${b.f}" target="_blank" rel="noopener">📖 قراءة</a><a class="btn o" href="${b.f}" download>⬇️ تحميل</a></div></div>`).join('')+`<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('books')}
+ $('#books').innerHTML=`<h2>📚 كتب الشيخ</h2>`+BOOKS.map(b=>`<div class="card"><b>${b.t}</b>${b.d?`<p class="mu">${b.d}</p>`:''}<p class="mu">${b.p} صفحة • PDF • ${b.mb} ميغابايت</p><div class="row"><a class="btn" href="${b.f}" target="_blank" rel="noopener">📖 قراءة</a><a class="btn o" href="${b.f}" download>⬇️ تحميل</a></div></div>`).join('')+`<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('books')}
 /* ===== المقالات: تُقرأ من ملف articles.json ===== */
 let ART=null;
 const nz=t=>String(t).replace(/[ً-ْٰـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
