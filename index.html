@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>تراث الشيخ أبي هاني الشطرات</title>
-<meta name="description" content="دروس ومحاضرات الشيخ أبي هاني لافي بن يوسف الشطرات حفظه الله">
+<title>دروس وكلمات ومقالات للشيخ أبي هاني الشطرات</title>
+<meta name="description" content="دروس وكلمات ومقالات للشيخ أبي هاني الشطرات حفظه الله">
 <meta name="theme-color" content="#070b14">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="تراث الشيخ">
+<meta name="apple-mobile-web-app-title" content="الشيخ أبو هاني">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -67,9 +67,13 @@ input,select{font-family:inherit;font-size:16px;padding:10px 14px;border-radius:
 #msg .card{max-width:520px;text-align:center;background:var(--bg);animation:up .7s;box-shadow:0 0 80px color-mix(in srgb,var(--ac) 40%,transparent)}
 #msg .t{font-family:Amiri,serif;font-size:25px;line-height:2.1;color:var(--tx)}
 .tag{display:inline-block;padding:2px 12px;border-radius:20px;background:var(--ac);color:var(--on);font-size:13px;font-weight:700}
+.art{font-family:Amiri,serif;font-size:var(--fs,21px);line-height:2.25;padding:22px 20px}.art p{margin:.85em 0;text-align:justify;text-justify:inter-word}
+#prog{position:fixed;top:0;inset-inline:0;height:3px;z-index:60;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));display:none}
+.gcard{border-inline-start:4px solid var(--ac)}.lsn>div{flex:1;min-width:0}.lsn b{line-height:1.7}
 </style>
 </head>
 <body>
+<div id="prog"></div>
 <canvas id="fx"></canvas>
 <header>
 <button class="ib" onclick="go('home')" aria-label="الرئيسية">🏠 الرئيسية</button>
@@ -83,7 +87,7 @@ input,select{font-family:inherit;font-size:16px;padding:10px 14px;border-radius:
 <div class="hero">
 <div class="ring"><span>🕌</span></div>
 <p class="mu">بسم الله الرحمن الرحيم</p>
-<h1>تراث الشيخ أبي هاني<br>لافي بن يوسف الشطرات</h1>
+<h1>دروس وكلمات ومقالات<br>للشيخ أبي هاني الشطرات</h1>
 <p class="mu">حفظه الله ونفع بعلمه</p>
 </div>
 <div class="card"><h2>نبذة عن الشيخ</h2>
@@ -95,11 +99,14 @@ input,select{font-family:inherit;font-size:16px;padding:10px 14px;border-radius:
 <h2>الفهرس العام</h2><p class="mu">اختر مادة للبدء</p>
 <div class="grid" id="topics"></div>
 <div class="grid"><div class="card tile soon"><div class="e">📚</div><b>المكتبة</b><span class="mu">كتب الشيخ — قريبًا</span></div>
-<div class="card tile soon"><div class="e">📝</div><b>المقالات</b><span class="mu">مقالات الشيخ — قريبًا</span></div></div>
+<div class="card tile" onclick="openArticles()"><div class="e">📝</div><b>المقالات</b><span class="mu">مقالات الشيخ</span></div></div>
 </section>
 
 <section class="pg" id="topic"></section>
 <section class="pg" id="lesson"></section>
+<section class="pg" id="articles"></section>
+<section class="pg" id="artgroup"></section>
+<section class="pg" id="article"></section>
 </main>
 
 <div id="msg"><div class="card"><span class="tag" id="mk"></span><p class="t" id="mt"></p><p class="mu" id="ms"></p>
@@ -226,13 +233,16 @@ const M=[
 let cur={};
 /* ===== التنقل: زر الرجوع في الجوال والمتصفح يرجع للصفحة السابقة داخل التطبيق ===== */
 let _np=false,lessonKey='';
-function show(id){document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==id));scrollTo({top:0,behavior:'smooth'})}
-function go(id){show(id);if(_np)return;history.pushState({id,t:cur.t,l:cur.l},'')}
+function show(id){document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==id));$('#prog').style.display=id=='article'?'block':'none';scrollTo({top:0,behavior:'smooth'})}
+function go(id){show(id);if(_np)return;history.pushState({id,...cur},'')}
 history.replaceState({id:'home'},'');
 addEventListener('popstate',e=>{const st=e.state||{id:'home'};_np=true;
  try{if(st.id=='topic')openTopic(st.t);
  else if(st.id=='lesson'){if(lessonKey==st.t+'_'+st.l)show('lesson');else openLesson(st.t,st.l)}
 
+ else if(st.id=='articles')openArticles();
+ else if(st.id=='artgroup')openGroup(st.a);
+ else if(st.id=='article')openArticle(st.a,st.p);
  else show(st.id)}finally{_np=false}});
 function theme(){const r=document.documentElement,d=r.dataset.theme=='dark'?'light':'dark';r.dataset.theme=d;$('#tm').textContent=d=='dark'?'🌙':'☀️';S('th',d)}
 const AC={gold:'#d4af37',emerald:'#1fa97a',sapphire:'#3b82f6',rose:'#d6537a',amber:'#e0802b'};
@@ -262,6 +272,31 @@ pl.forEach((a,k)=>{const q=+a.dataset.k,key='pos'+id+'_'+q;a.src=au(eps[q][1]);
  a.onended=()=>{S(key,0);const n=pl[k+1];if(n){n.play().catch(()=>{})}}});
 go('lesson')}
 function emb(b,u){const r=b.parentNode,n=r.nextElementSibling;if(n&&n.tagName=='IFRAME'){n.remove();return}const f=document.createElement('iframe');f.src=u+'?embed=1&mode=tme';f.loading='lazy';f.style.cssText='width:100%;height:260px;border:0;border-radius:14px;margin:6px 0';r.after(f)}
+/* ===== المقالات: تُقرأ من ملف articles.json ===== */
+let ART=null;
+const nz=t=>String(t).replace(/[ً-ْٰـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+async function loadArt(){if(ART)return ART;try{const r=await fetch('articles.json');if(!r.ok)throw 0;ART=await r.json()}catch(e){return null}return ART}
+async function openArticles(){cur={};const d=await loadArt();
+ if(!d){$('#articles').innerHTML=`<h2>📝 المقالات</h2><div class="card"><p>تعذّر تحميل المقالات. تحقق من الاتصال بالإنترنت ثم حاول مرة أخرى.</p></div><div class="row"><button class="btn" onclick="openArticles()">إعادة المحاولة</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('articles');return}
+ const n=d.reduce((s,x)=>s+(x.parts?x.parts.length:1),0);
+ $('#articles').innerHTML=`<h2>📝 مقالات الشيخ</h2><p class="mu">${n} مقالة، منها ${d.filter(x=>x.parts).length} مجموعات مقالات</p><input id="asq" placeholder="ابحث في عناوين المقالات" oninput="artFilter()" style="width:100%;margin:6px 0 10px"><div id="alist"></div><div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;
+ artFilter();go('articles')}
+function artFilter(){const q=nz(($('#asq')||{}).value||'').trim();
+ $('#alist').innerHTML=ART.map((x,i)=>({x,i})).filter(({x})=>!q||nz(x.title).includes(q)||(x.parts||[]).some(p=>nz(p.title).includes(q))).map(({x,i})=>x.parts?
+ `<div class="card lsn gcard" onclick="openGroup(${i})"><span class="n">${x.parts.length}</span><div><span class="tag">مجموعة مقالات (${x.parts.length})</span><b style="display:block;margin-top:6px">مجموعة مقالات في «${x.title}»</b></div></div>`:
+ `<div class="card lsn" onclick="openArticle(${i},-1)"><span class="n">📄</span><div><b>${x.title}</b><span class="mu" style="display:block">قراءة نحو ${x.mins} دقيقة</span></div></div>`).join('')||'<p class="mu">لا توجد نتائج.</p>'}
+function openGroup(i){const g=ART[i];cur={a:i};
+ $('#artgroup').innerHTML=`<h2>${g.title}</h2><div class="card"><p>مجموعة مقالات في «${g.title}»، عددها ${g.parts.length}. الأفضل قراءتها بالترتيب.</p></div>`+
+ g.parts.map((p,j)=>`<div class="card lsn" onclick="openArticle(${i},${j})"><span class="n">${j+1}</span><div><b>${p.label}</b><span class="mu" style="display:block">قراءة نحو ${p.mins} دقيقة</span></div></div>`).join('')+
+ `<div class="row"><button class="btn o" onclick="openArticles()">→ المقالات</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('artgroup')}
+function openArticle(i,j){const x=ART[i],g=j>=0,a=g?x.parts[j]:x;cur={a:i,p:j};const fs=S('fs')||21;
+ const nav=g?`${j>0?`<button class="btn o" onclick="openArticle(${i},${j-1})">→ السابقة</button>`:''}${j<x.parts.length-1?`<button class="btn" onclick="openArticle(${i},${j+1})">التالية ←</button>`:''}`:'';
+ $('#article').innerHTML=`<span class="tag">${g?'مجموعة مقالات — '+a.label:'مقالة'}</span><h2 style="margin-top:10px">${a.title}</h2><p class="mu">قراءة نحو ${a.mins} دقيقة</p>
+<div class="row"><button class="btn o" onclick="artFs(-2)" aria-label="تصغير الخط">أ −</button><button class="btn o" onclick="artFs(2)" aria-label="تكبير الخط">أ +</button></div>
+<div class="card art" id="abody" style="--fs:${fs}px">${a.html}</div>
+<div class="row">${nav}<button class="btn o" onclick="${g?`openGroup(${i})`:'openArticles()'}">→ ${g?'المجموعة':'المقالات'}</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('article')}
+function artFs(d){const v=Math.max(16,Math.min(34,(S('fs')||21)+d));S('fs',v);const b=$('#abody');if(b)b.style.setProperty('--fs',v+'px')}
+addEventListener('scroll',()=>{const h=document.documentElement.scrollHeight-innerHeight;$('#prog').style.width=(h>0?Math.min(100,scrollY/h*100):0)+'%'},{passive:true});
 /* خلفية جسيمات سينمائية */
 (function(){const c=$('#fx'),x=c.getContext('2d');let w,h,P=[];function rs(){w=c.width=innerWidth;h=c.height=innerHeight}rs();addEventListener('resize',rs);
 for(let i=0;i<60;i++)P.push({x:Math.random()*2000,y:Math.random()*2000,r:Math.random()*1.8+.4,v:Math.random()*.25+.05});
