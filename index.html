@@ -134,7 +134,7 @@ const au=u=>{const m=/^(\w+):(?!\/)(.*)$/.exec(u);return m&&BASES[m[1]]?BASES[m[
    حلقة غير متوفرة: اترك مسارها فارغًا فتظهر رسالة اعتذار:  ['الحلقة 7','']
    =================================================================== */
 const T=[
-{n:'العقيدة',e:'🌙',u:'دروس',intro:'باب العقيدة: شروحات ودروس الشيخ في أصول الاعتقاد. [يُستبدل بتعريف عام معتمد]',L:[
+{n:'الشروح العلمية',e:'🌙',u:'',intro:'شروح الشيخ ودروسه العلمية في العقيدة وأصول منهج السلف.',L:[
  {t:'مدخل إلى العقيدة الإسلامية',tg:'',yt:'',audio:[
   ['الدرس 1','p3:audio/madkhal-01.mp3'],
   ['الدرس 2','p3:audio/madkhal-02.mp3'],
@@ -307,7 +307,7 @@ if(S('th')&&S('th')!=document.documentElement.dataset.theme)theme();if(S('ac'))a
 function msg(manual){let seen=S('seen')||[],p=M.map((_,i)=>i).filter(i=>!seen.includes(i));if(!p.length){seen=[];p=M.map((_,i)=>i)}
 const i=p[Math.floor(Math.random()*p.length)];seen.push(i);S('seen',seen);const m=M[i];
 $('#mk').textContent=m[0];$('#mt').textContent=m[1];$('#ms').textContent=m[2];$('#msg').classList.add('on')}
-$('#topics').innerHTML=T.map((t,i)=>`<div class="card tile" onclick="openTopic(${i})"><div class="e">${t.e}</div><b>${t.n}</b><span class="mu">${t.L.length} ${t.u}</span></div>`).join('');
+$('#topics').innerHTML=T.map((t,i)=>`<div class="card tile" onclick="openTopic(${i})"><div class="e">${t.e}</div><b>${t.n}</b>${t.u?`<span class="mu">${t.L.length} ${t.u}</span>`:''}</div>`).join('');
 function openTopic(i){const t=T[i];cur.t=i;
 $('#topic').innerHTML=`<h2>${t.e} ${t.n}</h2><div class="card"><p>${t.intro}</p></div>`+
 t.L.map((l,j)=>`<div class="card lsn" onclick="openLesson(${i},${j})"><span class="n">${j+1}</span><b>${l.t}</b></div>`).join('')+
