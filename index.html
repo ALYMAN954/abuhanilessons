@@ -74,7 +74,7 @@ input,select{font-family:inherit;font-size:16px;padding:10px 14px;border-radius:
 .score{font-size:60px;font-weight:700;color:var(--ac2);text-align:center}
 .q{border-inline-start:4px solid var(--ac);padding-inline-start:12px;margin:16px 0}
 .tag{display:inline-block;padding:2px 12px;border-radius:20px;background:var(--ac);color:var(--on);font-size:13px;font-weight:700}
-.pc.cl{max-height:11em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}mark{background:rgba(212,175,55,.35);color:inherit;border-radius:3px;padding:0 2px}.hlp{background:rgba(212,175,55,.18);border-radius:6px;padding:4px 8px;margin-inline:-8px}.art{font-family:Amiri,serif;font-size:var(--fs,21px);line-height:2.25;padding:22px 20px}.art p{margin:.85em 0;text-align:justify;text-justify:inter-word}
+.pc.cl{max-height:11em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}mark{background:rgba(212,175,55,.35);color:inherit;border-radius:3px;padding:0 2px}.srcb{font:inherit;font-size:.7em;background:#f4ecd0;border:1px solid #d4af37;color:#5a4500;border-radius:8px;padding:2px 10px;cursor:pointer;margin:0 0 6px}.srcc{background:#fbf7e8;border:1px solid #d4af37;border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:.78em;line-height:1.9;text-align:right}.srcc,.srcc b,.srct{color:#2a2410}.srcc .mu{color:#6b5a20}.srct{margin:4px 0}.hlp{background:rgba(212,175,55,.18);border-radius:6px;padding:4px 8px;margin-inline:-8px}.art{font-family:Amiri,serif;font-size:var(--fs,21px);line-height:2.25;padding:22px 20px}.art p{margin:.85em 0;text-align:justify;text-justify:inter-word}
 #prog{position:fixed;top:0;inset-inline:0;height:3px;z-index:60;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));display:none}
 .vid{position:relative;aspect-ratio:16/9;margin:10px 0;border-radius:14px;overflow:hidden;background:#000}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vf{cursor:pointer}.vf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85}.vf .pb{position:absolute;inset:0;display:grid;place-items:center;font-size:46px;color:#fff;text-shadow:0 2px 14px #000}
@@ -375,7 +375,7 @@ const BOOKS=[
 ];
 /* ===== الدروس المفرغة: أضف تفريغًا جديدًا بسطر في هذه القائمة، وضع ملف PDF في مجلد transcripts ===== */
 const TRANS=[
- {t:'شرح الحائية مفرغًا',d:'«التعليقات الرضية في شرح الحائية» — تفريغ شرح فضيلة الشيخ أبي هاني الشطرات حفظه الله.',j:'transcripts/haiyya.json',x:'transcripts/haiyya-index.json',f:'transcripts/haiyya-tafrigh.pdf',w:'transcripts/haiyya-tafrigh.docx',p:694,mb:5.6}
+ {t:'شرح الحائية مفرغًا',d:'«التعليقات الرضية في شرح الحائية» — تفريغ شرح فضيلة الشيخ أبي هاني الشطرات حفظه الله.',j:'transcripts/haiyya.json',x:'transcripts/haiyya-index.json',s:'transcripts/haiyya-src.json',f:'transcripts/haiyya-tafrigh.pdf',w:'transcripts/haiyya-tafrigh.docx',p:694,mb:5.6}
 ];
 function openTrans(){cur={};
  $('#trans').innerHTML=`<h2>📄 الدروس المفرغة</h2><div class="card" style="border-color:var(--ac)"><p>⚠️ تنبيه: هذه التفريغات لم يراجعها الشيخ حفظه الله.</p></div>`+TRANS.map(b=>`<div class="card"><b>${b.t}</b>${b.d?`<p class="mu">${b.d}</p>`:''}<p class="mu">${b.p} صفحة • PDF • ${b.mb} ميغابايت</p><div class="row">${b.j?`<button class="btn" onclick="openTR(${TRANS.indexOf(b)})">📖 قراءة في التطبيق</button>`:''}<a class="btn o" href="${b.f}" target="_blank" rel="noopener">فتح PDF</a><a class="btn o" href="${b.f}" download>⬇️ تحميل PDF</a>${b.w?`<a class="btn o" href="${b.w}" download>📝 نسخة Word للنسخ منها</a>`:''}</div></div>`).join('')+`<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('trans')}
@@ -388,6 +388,10 @@ const tokEq=(t,w)=>{for(const p of PRE2)if(t.startsWith(p)){const r=t.slice(p.le
 const STOP=new Set(['اجمع','لي','كلام','الشيخ','عن','في','صفه','صفة','مساله','موضوع','ما','هو','هي','حكم','ماذا','قال','يقول','قاله','عند','ابحث','اريد','اعرض','كل','جميع','من','الي','و','او','وكلام','عن','هل','كيف','موقف','رايه','راي','بيان','شرح','تكلم','تحدث','ذكر','يذكر','فيه','مع','علي','على','حول','بخصوص','والصفات','وعن']);
 const TRC={},TRX={},TRN={};let TRQ=null;
 async function loadTR(i){const b=TRANS[i];if(TRC[i])return TRC[i];try{const r=await fetch(b.j);if(!r.ok)throw 0;TRC[i]=await r.json()}catch(e){return null}return TRC[i]}
+const TRS={};
+async function loadTRS(i){const b=TRANS[i];if(!b.s)return[];if(TRS[i])return TRS[i];try{const r=await fetch(b.s);if(!r.ok)throw 0;TRS[i]=await r.json()}catch(e){TRS[i]=[]}return TRS[i]}
+function srcCard(e){const ic={'حديث':'📜','أثر':'🪶','قول':'📚'}[e.kind]||'📜';return `<div class="srcc"><b>${ic} ${esc(e.kind)}${e.rawi?' — رواه '+esc(e.rawi):''}</b><div class="srct">«${esc(e.text)}»</div><div><span class="mu">المصدر:</span> ${e.src.map(esc).join('، ')}</div>${e.hk?`<div><span class="mu">الحكم:</span> ${esc(e.hk)}</div>`:''}${e.note?`<div class="mu">ملاحظة: ${esc(e.note)}</div>`:''}<div class="mu" style="font-size:.85em">نُقل من الموسوعة الحديثية (الدرر السنية)؛ والنقل مقابلة نصية وليس حكمًا من التطبيق.</div></div>`}
+function srcTog(b){const c=b.nextElementSibling;const o=c.hidden;c.hidden=!o;b.setAttribute('aria-expanded',o)}
 async function loadTRX(i){const b=TRANS[i];if(TRX[i])return TRX[i];try{const r=await fetch(b.x);if(!r.ok)throw 0;TRX[i]=await r.json()}catch(e){return null}return TRX[i]}
 const TREX=['اجمع كلام الشيخ عن صفة السمع','كلام الشيخ عن صفة الكلام وصفة البصر','ما موقف الشيخ من التأويل والتفويض؟','كلام الشيخ عن الصحابة','أين تكلم الشيخ عن رؤية الله؟'];
 async function openTR(i){cur={i};const d=await loadTR(i),b=TRANS[i];
@@ -402,11 +406,11 @@ async function openTR(i){cur={i};const d=await loadTR(i),b=TRANS[i];
  $('#trs').innerHTML=`<h2>📖 ${b.t}</h2><div class="card" style="border-color:var(--ac)"><p>⚠️ هذا التفريغ لم يراجعه الشيخ حفظه الله. يمكنك تحديد النص ونسخه، أو نسخ الدرس كاملًا بزر «نسخ الدرس».</p></div>`+sb+`<h3 style="margin:16px 0 8px">الدروس</h3>`+
  d.map((l,k)=>`<div class="card lsn" onclick="openTRL(${i},${k})"><span class="n">${k+1}</span><div><b>${l.t}</b></div></div>`).join('')+
  `<div class="row"><button class="btn o" onclick="openTrans()">→ الدروس المفرغة</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('trs')}
-async function openTRL(i,k,p,e){const d=await loadTR(i);if(!d)return openTR(i);cur={i,k,p,e};const l=d[k],fs=S('fs')||21;
+async function openTRL(i,k,p,e){const d=await loadTR(i);if(!d)return openTR(i);const sr=(await loadTRS(i)).filter(z=>z.l==k+1);cur={i,k,p,e};const l=d[k],fs=S('fs')||21;
  const ai=T[0].L.findIndex(z=>/الحائية/.test(z.t));
  $('#trl').innerHTML=`<span class="tag">${TRANS[i].t}</span><h2 style="margin-top:10px">${l.t}</h2>
 <div class="row"><button class="btn o" onclick="artFs(-2)" aria-label="تصغير الخط">أ −</button><button class="btn o" onclick="artFs(2)" aria-label="تكبير الخط">أ +</button><button class="btn" id="cpb" onclick="trCopy(${i},${k})">📋 نسخ الدرس</button>${ai>=0?`<button class="btn o" onclick="openLesson(0,${ai})">🎧 الاستماع للشرح</button>`:''}</div>
-<div class="card art" id="abody" style="--fs:${fs}px;user-select:text;-webkit-user-select:text">${l.p.map((x,n)=>`<p data-p="${n}"${p!=null&&n>=p&&n<=(e==null?p:e)?' class="hlp"':''}>${esc(x)}</p>`).join('')}</div>
+<div class="card art" id="abody" style="--fs:${fs}px;user-select:text;-webkit-user-select:text">${l.p.map((x,n)=>`<p data-p="${n}"${p!=null&&n>=p&&n<=(e==null?p:e)?' class="hlp"':''}>${esc(x)}</p>${sr.filter(z=>z.p==n).map(z=>`<button class="srcb" aria-expanded="false" onclick="srcTog(this)">📄 المصدر</button><div hidden>${srcCard(z)}</div>`).join('')}`).join('')}</div>
 <div class="row">${k>0?`<button class="btn o" onclick="openTRL(${i},${k-1})">→ السابق</button>`:''}${k<d.length-1?`<button class="btn" onclick="openTRL(${i},${k+1})">التالي ←</button>`:''}<button class="btn o" onclick="openTR(${i})">→ قائمة الدروس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('trl');
  if(p!=null)setTimeout(()=>{const n=$('#abody [data-p="'+p+'"]');if(n)n.scrollIntoView({block:'start'});scrollBy(0,-70)},120)}
 async function trCopy(i,k){const l=TRC[i][k];await copyText(l.t+'\n\n'+l.p.join('\n\n'),$('#cpb'),'📋 نسخ الدرس')}
