@@ -307,7 +307,11 @@ const T=[
 {n:'كلمات نيرات فيما وافق المناسبات',e:'✨',u:'كلمات',intro:'',L:[
  {t:'كلمة للشيخ حول أحكام الشتاء',tg:'',yt:'',audio:'p3:audio/shita.mp3',intro:''},
  {t:'كلام حول نزول المطر وسماع صوت الرعد',tg:'',yt:'',audio:'p3:audio/matar.mp3',intro:''},
- {t:'فضل ذكر النبي صلى الله عليه وسلم ومكانته عند رب العزة جل جلاله',tg:'',yt:'',audio:'p3:audio/fadl.mp3',intro:''}]}
+ {t:'فضل ذكر النبي صلى الله عليه وسلم ومكانته عند رب العزة جل جلاله',tg:'',yt:'',audio:'p3:audio/fadl.mp3',intro:''}]},
+{n:'لقاءات ومحاضرات',e:'🎙️',u:'مقاطع',intro:'',L:[
+ {t:'لقاء مع طلبة علم في إربد',tg:'',yt:'',vids:[['','2KQgoi94mNA']],intro:''},
+ {t:'موقف السلفية من الغلو في التكفير',tg:'',yt:'',vids:[['','k41YcfX6VV8']],intro:''},
+ {t:'التعريف بالدعوة السلفية',tg:'',yt:'',vids:[['','CAaiuKvekn4']],intro:''}]}
 ];
 /* ===== الرسائل: آيات بالسورة والآية، أحاديث بالمرجع ===== */
 /* ===== الواجهة ===== */
@@ -342,7 +346,7 @@ const eps=[].concat(l.audio||[]).map((e,k,a)=>Array.isArray(e)?e:[a.length>1?'ا
 $('#lesson').innerHTML=`<h2>${l.t}</h2>${l.intro?`<div class="card"><p>${l.intro}</p></div>`:''}
 <div class="card"><b>${(l.vids||l.ytp)&&!eps.length?'🎬 المشاهدة':'🎧 الاستماع'}</b>${eps.length?`<div id="eps">${eps.map((e,k)=>`<div class="ep2">${eps.length>1||e[0]?`<b>${e[0]}</b>`:''}${e[1]?`<audio controls preload="none" data-k="${k}"></audio>`:`<p class="mu">نعتذر، هذه الحلقة غير متوفرة حاليًا.</p>`}</div>`).join('')}</div><p class="mu">يتذكر التطبيق موضع توقفك ويكمل منه لاحقًا.</p>`:''}
 ${eps.length?'':[].concat(l.tg||[]).map((u,k,a)=>`<div class="ep"><span class="n">${k+1}</span><b>${a.length>1?'الحلقة '+(k+1):'تيليجرام'}</b><button class="btn o" onclick="emb(this,'${u}')">▶ تشغيل هنا</button><a class="btn" target="_blank" rel="noopener" href="${u}">✈️ فتح في تيليجرام</a></div>`).join('')}${l.ytp?`<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=${l.ytp}" title="${l.t}" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><p class="mu">قائمة التشغيل كاملة: اختر الحلقة من القائمة داخل المشغّل.</p>`:''}
-${l.vids?l.vids.map(([n,id])=>`<div class="ep2"><b>${n}</b>${id?`<div class="vid vf" onclick="vplay(this,'${id}')" role="button" aria-label="تشغيل ${n}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg"><span class="pb">▶</span></div>`:`<p class="mu">نعتذر، هذه المحاضرة غير متوفرة حاليًا.</p>`}</div>`).join(''):''}
+${l.vids?l.vids.map(([n,id])=>`<div class="ep2">${n?`<b>${n}</b>`:''}${id?`<div class="vid vf" onclick="vplay(this,'${id}')" role="button" aria-label="تشغيل ${n}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg"><span class="pb">▶</span></div>`:`<p class="mu">نعتذر، هذه المحاضرة غير متوفرة حاليًا.</p>`}</div>`).join(''):''}
 ${(eps.length||l.tg||l.yt||l.ytp||l.vids)?'':'<p class="mu">رابط الصوت أو المقطع سيُضاف هنا قريبًا.</p>'}</div>
 <div class="row"><button class="btn o" onclick="openTopic(${i})">→ ${T[i].n}</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;
 const pl=[...document.querySelectorAll('#eps audio')];
