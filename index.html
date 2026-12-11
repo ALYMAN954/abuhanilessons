@@ -115,6 +115,8 @@ input,select{font-family:inherit;font-size:16px;padding:10px 14px;border-radius:
 <section class="pg" id="lesson"></section>
 <section class="pg" id="books"></section>
 <section class="pg" id="trans"></section>
+<section class="pg" id="trs"></section>
+<section class="pg" id="trl"></section>
 <section class="pg" id="articles"></section>
 <section class="pg" id="artgroup"></section>
 <section class="pg" id="article"></section>
@@ -320,7 +322,7 @@ const T=[
 let cur={};
 /* ===== التنقل: زر الرجوع في الجوال والمتصفح يرجع للصفحة السابقة داخل التطبيق ===== */
 let _np=false,lessonKey='';
-function show(id){document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==id));$('#prog').style.display=id=='article'?'block':'none';scrollTo({top:0,behavior:'smooth'})}
+function show(id){document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==id));$('#prog').style.display=(id=='article'||id=='trl')?'block':'none';scrollTo({top:0,behavior:'smooth'})}
 function go(id){show(id);if(_np)return;history.pushState({id,...cur},'')}
 history.replaceState({id:'home'},'');
 addEventListener('popstate',e=>{const st=e.state||{id:'home'};_np=true;
@@ -329,6 +331,8 @@ addEventListener('popstate',e=>{const st=e.state||{id:'home'};_np=true;
 
  else if(st.id=='books')openBooks();
  else if(st.id=='trans')openTrans();
+ else if(st.id=='trs')openTR(st.i);
+ else if(st.id=='trl')openTRL(st.i,st.k);
  else if(st.id=='articles')openArticles();
  else if(st.id=='artgroup')openGroup(st.a);
  else if(st.id=='article')openArticle(st.a,st.p);
@@ -369,11 +373,27 @@ const BOOKS=[
 ];
 /* ===== الدروس المفرغة: أضف تفريغًا جديدًا بسطر في هذه القائمة، وضع ملف PDF في مجلد transcripts ===== */
 const TRANS=[
- {t:'شرح الحائية مفرغًا',d:'«التعليقات الرضية في شرح الحائية» — تفريغ شرح فضيلة الشيخ أبي هاني الشطرات حفظه الله.',f:'transcripts/haiyya-tafrigh.pdf',w:'transcripts/haiyya-tafrigh.docx',p:694,mb:5.6}
+ {t:'شرح الحائية مفرغًا',d:'«التعليقات الرضية في شرح الحائية» — تفريغ شرح فضيلة الشيخ أبي هاني الشطرات حفظه الله.',j:'transcripts/haiyya.json',f:'transcripts/haiyya-tafrigh.pdf',w:'transcripts/haiyya-tafrigh.docx',p:694,mb:5.6}
 ];
 function openTrans(){cur={};
- $('#trans').innerHTML=`<h2>📄 الدروس المفرغة</h2><div class="card" style="border-color:var(--ac)"><p>⚠️ تنبيه: هذه التفريغات لم يراجعها الشيخ حفظه الله.</p></div>`+TRANS.map(b=>`<div class="card"><b>${b.t}</b>${b.d?`<p class="mu">${b.d}</p>`:''}<p class="mu">${b.p} صفحة • PDF • ${b.mb} ميغابايت</p><div class="row"><a class="btn" href="${b.f}" target="_blank" rel="noopener">📖 قراءة</a><a class="btn o" href="${b.f}" download>⬇️ تحميل PDF</a>${b.w?`<a class="btn o" href="${b.w}" download>📝 نسخة Word للنسخ منها</a>`:''}</div></div>`).join('')+`<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('trans')}
+ $('#trans').innerHTML=`<h2>📄 الدروس المفرغة</h2><div class="card" style="border-color:var(--ac)"><p>⚠️ تنبيه: هذه التفريغات لم يراجعها الشيخ حفظه الله.</p></div>`+TRANS.map(b=>`<div class="card"><b>${b.t}</b>${b.d?`<p class="mu">${b.d}</p>`:''}<p class="mu">${b.p} صفحة • PDF • ${b.mb} ميغابايت</p><div class="row">${b.j?`<button class="btn" onclick="openTR(${TRANS.indexOf(b)})">📖 قراءة في التطبيق</button>`:''}<a class="btn o" href="${b.f}" target="_blank" rel="noopener">فتح PDF</a><a class="btn o" href="${b.f}" download>⬇️ تحميل PDF</a>${b.w?`<a class="btn o" href="${b.w}" download>📝 نسخة Word للنسخ منها</a>`:''}</div></div>`).join('')+`<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('trans')}
 
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const TRC={};
+async function loadTR(i){const b=TRANS[i];if(TRC[i])return TRC[i];try{const r=await fetch(b.j);if(!r.ok)throw 0;TRC[i]=await r.json()}catch(e){return null}return TRC[i]}
+async function openTR(i){cur={i};const d=await loadTR(i),b=TRANS[i];
+ if(!d){$('#trs').innerHTML=`<h2>${b.t}</h2><div class="card"><p>تعذّر تحميل التفريغ. تحقق من الاتصال بالإنترنت ثم حاول مرة أخرى.</p></div><div class="row"><button class="btn" onclick="openTR(${i})">إعادة المحاولة</button><button class="btn o" onclick="openTrans()">→ الدروس المفرغة</button></div>`;go('trs');return}
+ $('#trs').innerHTML=`<h2>📖 ${b.t}</h2><div class="card" style="border-color:var(--ac)"><p>⚠️ هذا التفريغ لم يراجعه الشيخ حفظه الله. يمكنك تحديد النص ونسخه، أو نسخ الدرس كاملًا بزر «نسخ الدرس».</p></div>`+
+ d.map((l,k)=>`<div class="card lsn" onclick="openTRL(${i},${k})"><span class="n">${k+1}</span><div><b>${l.t}</b></div></div>`).join('')+
+ `<div class="row"><button class="btn o" onclick="openTrans()">→ الدروس المفرغة</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('trs')}
+async function openTRL(i,k){const d=await loadTR(i);if(!d)return openTR(i);cur={i,k};const l=d[k],fs=S('fs')||21;
+ $('#trl').innerHTML=`<span class="tag">${TRANS[i].t}</span><h2 style="margin-top:10px">${l.t}</h2>
+<div class="row"><button class="btn o" onclick="artFs(-2)" aria-label="تصغير الخط">أ −</button><button class="btn o" onclick="artFs(2)" aria-label="تكبير الخط">أ +</button><button class="btn" id="cpb" onclick="trCopy(${i},${k})">📋 نسخ الدرس</button></div>
+<div class="card art" id="abody" style="--fs:${fs}px;user-select:text;-webkit-user-select:text">${l.p.map(x=>`<p>${esc(x)}</p>`).join('')}</div>
+<div class="row">${k>0?`<button class="btn o" onclick="openTRL(${i},${k-1})">→ السابق</button>`:''}${k<d.length-1?`<button class="btn" onclick="openTRL(${i},${k+1})">التالي ←</button>`:''}<button class="btn o" onclick="openTR(${i})">→ قائمة الدروس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('trl')}
+async function trCopy(i,k){const l=TRC[i][k],t=l.t+'\n\n'+l.p.join('\n\n'),b=$('#cpb');let ok=false;
+ try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(_){}}
+ b.textContent=ok?'✓ تم النسخ':'تعذّر النسخ، حدّد النص يدويًا';setTimeout(()=>b.textContent='📋 نسخ الدرس',2200)}
 function openBooks(){cur={};
  $('#books').innerHTML=`<h2>📚 كتب الشيخ</h2>`+BOOKS.map(b=>`<div class="card"><b>${b.t}</b>${b.d?`<p class="mu">${b.d}</p>`:''}<p class="mu">${b.p} صفحة • PDF • ${b.mb} ميغابايت</p><div class="row"><a class="btn" href="${b.f}" target="_blank" rel="noopener">📖 قراءة</a><a class="btn o" href="${b.f}" download>⬇️ تحميل</a></div></div>`).join('')+`<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('books')}
 /* ===== المقالات: تُقرأ من ملف articles.json ===== */
