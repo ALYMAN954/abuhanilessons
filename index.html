@@ -421,7 +421,7 @@ async function copyText(t,b,lab){let ok=false;
 const TRR={};
 async function loadTRR(i){const b=TRANS[i];if(!b.r)return null;if(TRR[i])return TRR[i];try{const r=await fetch(b.r);if(!r.ok)throw 0;TRR[i]=await r.json()}catch(e){return null}return TRR[i]}
 function rfChips(i,at){const m={};at.forEach(([l,p])=>{(m[l]=m[l]||[]).push(p)});return Object.keys(m).map(Number).sort((a,b)=>a-b).map(l=>m[l].map(p=>`<button class="btn o rfc" onclick="openTRL(${i},${l-1},${p})" aria-label="الدرس ${l}">د${l}</button>`).join('')).join('')}
-function rfPeople(i,arr,hd){return `<p class="mu">${hd}</p>`+arr.map(z=>`<div class="card"><b>${esc(z.n)}</b> <span class="mu">${z.d?'(ت '+z.d+' هـ)':''} • ${z.at.length} موضعًا</span><div class="row" style="margin-top:6px">${rfChips(i,z.at)}</div></div>`).join('')}
+function rfPeople(i,arr,hd){return `<p class="mu">${hd}</p>`+arr.map(z=>`<div class="card"><b>${esc(z.n)}</b> <span class="mu">${z.d?'(ت '+z.d+' هـ)':''} • ${z.at.length} موضعًا</span>${z.bio?`<p class="mu" style="margin:6px 0">${esc(z.bio)} <small>(نبذة مولّدة بالذكاء الاصطناعي، لم تُراجَع)</small></p>`:''}<div class="row" style="margin-top:6px">${rfChips(i,z.at)}</div></div>`).join('')}
 async function openRefs(i,tab){const R=await loadTRR(i);if(!R)return openTR(i);tab=tab||'q';cur={i,refs:tab};
  const tabs=[['q','القرآن'],['h','الأحاديث'],['s','الصحابة'],['t','التابعون ومن بعدهم'],['c','المعاصرون'],['p','الشعر']];
  let b='';
