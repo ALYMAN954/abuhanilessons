@@ -369,10 +369,10 @@ const BOOKS=[
 ];
 /* ===== الدروس المفرغة: أضف تفريغًا جديدًا بسطر في هذه القائمة، وضع ملف PDF في مجلد transcripts ===== */
 const TRANS=[
- {t:'شرح الحائية مفرغًا',d:'«التعليقات الرضية في شرح الحائية» — تفريغ شرح فضيلة الشيخ أبي هاني الشطرات حفظه الله.',f:'transcripts/haiyya-tafrigh.pdf',p:694,mb:5.6}
+ {t:'شرح الحائية مفرغًا',d:'«التعليقات الرضية في شرح الحائية» — تفريغ شرح فضيلة الشيخ أبي هاني الشطرات حفظه الله.',f:'transcripts/haiyya-tafrigh.pdf',w:'transcripts/haiyya-tafrigh.docx',p:694,mb:5.6}
 ];
 function openTrans(){cur={};
- $('#trans').innerHTML=`<h2>📄 الدروس المفرغة</h2><div class="card" style="border-color:var(--ac)"><p>⚠️ تنبيه: هذه التفريغات لم يراجعها الشيخ حفظه الله.</p></div>`+TRANS.map(b=>`<div class="card"><b>${b.t}</b>${b.d?`<p class="mu">${b.d}</p>`:''}<p class="mu">${b.p} صفحة • PDF • ${b.mb} ميغابايت</p><div class="row"><a class="btn" href="${b.f}" target="_blank" rel="noopener">📖 قراءة</a><a class="btn o" href="${b.f}" download>⬇️ تحميل</a></div></div>`).join('')+`<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('trans')}
+ $('#trans').innerHTML=`<h2>📄 الدروس المفرغة</h2><div class="card" style="border-color:var(--ac)"><p>⚠️ تنبيه: هذه التفريغات لم يراجعها الشيخ حفظه الله.</p></div>`+TRANS.map(b=>`<div class="card"><b>${b.t}</b>${b.d?`<p class="mu">${b.d}</p>`:''}<p class="mu">${b.p} صفحة • PDF • ${b.mb} ميغابايت</p><div class="row"><a class="btn" href="${b.f}" target="_blank" rel="noopener">📖 قراءة</a><a class="btn o" href="${b.f}" download>⬇️ تحميل PDF</a>${b.w?`<a class="btn o" href="${b.w}" download>📝 نسخة Word للنسخ منها</a>`:''}</div></div>`).join('')+`<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('trans')}
 
 function openBooks(){cur={};
  $('#books').innerHTML=`<h2>📚 كتب الشيخ</h2>`+BOOKS.map(b=>`<div class="card"><b>${b.t}</b>${b.d?`<p class="mu">${b.d}</p>`:''}<p class="mu">${b.p} صفحة • PDF • ${b.mb} ميغابايت</p><div class="row"><a class="btn" href="${b.f}" target="_blank" rel="noopener">📖 قراءة</a><a class="btn o" href="${b.f}" download>⬇️ تحميل</a></div></div>`).join('')+`<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('books')}
