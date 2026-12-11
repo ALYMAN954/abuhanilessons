@@ -74,7 +74,7 @@ input,select{font-family:inherit;font-size:16px;padding:10px 14px;border-radius:
 .score{font-size:60px;font-weight:700;color:var(--ac2);text-align:center}
 .q{border-inline-start:4px solid var(--ac);padding-inline-start:12px;margin:16px 0}
 .tag{display:inline-block;padding:2px 12px;border-radius:20px;background:var(--ac);color:var(--on);font-size:13px;font-weight:700}
-.art{font-family:Amiri,serif;font-size:var(--fs,21px);line-height:2.25;padding:22px 20px}.art p{margin:.85em 0;text-align:justify;text-justify:inter-word}
+.pc.cl{max-height:11em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}mark{background:rgba(212,175,55,.35);color:inherit;border-radius:3px;padding:0 2px}.hlp{background:rgba(212,175,55,.18);border-radius:6px;padding:4px 8px;margin-inline:-8px}.art{font-family:Amiri,serif;font-size:var(--fs,21px);line-height:2.25;padding:22px 20px}.art p{margin:.85em 0;text-align:justify;text-justify:inter-word}
 #prog{position:fixed;top:0;inset-inline:0;height:3px;z-index:60;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));display:none}
 .vid{position:relative;aspect-ratio:16/9;margin:10px 0;border-radius:14px;overflow:hidden;background:#000}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vf{cursor:pointer}.vf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85}.vf .pb{position:absolute;inset:0;display:grid;place-items:center;font-size:46px;color:#fff;text-shadow:0 2px 14px #000}
@@ -117,6 +117,7 @@ input,select{font-family:inherit;font-size:16px;padding:10px 14px;border-radius:
 <section class="pg" id="trans"></section>
 <section class="pg" id="trs"></section>
 <section class="pg" id="trl"></section>
+<section class="pg" id="trq"></section>
 <section class="pg" id="articles"></section>
 <section class="pg" id="artgroup"></section>
 <section class="pg" id="article"></section>
@@ -332,7 +333,8 @@ addEventListener('popstate',e=>{const st=e.state||{id:'home'};_np=true;
  else if(st.id=='books')openBooks();
  else if(st.id=='trans')openTrans();
  else if(st.id=='trs')openTR(st.i);
- else if(st.id=='trl')openTRL(st.i,st.k);
+ else if(st.id=='trl')openTRL(st.i,st.k,st.p,st.e);
+ else if(st.id=='trq')openTRQ(st.i,st.q);
  else if(st.id=='articles')openArticles();
  else if(st.id=='artgroup')openGroup(st.a);
  else if(st.id=='article')openArticle(st.a,st.p);
@@ -373,27 +375,91 @@ const BOOKS=[
 ];
 /* ===== الدروس المفرغة: أضف تفريغًا جديدًا بسطر في هذه القائمة، وضع ملف PDF في مجلد transcripts ===== */
 const TRANS=[
- {t:'شرح الحائية مفرغًا',d:'«التعليقات الرضية في شرح الحائية» — تفريغ شرح فضيلة الشيخ أبي هاني الشطرات حفظه الله.',j:'transcripts/haiyya.json',f:'transcripts/haiyya-tafrigh.pdf',w:'transcripts/haiyya-tafrigh.docx',p:694,mb:5.6}
+ {t:'شرح الحائية مفرغًا',d:'«التعليقات الرضية في شرح الحائية» — تفريغ شرح فضيلة الشيخ أبي هاني الشطرات حفظه الله.',j:'transcripts/haiyya.json',x:'transcripts/haiyya-index.json',f:'transcripts/haiyya-tafrigh.pdf',w:'transcripts/haiyya-tafrigh.docx',p:694,mb:5.6}
 ];
 function openTrans(){cur={};
  $('#trans').innerHTML=`<h2>📄 الدروس المفرغة</h2><div class="card" style="border-color:var(--ac)"><p>⚠️ تنبيه: هذه التفريغات لم يراجعها الشيخ حفظه الله.</p></div>`+TRANS.map(b=>`<div class="card"><b>${b.t}</b>${b.d?`<p class="mu">${b.d}</p>`:''}<p class="mu">${b.p} صفحة • PDF • ${b.mb} ميغابايت</p><div class="row">${b.j?`<button class="btn" onclick="openTR(${TRANS.indexOf(b)})">📖 قراءة في التطبيق</button>`:''}<a class="btn o" href="${b.f}" target="_blank" rel="noopener">فتح PDF</a><a class="btn o" href="${b.f}" download>⬇️ تحميل PDF</a>${b.w?`<a class="btn o" href="${b.w}" download>📝 نسخة Word للنسخ منها</a>`:''}</div></div>`).join('')+`<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('trans')}
 
-const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const TRC={};
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const nzx=t=>String(t).replace(/[\u064b-\u0652\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
+const PRE2=['','و','ف','ب','ل','ك','ال','وال','فال','بال','لل','كال','ولل','ول','فل','وب','فب','وك','س','وس','ولا','لا','ما','ومن','من'];
+const sh=(t,st)=>{for(const p of PRE2)if(t.startsWith(p)){const r=t.slice(p.length);for(const s of st)if(r.startsWith(s)&&r.length-s.length<=3)return true}return false};
+const tokEq=(t,w)=>{for(const p of PRE2)if(t.startsWith(p)){const r=t.slice(p.length);if(r.startsWith(w)&&r.length-w.length<=2)return true}return false};
+const STOP=new Set(['اجمع','لي','كلام','الشيخ','عن','في','صفه','صفة','مساله','موضوع','ما','هو','هي','حكم','ماذا','قال','يقول','قاله','عند','ابحث','اريد','اعرض','كل','جميع','من','الي','و','او','وكلام','عن','هل','كيف','موقف','رايه','راي','بيان','شرح','تكلم','تحدث','ذكر','يذكر','فيه','مع','علي','على','حول','بخصوص','والصفات','وعن']);
+const TRC={},TRX={},TRN={};let TRQ=null;
 async function loadTR(i){const b=TRANS[i];if(TRC[i])return TRC[i];try{const r=await fetch(b.j);if(!r.ok)throw 0;TRC[i]=await r.json()}catch(e){return null}return TRC[i]}
+async function loadTRX(i){const b=TRANS[i];if(TRX[i])return TRX[i];try{const r=await fetch(b.x);if(!r.ok)throw 0;TRX[i]=await r.json()}catch(e){return null}return TRX[i]}
+const TREX=['اجمع كلام الشيخ عن صفة السمع','كلام الشيخ عن صفة الكلام وصفة البصر','ما موقف الشيخ من التأويل والتفويض؟','كلام الشيخ عن الصحابة','أين تكلم الشيخ عن رؤية الله؟'];
 async function openTR(i){cur={i};const d=await loadTR(i),b=TRANS[i];
  if(!d){$('#trs').innerHTML=`<h2>${b.t}</h2><div class="card"><p>تعذّر تحميل التفريغ. تحقق من الاتصال بالإنترنت ثم حاول مرة أخرى.</p></div><div class="row"><button class="btn" onclick="openTR(${i})">إعادة المحاولة</button><button class="btn o" onclick="openTrans()">→ الدروس المفرغة</button></div>`;go('trs');return}
- $('#trs').innerHTML=`<h2>📖 ${b.t}</h2><div class="card" style="border-color:var(--ac)"><p>⚠️ هذا التفريغ لم يراجعه الشيخ حفظه الله. يمكنك تحديد النص ونسخه، أو نسخ الدرس كاملًا بزر «نسخ الدرس».</p></div>`+
+ const x=b.x?await loadTRX(i):null;
+ let sb='';
+ if(x){const gs=[...new Set(x.topics.map(t=>t.g))];
+  sb=`<div class="card"><b>🔎 البحث الذكي في الكتاب</b><p class="mu">اكتب ما تريد بجملتك، مثل: «اجمع كلام الشيخ عن صفة السمع». يفهم البحث الموضوع ويجمع المواضع التي تكلّم فيها الشيخ عنه ولو لم تتكرر الكلمة نفسها.</p>
+  <form onsubmit="event.preventDefault();trSearch(${i},$('#tq').value)" style="display:flex;gap:8px;flex-wrap:wrap"><input id="tq" placeholder="ابحث بالمعنى… مثال: صفة السمع" style="flex:1;min-width:200px"><button class="btn" type="submit">ابحث</button></form>
+  <div class="row" style="margin-top:8px">${TREX.map(e=>`<button class="btn o" style="font-size:.85em" onclick="trSearch(${i},this.textContent)">${e}</button>`).join('')}</div>
+  <details style="margin-top:10px"><summary><b>تصفّح بالموضوعات</b></summary>${gs.map(g=>`<p class="mu" style="margin:12px 0 4px">${g}</p><div class="row">${x.topics.filter(t=>t.g==g).map(t=>`<button class="btn o" style="font-size:.85em" onclick="trSearch(${i},'#${t.id}')">${t.n}</button>`).join('')}</div>`).join('')}</details></div>`}
+ $('#trs').innerHTML=`<h2>📖 ${b.t}</h2><div class="card" style="border-color:var(--ac)"><p>⚠️ هذا التفريغ لم يراجعه الشيخ حفظه الله. يمكنك تحديد النص ونسخه، أو نسخ الدرس كاملًا بزر «نسخ الدرس».</p></div>`+sb+`<h3 style="margin:16px 0 8px">الدروس</h3>`+
  d.map((l,k)=>`<div class="card lsn" onclick="openTRL(${i},${k})"><span class="n">${k+1}</span><div><b>${l.t}</b></div></div>`).join('')+
  `<div class="row"><button class="btn o" onclick="openTrans()">→ الدروس المفرغة</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('trs')}
-async function openTRL(i,k){const d=await loadTR(i);if(!d)return openTR(i);cur={i,k};const l=d[k],fs=S('fs')||21;
+async function openTRL(i,k,p,e){const d=await loadTR(i);if(!d)return openTR(i);cur={i,k,p,e};const l=d[k],fs=S('fs')||21;
+ const ai=T[0].L.findIndex(z=>/الحائية/.test(z.t));
  $('#trl').innerHTML=`<span class="tag">${TRANS[i].t}</span><h2 style="margin-top:10px">${l.t}</h2>
-<div class="row"><button class="btn o" onclick="artFs(-2)" aria-label="تصغير الخط">أ −</button><button class="btn o" onclick="artFs(2)" aria-label="تكبير الخط">أ +</button><button class="btn" id="cpb" onclick="trCopy(${i},${k})">📋 نسخ الدرس</button></div>
-<div class="card art" id="abody" style="--fs:${fs}px;user-select:text;-webkit-user-select:text">${l.p.map(x=>`<p>${esc(x)}</p>`).join('')}</div>
-<div class="row">${k>0?`<button class="btn o" onclick="openTRL(${i},${k-1})">→ السابق</button>`:''}${k<d.length-1?`<button class="btn" onclick="openTRL(${i},${k+1})">التالي ←</button>`:''}<button class="btn o" onclick="openTR(${i})">→ قائمة الدروس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('trl')}
-async function trCopy(i,k){const l=TRC[i][k],t=l.t+'\n\n'+l.p.join('\n\n'),b=$('#cpb');let ok=false;
+<div class="row"><button class="btn o" onclick="artFs(-2)" aria-label="تصغير الخط">أ −</button><button class="btn o" onclick="artFs(2)" aria-label="تكبير الخط">أ +</button><button class="btn" id="cpb" onclick="trCopy(${i},${k})">📋 نسخ الدرس</button>${ai>=0?`<button class="btn o" onclick="openLesson(0,${ai})">🎧 الاستماع للشرح</button>`:''}</div>
+<div class="card art" id="abody" style="--fs:${fs}px;user-select:text;-webkit-user-select:text">${l.p.map((x,n)=>`<p data-p="${n}"${p!=null&&n>=p&&n<=(e==null?p:e)?' class="hlp"':''}>${esc(x)}</p>`).join('')}</div>
+<div class="row">${k>0?`<button class="btn o" onclick="openTRL(${i},${k-1})">→ السابق</button>`:''}${k<d.length-1?`<button class="btn" onclick="openTRL(${i},${k+1})">التالي ←</button>`:''}<button class="btn o" onclick="openTR(${i})">→ قائمة الدروس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('trl');
+ if(p!=null)setTimeout(()=>{const n=$('#abody [data-p="'+p+'"]');if(n)n.scrollIntoView({block:'start'});scrollBy(0,-70)},120)}
+async function trCopy(i,k){const l=TRC[i][k];await copyText(l.t+'\n\n'+l.p.join('\n\n'),$('#cpb'),'📋 نسخ الدرس')}
+async function copyText(t,b,lab){let ok=false;
  try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(_){}}
- b.textContent=ok?'✓ تم النسخ':'تعذّر النسخ، حدّد النص يدويًا';setTimeout(()=>b.textContent='📋 نسخ الدرس',2200)}
+ b.textContent=ok?'✓ تم النسخ':'تعذّر النسخ، حدّد النص يدويًا';setTimeout(()=>b.textContent=lab,2200)}
+/* ===== البحث الذكي في التفريغ ===== */
+function qRe(q){const w=q.replace(/^ال/,'');return new RegExp('(?<![\u0621-\u064a])(?:وال|فال|بال|كال|لل|ال|[وفبلك])?'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[\u0621-\u064a]{0,2}(?![\u0621-\u064a])')}
+function trSearch(i,q){q=(q||'').trim();if(!q)return;openTRQ(i,q)}
+async function openTRQ(i,q){const d=await loadTR(i),x=await loadTRX(i);if(!d||!x)return openTR(i);cur={i,q};
+ let sel=[],left=[];
+ if(q[0]=='#'){const t=x.topics.find(z=>z.id==q.slice(1));if(t)sel=[t]}
+ else{const nq=nzx(q).replace(/كلام (فضيله )?الشيخ/g,' '),toks=nq.match(/[\u0621-\u064a]+/g)||[],used=new Set();
+  x.topics.forEach(t=>{if(t.q.some(z=>qRe(z).test(nq))){sel.push(t);t.q.forEach(z=>{if(qRe(z).test(nq))z.split(' ').forEach(w=>used.add(w.replace(/^ال/,'')))})}});
+  const cw=w=>w.replace(/^و(?=ال)/,'').replace(/^ال/,'');
+  left=toks.filter(w=>!STOP.has(w)&&!used.has(cw(w))&&!sel.some(t=>sh(w,t.s)||t.p.some(p=>p.split(' ').some(z=>tokEq(w,z)&&z.length>2)))&&w.length>2)}
+ const secs=sel.map(t=>({t,hits:(x.hits[t.id]||[]),hl:{st:t.s,ph:t.p.map(p=>p.split(' '))}}));
+ if(left.length&&(!sel.length||left.length)){
+  if(!TRN[i])TRN[i]=d.map(l=>l.p.map(p=>nzx(p).match(/[\u0621-\u064a]+/g)||[]));
+  const need=left.length<=2?left.length:Math.ceil(left.length*.6),hits=[];
+  TRN[i].forEach((ps,li)=>ps.forEach((tk,pi)=>{const c=left.filter(w=>tk.some(t=>sh(t,[w]))).length;if(c>=need)hits.push([li,pi,c>=left.length?3:1])}));
+  secs.push({t:{id:'txt',n:'نتائج نصية لكلمات: '+left.join('، ')},hits,hl:{st:left,ph:[]}})}
+ TRQ={i,q,secs,sort:'les',d};
+ const nm=q[0]=='#'?(sel[0]?sel[0].n:q):q;
+ $('#trq').innerHTML=`<h2>🔎 ${esc(nm)}</h2><div id="trqb"></div><div class="row"><button class="btn o" onclick="openTR(${i})">→ الكتاب</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;
+ trqRender();go('trq')}
+function passages(hits){const by={};hits.forEach(h=>(by[h[0]]=by[h[0]]||[]).push(h));const out=[];
+ Object.keys(by).map(Number).sort((a,b)=>a-b).forEach(l=>{const hs=by[l].sort((a,b)=>a[1]-b[1]);let c=null;
+  hs.forEach(h=>{if(c&&h[1]-c.b<=2){c.b=h[1];c.s+=h[2];c.m=Math.max(c.m,h[2])}else{if(c)out.push(c);c={l,a:h[1],b:h[1],s:h[2],m:h[2]}}});if(c)out.push(c)});return out}
+function hlText(txt,hl){const parts=txt.split(/([\u0621-\u064a\u064b-\u0652\u0670\u0640]+)/);const idx=[],nw=[];parts.forEach((p,k)=>{if(k%2){const n=nzx(p);if(n){idx.push(k);nw.push(n)}}});
+ const mk=new Array(nw.length).fill(false);
+ nw.forEach((w,k)=>{if(hl.st.length&&sh(w,hl.st))mk[k]=true});
+ hl.ph.forEach(ph=>{for(let k=0;k+ph.length<=nw.length;k++){let ok=true;for(let j=0;j<ph.length&&ok;j++)ok=tokEq(nw[k+j],ph[j]);if(ok)for(let j=0;j<ph.length;j++)mk[k+j]=true}});
+ idx.forEach((pi,k)=>{if(mk[k])parts[pi]='<mark>'+esc(parts[pi])+'</mark>';else parts[pi]=esc(parts[pi])});
+ return parts.map((p,k)=>k%2?p:esc(p)).join('')}
+const cnt=(n,a,b,c,d)=>n==1?a+' واحد':n==2?b:n<11?n+' '+c:n+' '+d;
+function trqRender(){const R=TRQ,i=R.i,d=R.d;let h='';let all=0,tot=0;
+ R.secs.forEach((s,si)=>{let ps=passages(s.hits);const strong=ps.filter(p=>p.m>=3),weak=ps.filter(p=>p.m<3);
+  const srt=a=>R.sort=='rel'?a.slice().sort((x,y)=>y.s-x.s):a;
+  const card=(p,k)=>{const L=d[p.l],txt=L.p.slice(p.a,p.b+1),len=txt.join('').length;
+   return `<div class="card"><div class="row" style="justify-content:space-between"><b>${L.t}</b><span class="mu">${p.a==p.b?'الفقرة '+(p.a+1):'الفقرات '+(p.a+1)+'–'+(p.b+1)}</span></div><div class="art pc${len>1400?' cl':''}" style="--fs:${S('fs')||19}px;padding:6px 4px">${txt.map(t=>`<p>${hlText(t,s.hl)}</p>`).join('')}</div>${len>1400?`<button class="btn o" style="font-size:.85em" onclick="this.previousElementSibling.classList.toggle('cl');this.textContent=this.previousElementSibling.classList.contains('cl')?'عرض المزيد ▾':'عرض أقل ▴'">عرض المزيد ▾</button>`:''}<div class="row"><button class="btn" onclick="openTRL(${i},${p.l},${p.a},${p.b})">📖 افتح الدرس عند هذا الموضع</button><button class="btn o" onclick="trqCopyOne(${si},${p.l},${p.a},${p.b},this)">📋 نسخ</button></div></div>`};
+  const lessons=new Set(ps.map(p=>p.l)).size;all+=ps.length;tot++;
+  h+=`<h3 style="margin:18px 0 6px">${esc(s.t.n)}</h3><p class="mu">${ps.length?`وُجد ${cnt(ps.length,'موضع','موضعين','مواضع','موضعًا')} في ${cnt(lessons,'درس','درسين','دروس','درسًا')}`:'لم أجد مواضع لهذا الموضوع في هذا الكتاب.'}</p>`;
+  h+=srt(strong).map(card).join('');
+  if(weak.length)h+=`<details style="margin:10px 0"><summary class="mu">نتائج محتملة الصلة (${weak.length}) — ورد فيها اللفظ دون تفصيل غالبًا</summary>${srt(weak).map(card).join('')}</details>`});
+ $('#trqb').innerHTML=`<div class="card" style="border-color:var(--ac)"><p>⚠️ هذا التفريغ لم يراجعه الشيخ حفظه الله. والبحث آلي في تصنيف المقاطع، فقد يفوته موضع أو يظهر موضع بعيد الصلة؛ فاعتمد على النص الظاهر.</p></div>
+<div class="row"><button class="btn" id="cpall" onclick="trqCopyAll()">📋 اجمع لي ونسخ كل النتائج</button><button class="btn o" onclick="TRQ.sort=TRQ.sort=='rel'?'les':'rel';trqRender()">${R.sort=='rel'?'الترتيب: الأكثر صلة':'الترتيب: حسب الدروس'} (تبديل)</button></div>`+h}
+function passText(p,d){return '['+d[p.l].t+' — '+(p.a==p.b?'الفقرة '+(p.a+1):'الفقرات '+(p.a+1)+'–'+(p.b+1))+']\n'+d[p.l].p.slice(p.a,p.b+1).join('\n')}
+function trqCopyOne(si,l,a,b,btn){copyText(passText({l,a,b},TRQ.d),btn,'📋 نسخ')}
+function trqCopyAll(){const R=TRQ;let t='نتائج البحث: '+R.q.replace(/^#/,'')+'\nالمصدر: '+TRANS[R.i].t+' (تفريغ لم يراجعه الشيخ حفظه الله)\n\n';
+ R.secs.forEach(s=>{const ps=passages(s.hits).filter(p=>p.m>=3);t+='══ '+s.t.n+' ══\n\n'+(ps.length?ps.map(p=>passText(p,R.d)).join('\n\n'):'(لا توجد مواضع قوية)')+'\n\n'});
+ copyText(t,$('#cpall'),'📋 اجمع لي ونسخ كل النتائج')}
+
 function openBooks(){cur={};
  $('#books').innerHTML=`<h2>📚 كتب الشيخ</h2>`+BOOKS.map(b=>`<div class="card"><b>${b.t}</b>${b.d?`<p class="mu">${b.d}</p>`:''}<p class="mu">${b.p} صفحة • PDF • ${b.mb} ميغابايت</p><div class="row"><a class="btn" href="${b.f}" target="_blank" rel="noopener">📖 قراءة</a><a class="btn o" href="${b.f}" download>⬇️ تحميل</a></div></div>`).join('')+`<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('books')}
 /* ===== المقالات: تُقرأ من ملف articles.json ===== */
