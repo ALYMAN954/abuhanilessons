@@ -77,6 +77,7 @@ input,select{font-family:inherit;font-size:16px;padding:10px 14px;border-radius:
 .art{font-family:Amiri,serif;font-size:var(--fs,21px);line-height:2.25;padding:22px 20px}.art p{margin:.85em 0;text-align:justify;text-justify:inter-word}
 #prog{position:fixed;top:0;inset-inline:0;height:3px;z-index:60;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));display:none}
 .vid{position:relative;aspect-ratio:16/9;margin:10px 0;border-radius:14px;overflow:hidden;background:#000}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vf{cursor:pointer}.vf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85}.vf .pb{position:absolute;inset:0;display:grid;place-items:center;font-size:46px;color:#fff;text-shadow:0 2px 14px #000}
 .gcard{border-inline-start:4px solid var(--ac)}.lsn>div{flex:1;min-width:0}.lsn b{line-height:1.7}
 </style>
 </head>
@@ -252,7 +253,23 @@ const T=[
   ['الحلقة 33 — الجزء الأول','p2:audio/33-1.mp3'],
   ['الحلقة 33 — الجزء الثاني','p2:audio/33-2.mp3']
  ],intro:''},
- {t:'مقدمات في الاعتقاد',tg:'',yt:'',intro:''},
+ {t:'مقدمات في الاعتقاد',tg:'',yt:'',vids:[
+  ['المحاضرة الأولى','cQT0MAOex2U'],
+  ['المحاضرة الثانية','Om1Q4dmY0lk'],
+  ['المحاضرة الثالثة','NC7D3RDW63Q'],
+  ['المحاضرة الرابعة','hcb0OPatHCI'],
+  ['المحاضرة الخامسة',''],
+  ['المحاضرة السادسة','tkGrKhP5yig'],
+  ['المحاضرة السابعة','Ghkc1-EkMlc'],
+  ['المحاضرة الثامنة','8Q-fg2s0YgY'],
+  ['المحاضرة التاسعة','vyEPzzx1jQ8'],
+  ['المحاضرة العاشرة','mrZbRgPbG9U'],
+  ['المحاضرة الحادية عشرة','31e7GagsrRU'],
+  ['المحاضرة الثانية عشرة','vQKPP_WDarY'],
+  ['المحاضرة الثالثة عشرة','7TdiZp8_Dow'],
+  ['المحاضرة الرابعة عشرة','wpZ31ko8dAQ'],
+  ['المحاضرة الخامسة عشرة','QK-98eC2FXI']
+ ],intro:'شرح الشيخ حفظه الله «مقدمات في الاعتقاد» في خمسة عشر مجلسًا، وهي مقاطع مرئية سجلها في مركز الإمام الألباني.'},
  {t:'سلسلة ما لا يسع المسلم جهله',tg:'',yt:'',ytp:'PLp4JA8S_UUItfKXnFqm1Ps9MYBnW54q09',intro:''},
  {t:'تتمة سلسلة ما لا يسع المسلم جهله',tg:'',yt:'',intro:''},
  {t:'الواسطية — الشرح الأول',tg:'',yt:'',audio:[
@@ -319,13 +336,15 @@ function openTopic(i){const t=T[i];cur.t=i;
 $('#topic').innerHTML=`<h2>${t.e} ${t.n}</h2>${t.intro?`<div class="card"><p>${t.intro}</p></div>`:''}`+
 t.L.map((l,j)=>`<div class="card lsn" onclick="openLesson(${i},${j})"><span class="n">${j+1}</span><b>${l.t}</b></div>`).join('')+
 `<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('topic')}
+function vplay(b,id){b.onclick=null;b.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="فيديو" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;b.classList.remove('vf')}
 function openLesson(i,j){const l=T[i].L[j],id=i+'_'+j;cur={t:i,l:j};lessonKey=id;
 const eps=[].concat(l.audio||[]).map((e,k,a)=>Array.isArray(e)?e:[a.length>1?'الحلقة '+(k+1):'',e]);
 $('#lesson').innerHTML=`<h2>${l.t}</h2>${l.intro?`<div class="card"><p>${l.intro}</p></div>`:''}
-<div class="card"><b>🎧 الاستماع</b>${eps.length?`<div id="eps">${eps.map((e,k)=>`<div class="ep2">${eps.length>1||e[0]?`<b>${e[0]}</b>`:''}${e[1]?`<audio controls preload="none" data-k="${k}"></audio>`:`<p class="mu">نعتذر، هذه الحلقة غير متوفرة حاليًا.</p>`}</div>`).join('')}</div><p class="mu">يتذكر التطبيق موضع توقفك ويكمل منه لاحقًا.</p>`:''}
+<div class="card"><b>${(l.vids||l.ytp)&&!eps.length?'🎬 المشاهدة':'🎧 الاستماع'}</b>${eps.length?`<div id="eps">${eps.map((e,k)=>`<div class="ep2">${eps.length>1||e[0]?`<b>${e[0]}</b>`:''}${e[1]?`<audio controls preload="none" data-k="${k}"></audio>`:`<p class="mu">نعتذر، هذه الحلقة غير متوفرة حاليًا.</p>`}</div>`).join('')}</div><p class="mu">يتذكر التطبيق موضع توقفك ويكمل منه لاحقًا.</p>`:''}
 ${eps.length?'':[].concat(l.tg||[]).map((u,k,a)=>`<div class="ep"><span class="n">${k+1}</span><b>${a.length>1?'الحلقة '+(k+1):'تيليجرام'}</b><button class="btn o" onclick="emb(this,'${u}')">▶ تشغيل هنا</button><a class="btn" target="_blank" rel="noopener" href="${u}">✈️ فتح في تيليجرام</a></div>`).join('')}${l.ytp?`<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=${l.ytp}" title="${l.t}" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><p class="mu">قائمة التشغيل كاملة: اختر الحلقة من القائمة داخل المشغّل.</p><div class="row"><a class="btn o" target="_blank" rel="noopener" href="https://www.youtube.com/playlist?list=${l.ytp}">▶️ فتح على يوتيوب</a></div>`:''}
+${l.vids?l.vids.map(([n,id])=>`<div class="ep2"><b>${n}</b>${id?`<div class="vid vf" onclick="vplay(this,'${id}')" role="button" aria-label="تشغيل ${n}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg"><span class="pb">▶</span></div><a class="mu" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${id}">فتح على يوتيوب</a>`:`<p class="mu">نعتذر، هذه المحاضرة غير متوفرة حاليًا.</p>`}</div>`).join(''):''}
 ${l.yt?`<div class="row"><a class="btn" target="_blank" rel="noopener" href="${l.yt}">▶️ شاهد على يوتيوب</a></div>`:''}
-${(eps.length||l.tg||l.yt||l.ytp)?'':'<p class="mu">رابط الصوت أو المقطع سيُضاف هنا قريبًا.</p>'}</div>
+${(eps.length||l.tg||l.yt||l.ytp||l.vids)?'':'<p class="mu">رابط الصوت أو المقطع سيُضاف هنا قريبًا.</p>'}</div>
 <div class="row"><button class="btn o" onclick="openTopic(${i})">→ ${T[i].n}</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;
 const pl=[...document.querySelectorAll('#eps audio')];
 pl.forEach((a,k)=>{const q=+a.dataset.k,key='pos'+id+'_'+q;a.src=au(eps[q][1]);
