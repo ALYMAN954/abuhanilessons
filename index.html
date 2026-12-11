@@ -107,12 +107,14 @@ input,select{font-family:inherit;font-size:16px;padding:10px 14px;border-radius:
 <h2>الفهرس العام</h2><p class="mu">اختر مادة للبدء</p>
 <div class="grid" id="topics"></div>
 <div class="grid"><div class="card tile" onclick="openBooks()"><div class="e">📚</div><b>كتب الشيخ</b><span class="mu">كتب ومطويات للقراءة والتحميل</span></div>
+<div class="card tile" onclick="openTrans()"><div class="e">📄</div><b>الدروس المفرغة</b><span class="mu">دروس مكتوبة للقراءة والتحميل</span></div>
 <div class="card tile" onclick="openArticles()"><div class="e">📝</div><b>المقالات</b><span class="mu">مقالات الشيخ</span></div></div>
 </section>
 
 <section class="pg" id="topic"></section>
 <section class="pg" id="lesson"></section>
 <section class="pg" id="books"></section>
+<section class="pg" id="trans"></section>
 <section class="pg" id="articles"></section>
 <section class="pg" id="artgroup"></section>
 <section class="pg" id="article"></section>
@@ -326,6 +328,7 @@ addEventListener('popstate',e=>{const st=e.state||{id:'home'};_np=true;
  else if(st.id=='lesson'){if(lessonKey==st.t+'_'+st.l)show('lesson');else openLesson(st.t,st.l)}
 
  else if(st.id=='books')openBooks();
+ else if(st.id=='trans')openTrans();
  else if(st.id=='articles')openArticles();
  else if(st.id=='artgroup')openGroup(st.a);
  else if(st.id=='article')openArticle(st.a,st.p);
@@ -364,6 +367,13 @@ const BOOKS=[
  {t:'برهان البيان بتحقيق أن العمل من الإيمان',d:'',f:'books/burhan-al-bayan.pdf',p:348,mb:7.3},
  {t:'تبصير العقلاء بافتراء ورثة الخوارج على ورثة الأنبياء',d:'رسالة للشيخ أبي هاني لافي بن يوسف الشطرات حفظه الله، بمقدمتين للشيخ علي الحلبي والشيخ أكرم زيادة.',f:'books/tabsir-al-uqala.pdf',p:93,mb:7.4}
 ];
+/* ===== الدروس المفرغة: أضف تفريغًا جديدًا بسطر في هذه القائمة، وضع ملف PDF في مجلد transcripts ===== */
+const TRANS=[
+ {t:'شرح الحائية مفرغًا',d:'«التعليقات الرضية في شرح الحائية» — تفريغ شرح فضيلة الشيخ أبي هاني الشطرات حفظه الله.',f:'transcripts/haiyya-tafrigh.pdf',p:694,mb:5.6}
+];
+function openTrans(){cur={};
+ $('#trans').innerHTML=`<h2>📄 الدروس المفرغة</h2><div class="card" style="border-color:var(--ac)"><p>⚠️ تنبيه: هذه التفريغات لم يراجعها الشيخ حفظه الله.</p></div>`+TRANS.map(b=>`<div class="card"><b>${b.t}</b>${b.d?`<p class="mu">${b.d}</p>`:''}<p class="mu">${b.p} صفحة • PDF • ${b.mb} ميغابايت</p><div class="row"><a class="btn" href="${b.f}" target="_blank" rel="noopener">📖 قراءة</a><a class="btn o" href="${b.f}" download>⬇️ تحميل</a></div></div>`).join('')+`<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('trans')}
+
 function openBooks(){cur={};
  $('#books').innerHTML=`<h2>📚 كتب الشيخ</h2>`+BOOKS.map(b=>`<div class="card"><b>${b.t}</b>${b.d?`<p class="mu">${b.d}</p>`:''}<p class="mu">${b.p} صفحة • PDF • ${b.mb} ميغابايت</p><div class="row"><a class="btn" href="${b.f}" target="_blank" rel="noopener">📖 قراءة</a><a class="btn o" href="${b.f}" download>⬇️ تحميل</a></div></div>`).join('')+`<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('books')}
 /* ===== المقالات: تُقرأ من ملف articles.json ===== */
