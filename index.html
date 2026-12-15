@@ -74,7 +74,7 @@ input,select{font-family:inherit;font-size:16px;padding:10px 14px;border-radius:
 .score{font-size:60px;font-weight:700;color:var(--ac2);text-align:center}
 .q{border-inline-start:4px solid var(--ac);padding-inline-start:12px;margin:16px 0}
 .tag{display:inline-block;padding:2px 12px;border-radius:20px;background:var(--ac);color:var(--on);font-size:13px;font-weight:700}
-.pc.cl{max-height:11em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}mark{background:rgba(212,175,55,.35);color:inherit;border-radius:3px;padding:0 2px}.srcb{font:inherit;font-size:.7em;background:#f4ecd0;border:1px solid #d4af37;color:#5a4500;border-radius:8px;padding:2px 10px;cursor:pointer;margin:0 0 6px}.srcc{background:#fbf7e8;border:1px solid #d4af37;border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:.78em;line-height:1.9;text-align:right}.srcc,.srcc b,.srct{color:#2a2410}.srcc .mu{color:#6b5a20}.srct{margin:4px 0}.aq{position:fixed;inset:0;z-index:99;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;display:none}.aq.on{display:block}.aq .in{max-width:680px;margin:0 auto;padding:max(74px,calc(env(safe-area-inset-top) + 64px)) 22px 40px}.aq h1{font-family:Amiri,serif;color:var(--ac2);font-size:2.2em;text-align:center;margin:10px 0 4px}.aq .sb{text-align:center;color:var(--mu);font-size:.95em;margin:0 0 6px}.aq .orn{text-align:center;color:var(--ac);letter-spacing:.5em;margin:10px 0 18px}.aq .pgx{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:26px 22px;box-shadow:0 10px 40px rgba(0,0,0,.25)}.aq .pgx p{font-family:Amiri,serif;font-size:1.28em;line-height:2.35;text-align:justify;margin:0 0 .9em;color:var(--tx)}.aq .pgx p.ph{text-align:center;color:var(--ac2)}.aq .go{text-align:center;margin-top:22px}.rfc{font-size:.8em;padding:2px 10px;min-width:44px;min-height:34px}.hlp{background:rgba(212,175,55,.18);border-radius:6px;padding:4px 8px;margin-inline:-8px}.art{font-family:Amiri,serif;font-size:var(--fs,21px);line-height:2.25;padding:22px 20px}.art p{margin:.85em 0;text-align:justify;text-justify:inter-word}
+.pc.cl{max-height:11em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}mark{background:rgba(212,175,55,.35);color:inherit;border-radius:3px;padding:0 2px}.srcb{font:inherit;font-size:.7em;background:#f4ecd0;border:1px solid #d4af37;color:#5a4500;border-radius:8px;padding:2px 10px;cursor:pointer;margin:0 0 6px}.srcc{background:#fbf7e8;border:1px solid #d4af37;border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:.78em;line-height:1.9;text-align:right}.srcc,.srcc b,.srct{color:#2a2410}.srcc .mu{color:#6b5a20}.srct{margin:4px 0}.aqc h2{text-align:center;color:var(--ac2)}.aqs{text-align:center;margin:-6px 0 10px;font-size:.9em}.aqb{max-height:15.5em;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border:1px solid var(--bd);border-radius:14px;padding:6px 16px;background:rgba(0,0,0,.12)}.aqb p{font-family:Amiri,serif;font-size:1.2em;line-height:2.25;text-align:justify;margin:.6em 0}.aqb p.ph{text-align:center;color:var(--ac2)}.aqh{text-align:center;font-size:.8em;margin:8px 0 0}.rfc{font-size:.8em;padding:2px 10px;min-width:44px;min-height:34px}.hlp{background:rgba(212,175,55,.18);border-radius:6px;padding:4px 8px;margin-inline:-8px}.art{font-family:Amiri,serif;font-size:var(--fs,21px);line-height:2.25;padding:22px 20px}.art p{margin:.85em 0;text-align:justify;text-justify:inter-word}
 #prog{position:fixed;top:0;inset-inline:0;height:3px;z-index:60;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));display:none}
 .vid{position:relative;aspect-ratio:16/9;margin:10px 0;border-radius:14px;overflow:hidden;background:#000}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vf{cursor:pointer}.vf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85}.vf .pb{position:absolute;inset:0;display:grid;place-items:center;font-size:46px;color:#fff;text-shadow:0 2px 14px #000}
@@ -91,12 +91,14 @@ input,select{font-family:inherit;font-size:16px;padding:10px 14px;border-radius:
 <button class="ib" id="tm" onclick="theme()">🌙</button>
 </header>
 <main>
-<div class="aq" id="aq" role="dialog" aria-label="أهمية العقيدة"><div class="in">
-<div class="orn">✦ ✦ ✦</div>
-<h1>أهمية العقيدة</h1>
-<p class="sb">مستخلصة من كلام الشيخ أبي هاني الشطرات حفظه الله</p>
-<div class="orn">﴿ ❖ ﴾</div>
-<div class="pgx">
+<section class="pg on" id="home">
+<div class="hero">
+<div class="ring"><span>🕌</span></div>
+<p class="mu">بسم الله الرحمن الرحيم</p>
+<h1>دروس وكلمات ومقالات<br>للشيخ أبي هاني الشطرات</h1>
+<p class="mu">حفظه الله ونفع بعلمه</p>
+</div>
+<div class="card aqc"><h2>أهمية العقيدة</h2><p class="mu aqs">مستخلصة من كلام الشيخ أبي هاني الشطرات حفظه الله</p><div class="aqb" tabindex="0" aria-label="أهمية العقيدة — مربع قابل للتمرير">
 <p class="ph">بسم الله، والحمد لله حمدًا كثيرًا طيبًا مباركًا فيه، نثني عليه الخير كله، والصلاة والسلام على رسول الله صلى الله عليه وسلم، وعلى آله وصحبه ومن اتبع هداه. أما بعد:</p>
 <p>هذه العقيدة هي أساس الدين. فعقيدة أهل السنة هي الأساس، ودين الله جل وعلا مكوَّن من عقيدة وأعمال، أو من عقيدة وشريعة كما يسمونها أحيانًا.</p>
 <p>ولماذا هذا التعب كله؟ لكي تقف على الحق، ولكي تعتقد الاعتقاد الصحيح، ولكي يكون انتسابك قائمًا على حقيقة؛ فحين أقول: أنا سني، أقولها وأنا واثق مطمئن إلى أنني على عقيدة أهل السنة والجماعة، فليست القضية قضية دعاوى.</p>
@@ -105,19 +107,8 @@ input,select{font-family:inherit;font-size:16px;padding:10px 14px;border-radius:
 <p>وأخطر ما يُخشى على دين العبد في هذا الزمان أمران: الشرك في مقابل التوحيد، والبدعة في مقابل السنة. فالناس من جهة التدين قسمان: مسلمون وكفار، والمسلمون من جهة الاعتقاد على قسمين: أهل سنة وأهل بدعة. ولو عرف الإنسان خطورة البدعة لخشيها جيدًا؛ ويكفي من شؤمها أنها تحجب عنك التوبة، لأن الإنسان كلما ازداد فيها ابتعد. ولذلك ثبت عن بعض السلف أنه كان يقول: «اقتصاد في سنة خير من اجتهاد في بدعة».</p>
 <p>وقد كانت وصية النبي صلى الله عليه وسلم موعظة مودِّع: «عليكم بسنتي وسنة الخلفاء الراشدين المهديين، عضّوا عليها بالنواجذ، وإياكم ومحدثات الأمور، فإن كل محدثة بدعة، وكل بدعة ضلالة». والوصية لا تكون إلا بأن يُعهد بالشيء الغالي النفيس المهم.</p>
 <p>والفلاح هو نيل كل مطلوب، والنجاة من كل مرهوب. فإذا أنت يا سني تمسكت بشرع الله، واتبعت ما ينفعك مما بيّنه النبي صلى الله عليه وسلم، واجتنبت البدعة، فيُرتجى لك أن تفلح، وإلا فلا.</p>
-</div>
-<div class="go"><button class="btn" onclick="aqClose()">ابدأ ←</button></div>
-</div></div>
-<section class="pg on" id="home">
-<div class="hero">
-<div class="ring"><span>🕌</span></div>
-<p class="mu">بسم الله الرحمن الرحيم</p>
-<h1>دروس وكلمات ومقالات<br>للشيخ أبي هاني الشطرات</h1>
-<p class="mu">حفظه الله ونفع بعلمه</p>
-</div>
-<div class="card"><h2>نبذة عن الشيخ</h2>
-<p>[موضع السيرة الذاتية المختصرة للشيخ — يُرجى تزويدنا بنص معتمد من الشيخ أو من يمثله ليوضع هنا: الاسم، النشأة، الطلب والمشايخ، المناصب والجهود العلمية، أبرز المؤلفات والدروس.]</p></div>
-<div class="row" style="justify-content:center"><button class="btn" onclick="go('index')">ابدأ رحلة العلم ←</button><button class="btn o" onclick="aqOpen()">📖 أهمية العقيدة</button><button class="btn o" id="shareApp" onclick="shareApp(this)">📤 نشر التطبيق</button></div>
+</div><p class="mu aqh">↕ مرّر داخل المربع للقراءة</p></div>
+<div class="row" style="justify-content:center"><button class="btn" onclick="go('index')">ابدأ رحلة العلم ←</button><button class="btn o" id="shareApp" onclick="shareApp(this)">📤 نشر التطبيق</button></div>
 </section>
 
 <section class="pg" id="index">
@@ -435,10 +426,6 @@ async function trCopy(i,k){const l=TRC[i][k];await copyText(l.t+'\n\n'+l.p.join(
 async function copyText(t,b,lab){let ok=false;
  try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(_){}}
  b.textContent=ok?'✓ تم النسخ':'تعذّر النسخ، حدّد النص يدويًا';setTimeout(()=>b.textContent=lab,2200)}
-/* ===== صفحة أهمية العقيدة ===== */
-function aqOpen(){const a=document.getElementById('aq');a.classList.add('on');a.scrollTop=0;document.body.style.overflow='hidden'}
-function aqClose(){document.getElementById('aq').classList.remove('on');document.body.style.overflow='';try{localStorage.setItem('aq1','1')}catch(e){}}
-(function(){let seen=false;try{seen=localStorage.getItem('aq1')==='1'}catch(e){}if(!seen)aqOpen()})();
 /* ===== فهرس المصادر الواردة في الكتاب ===== */
 const TRR={};
 async function loadTRR(i){const b=TRANS[i];if(!b.r)return null;if(TRR[i])return TRR[i];try{const r=await fetch(b.r);if(!r.ok)throw 0;TRR[i]=await r.json()}catch(e){return null}return TRR[i]}
