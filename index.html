@@ -320,7 +320,9 @@ const T=[
 {n:'كلمات نيرات فيما وافق المناسبات',e:'✨',u:'كلمات',intro:'',L:[
  {t:'كلمة للشيخ حول أحكام الشتاء',tg:'',yt:'',audio:'p3:audio/shita.mp3',intro:''},
  {t:'كلام حول نزول المطر وسماع صوت الرعد',tg:'',yt:'',audio:'p3:audio/matar.mp3',intro:''},
- {t:'فضل ذكر النبي صلى الله عليه وسلم ومكانته عند رب العزة جل جلاله',tg:'',yt:'',audio:'p3:audio/fadl.mp3',intro:''}]},
+ {t:'فضل ذكر النبي صلى الله عليه وسلم ومكانته عند رب العزة جل جلاله',tg:'',yt:'',audio:'p3:audio/fadl.mp3',intro:''},
+ {t:'كلمة: من فضل النبي ﷺ ووفائه (مفرّغة)',tg:'',yt:'',audio:'',txt:'transcripts/kalima-fadl-nabi.json',pdf:'transcripts/kalima-fadl-nabi-tafrigh.pdf',docx:'transcripts/kalima-fadl-nabi-tafrigh.docx',intro:'تفريغ مكتوب للكلمة، محوّل إلى الفصحى، يُقرأ هنا مع إمكانية تحميله PDF أو Word، وفي آخره فهارس الآيات والأحاديث والآثار.'},
+ {t:'كلمة: أخطاء تقع على لسان بعض الناس في أحكام المطر والشتاء (مفرّغة)',tg:'',yt:'',audio:'',txt:'transcripts/kalima-akhta-matar.json',pdf:'transcripts/kalima-akhta-matar-tafrigh.pdf',docx:'transcripts/kalima-akhta-matar-tafrigh.docx',intro:'تفريغ مكتوب للكلمة، محوّل إلى الفصحى، يُقرأ هنا مع إمكانية تحميله PDF أو Word، وفي آخره فهارس الآيات والأحاديث والآثار.'}]},
 {n:'لقاءات ومحاضرات',e:'🎙️',u:'مقاطع',intro:'',L:[
  {t:'لقاء مع طلبة علم في إربد',tg:'',yt:'',vids:[['','2KQgoi94mNA']],intro:''},
  {t:'موقف السلفية من الغلو في التكفير',tg:'',yt:'',vids:[['','k41YcfX6VV8']],intro:''},
@@ -361,10 +363,11 @@ function vplay(b,id){b.onclick=null;b.innerHTML=`<iframe src="https://www.youtub
 function openLesson(i,j){const l=T[i].L[j],id=i+'_'+j;cur={t:i,l:j};lessonKey=id;
 const eps=[].concat(l.audio||[]).map((e,k,a)=>Array.isArray(e)?e:[a.length>1?'الحلقة '+(k+1):'',e]);
 $('#lesson').innerHTML=`<h2>${l.t}</h2>${l.intro?`<div class="card"><p>${l.intro}</p></div>`:''}
-<div class="card"><b>${(l.vids||l.ytp)&&!eps.length?'🎬 المشاهدة':'🎧 الاستماع'}</b>${eps.length?`<div id="eps">${eps.map((e,k)=>`<div class="ep2">${eps.length>1||e[0]?`<b>${e[0]}</b>`:''}${e[1]?`<audio controls preload="none" data-k="${k}"></audio>`:`<p class="mu">نعتذر، هذه الحلقة غير متوفرة حاليًا.</p>`}</div>`).join('')}</div><p class="mu">يتذكر التطبيق موضع توقفك ويكمل منه لاحقًا.</p>`:''}
+${l.txt?`<div class="card"><b>📖 قراءة الكلمة مفرّغة</b><div id="ltxt"><p class="mu">جارٍ تحميل النص…</p></div><div class="row"><button class="btn o" onclick="copyLessonTxt(this)">📋 نسخ الكلمة كاملة</button>${l.pdf?`<a class="btn o" href="${l.pdf}" target="_blank" rel="noopener">فتح PDF</a><a class="btn o" href="${l.pdf}" download>⬇️ تحميل PDF</a>`:''}${l.docx?`<a class="btn o" href="${l.docx}" download>📝 نسخة Word للنسخ منها</a>`:''}</div></div>`:''}
+${l.txt&&!eps.length&&!l.vids&&!l.ytp?'':`<div class="card"><b>${(l.vids||l.ytp)&&!eps.length?'🎬 المشاهدة':'🎧 الاستماع'}</b>`}${eps.length?`<div id="eps">${eps.map((e,k)=>`<div class="ep2">${eps.length>1||e[0]?`<b>${e[0]}</b>`:''}${e[1]?`<audio controls preload="none" data-k="${k}"></audio>`:`<p class="mu">نعتذر، هذه الحلقة غير متوفرة حاليًا.</p>`}</div>`).join('')}</div><p class="mu">يتذكر التطبيق موضع توقفك ويكمل منه لاحقًا.</p>`:''}
 ${eps.length?'':[].concat(l.tg||[]).map((u,k,a)=>`<div class="ep"><span class="n">${k+1}</span><b>${a.length>1?'الحلقة '+(k+1):'تيليجرام'}</b><button class="btn o" onclick="emb(this,'${u}')">▶ تشغيل هنا</button><a class="btn" target="_blank" rel="noopener" href="${u}">✈️ فتح في تيليجرام</a></div>`).join('')}${l.ytp?`<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=${l.ytp}" title="${l.t}" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><p class="mu">قائمة التشغيل كاملة: اختر الحلقة من القائمة داخل المشغّل.</p>`:''}
 ${l.vids?l.vids.map(([n,id])=>`<div class="ep2">${n?`<b>${n}</b>`:''}${id?`<div class="vid vf" onclick="vplay(this,'${id}')" role="button" aria-label="تشغيل ${n}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg"><span class="pb">▶</span></div>`:`<p class="mu">نعتذر، هذه المحاضرة غير متوفرة حاليًا.</p>`}</div>`).join(''):''}
-${(eps.length||l.tg||l.yt||l.ytp||l.vids)?'':'<p class="mu">رابط الصوت أو المقطع سيُضاف هنا قريبًا.</p>'}</div>
+${(eps.length||l.tg||l.yt||l.ytp||l.vids)?'':(l.txt?'':'<p class="mu">رابط الصوت أو المقطع سيُضاف هنا قريبًا.</p>')}${l.txt&&!eps.length&&!l.vids&&!l.ytp?'':'</div>'}
 <div class="row"><button class="btn o" onclick="openTopic(${i})">→ ${T[i].n}</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;
 const pl=[...document.querySelectorAll('#eps audio')];
 pl.forEach((a,k)=>{const q=+a.dataset.k,key='pos'+id+'_'+q;a.src=au(eps[q][1]);
@@ -373,7 +376,17 @@ pl.forEach((a,k)=>{const q=+a.dataset.k,key='pos'+id+'_'+q;a.src=au(eps[q][1]);
  a.onerror=()=>{if(a.nextElementSibling&&a.nextElementSibling.className=='aerr')return;const m=document.createElement('p');m.className='aerr mu';m.style.color='#ff8a8a';const u=au(eps[q][1]);m.innerHTML='تعذّر تحميل هذا الملف. تحقق من الاتصال، وإن استمر ذلك فربما لم يُفعَّل نشر المستودع بعد. <a href="'+u+'" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">اضغط لفتح الملف مباشرة</a>';a.after(m)};
  a.onplay=()=>pl.forEach(o=>{if(o!==a)o.pause()});
  a.onended=()=>{S(key,0);const n=pl[k+1];if(n){n.play().catch(()=>{})}}});
+if(l.txt)loadLessonTxt(l);
 go('lesson')}
+let _ltxt='';
+async function loadLessonTxt(l){try{const r=await fetch(l.txt);if(!r.ok)throw 0;const d=await r.json();
+ _ltxt=d.map(x=>x.t+'\n\n'+x.p.join('\n\n')).join('\n\n');
+ const el=document.getElementById('ltxt');if(!el)return;
+ el.innerHTML=d.map(x=>`<h3 style="margin:14px 0 8px">${esc(x.t)}</h3>`+x.p.map(p=>`<p style="line-height:2;text-align:justify;user-select:text">${esc(p)}</p>`).join('')).join('')+`<p class="mu">⚠️ هذا التفريغ لم يراجعه الشيخ حفظه الله. يمكنك تحديد أي جزء من النص ونسخه، أو نسخ الكلمة كاملة بالزر أسفله.</p>`;
+ }catch(e){const el=document.getElementById('ltxt');if(el)el.innerHTML='<p class="mu">تعذّر تحميل النص. تحقق من الاتصال بالإنترنت ثم أعد فتح الكلمة.</p>'}}
+function copyLessonTxt(b){if(!_ltxt)return;const done=()=>{b.textContent='✅ نُسخت الكلمة';setTimeout(()=>b.textContent='📋 نسخ الكلمة كاملة',2000)};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(_ltxt).then(done).catch(()=>{});
+ else{const t=document.createElement('textarea');t.value=_ltxt;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){}t.remove()}}
 function emb(b,u){const r=b.parentNode,n=r.nextElementSibling;if(n&&n.tagName=='IFRAME'){n.remove();return}const f=document.createElement('iframe');f.src=u+'?embed=1&mode=tme';f.loading='lazy';f.style.cssText='width:100%;height:260px;border:0;border-radius:14px;margin:6px 0';r.after(f)}
 /* ===== كتب الشيخ: أضف كتابًا جديدًا بسطر في هذه القائمة، وضع ملف PDF في مجلد books ===== */
 const BOOKS=[
