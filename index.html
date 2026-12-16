@@ -79,6 +79,10 @@ input,select{font-family:inherit;font-size:16px;padding:10px 14px;border-radius:
 .vid{position:relative;aspect-ratio:16/9;margin:10px 0;border-radius:14px;overflow:hidden;background:#000}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vf{cursor:pointer}.vf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85}.vf .pb{position:absolute;inset:0;display:grid;place-items:center;font-size:46px;color:#fff;text-shadow:0 2px 14px #000}
 .gcard{border-inline-start:4px solid var(--ac)}.lsn>div{flex:1;min-width:0}.lsn b{line-height:1.7}
+.pdfwrap{display:flex;flex-direction:column;gap:14px;align-items:center}
+.pdfwrap canvas{width:100%;max-width:760px;height:auto;border-radius:8px;box-shadow:0 4px 24px rgba(0,0,0,.35);background:#fff}
+.pdfph{width:100%;max-width:760px;aspect-ratio:17/24;display:grid;place-items:center;background:rgba(127,127,127,.12);border-radius:8px;color:var(--mu)}
+.pdfbar{position:sticky;top:8px;z-index:5;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px;border-radius:14px;background:var(--card);border:1px solid var(--bd);backdrop-filter:blur(10px)}
 </style>
 </head>
 <body>
@@ -125,6 +129,7 @@ input,select{font-family:inherit;font-size:16px;padding:10px 14px;border-radius:
 <section class="pg" id="trans"></section>
 <section class="pg" id="trs"></section>
 <section class="pg" id="trl"></section>
+<section class="pg" id="pdfv"></section>
 <section class="pg" id="trq"></section>
 <section class="pg" id="articles"></section>
 <section class="pg" id="artgroup"></section>
@@ -322,7 +327,8 @@ const T=[
  {t:'كلام حول نزول المطر وسماع صوت الرعد',tg:'',yt:'',audio:'p3:audio/matar.mp3',intro:''},
  {t:'فضل ذكر النبي صلى الله عليه وسلم ومكانته عند رب العزة جل جلاله',tg:'',yt:'',audio:'p3:audio/fadl.mp3',intro:''},
  {t:'كلمة: من فضل النبي ﷺ ووفائه (مفرّغة)',tg:'',yt:'',audio:'',txt:'transcripts/kalima-fadl-nabi.json',pdf:'transcripts/kalima-fadl-nabi-tafrigh.pdf',docx:'transcripts/kalima-fadl-nabi-tafrigh.docx',intro:'تفريغ مكتوب للكلمة، محوّل إلى الفصحى، يُقرأ هنا مع إمكانية تحميله PDF أو Word، وفي آخره فهارس الآيات والأحاديث والآثار.'},
- {t:'كلمة: أخطاء تقع على لسان بعض الناس في أحكام المطر والشتاء (مفرّغة)',tg:'',yt:'',audio:'',txt:'transcripts/kalima-akhta-matar.json',pdf:'transcripts/kalima-akhta-matar-tafrigh.pdf',docx:'transcripts/kalima-akhta-matar-tafrigh.docx',intro:'تفريغ مكتوب للكلمة، محوّل إلى الفصحى، يُقرأ هنا مع إمكانية تحميله PDF أو Word، وفي آخره فهارس الآيات والأحاديث والآثار.'}]},
+ {t:'كلمة: أخطاء تقع على لسان بعض الناس في أحكام المطر والشتاء (مفرّغة)',tg:'',yt:'',audio:'',txt:'transcripts/kalima-akhta-matar.json',pdf:'transcripts/kalima-akhta-matar-tafrigh.pdf',docx:'transcripts/kalima-akhta-matar-tafrigh.docx',intro:'تفريغ مكتوب للكلمة، محوّل إلى الفصحى، يُقرأ هنا مع إمكانية تحميله PDF أو Word، وفي آخره فهارس الآيات والأحاديث والآثار.'},
+ {t:'كلمة حول أحكام الشتاء والمطر (مفرّغة)',tg:'',yt:'',audio:'',txt:'transcripts/kalima-ahkam-shita.json',pdf:'transcripts/kalima-ahkam-shita-tafrigh.pdf',docx:'transcripts/kalima-ahkam-shita-tafrigh.docx',intro:'تفريغ مكتوب للكلمة، محوّل إلى الفصحى، يُقرأ هنا مزخرفًا كما في الملف مع إمكانية تحميله PDF أو Word، وفي آخره فهارس الآيات والأحاديث والآثار.'}]},
 {n:'لقاءات ومحاضرات',e:'🎙️',u:'مقاطع',intro:'',L:[
  {t:'لقاء مع طلبة علم في إربد',tg:'',yt:'',vids:[['','2KQgoi94mNA']],intro:''},
  {t:'موقف السلفية من الغلو في التكفير',tg:'',yt:'',vids:[['','k41YcfX6VV8']],intro:''},
@@ -363,7 +369,7 @@ function vplay(b,id){b.onclick=null;b.innerHTML=`<iframe src="https://www.youtub
 function openLesson(i,j){const l=T[i].L[j],id=i+'_'+j;cur={t:i,l:j};lessonKey=id;
 const eps=[].concat(l.audio||[]).map((e,k,a)=>Array.isArray(e)?e:[a.length>1?'الحلقة '+(k+1):'',e]);
 $('#lesson').innerHTML=`<h2>${l.t}</h2>${l.intro?`<div class="card"><p>${l.intro}</p></div>`:''}
-${l.txt?`<div class="card"><b>📖 قراءة الكلمة مفرّغة</b><div id="ltxt"><p class="mu">جارٍ تحميل النص…</p></div><div class="row"><button class="btn o" onclick="copyLessonTxt(this)">📋 نسخ الكلمة كاملة</button>${l.pdf?`<a class="btn o" href="${l.pdf}" target="_blank" rel="noopener">فتح PDF</a><a class="btn o" href="${l.pdf}" download>⬇️ تحميل PDF</a>`:''}${l.docx?`<a class="btn o" href="${l.docx}" download>📝 نسخة Word للنسخ منها</a>`:''}</div></div>`:''}
+${l.txt?`<div class="card"><b>📖 قراءة الكلمة مزخرفة كما في الملف</b><div id="lpdf" style="margin-top:10px"></div><div class="row"><button class="btn o" onclick="const w=document.getElementById('ltxtwrap');w.hidden=!w.hidden;this.textContent=w.hidden?'📝 قراءة نصية ونسخ':'إخفاء النص'">📝 قراءة نصية ونسخ</button><button class="btn o" onclick="copyLessonTxt(this)">📋 نسخ الكلمة كاملة</button>${l.pdf?`<a class="btn o" href="${l.pdf}" target="_blank" rel="noopener">فتح PDF</a><a class="btn o" href="${l.pdf}" download>⬇️ تحميل PDF</a>`:''}${l.docx?`<a class="btn o" href="${l.docx}" download>📝 نسخة Word للنسخ منها</a>`:''}</div><div id="ltxtwrap" hidden><div id="ltxt"><p class="mu">جارٍ تحميل النص…</p></div></div></div>`:''}
 ${l.txt&&!eps.length&&!l.vids&&!l.ytp?'':`<div class="card"><b>${(l.vids||l.ytp)&&!eps.length?'🎬 المشاهدة':'🎧 الاستماع'}</b>`}${eps.length?`<div id="eps">${eps.map((e,k)=>`<div class="ep2">${eps.length>1||e[0]?`<b>${e[0]}</b>`:''}${e[1]?`<audio controls preload="none" data-k="${k}"></audio>`:`<p class="mu">نعتذر، هذه الحلقة غير متوفرة حاليًا.</p>`}</div>`).join('')}</div><p class="mu">يتذكر التطبيق موضع توقفك ويكمل منه لاحقًا.</p>`:''}
 ${eps.length?'':[].concat(l.tg||[]).map((u,k,a)=>`<div class="ep"><span class="n">${k+1}</span><b>${a.length>1?'الحلقة '+(k+1):'تيليجرام'}</b><button class="btn o" onclick="emb(this,'${u}')">▶ تشغيل هنا</button><a class="btn" target="_blank" rel="noopener" href="${u}">✈️ فتح في تيليجرام</a></div>`).join('')}${l.ytp?`<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=${l.ytp}" title="${l.t}" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><p class="mu">قائمة التشغيل كاملة: اختر الحلقة من القائمة داخل المشغّل.</p>`:''}
 ${l.vids?l.vids.map(([n,id])=>`<div class="ep2">${n?`<b>${n}</b>`:''}${id?`<div class="vid vf" onclick="vplay(this,'${id}')" role="button" aria-label="تشغيل ${n}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg"><span class="pb">▶</span></div>`:`<p class="mu">نعتذر، هذه المحاضرة غير متوفرة حاليًا.</p>`}</div>`).join(''):''}
@@ -376,7 +382,7 @@ pl.forEach((a,k)=>{const q=+a.dataset.k,key='pos'+id+'_'+q;a.src=au(eps[q][1]);
  a.onerror=()=>{if(a.nextElementSibling&&a.nextElementSibling.className=='aerr')return;const m=document.createElement('p');m.className='aerr mu';m.style.color='#ff8a8a';const u=au(eps[q][1]);m.innerHTML='تعذّر تحميل هذا الملف. تحقق من الاتصال، وإن استمر ذلك فربما لم يُفعَّل نشر المستودع بعد. <a href="'+u+'" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">اضغط لفتح الملف مباشرة</a>';a.after(m)};
  a.onplay=()=>pl.forEach(o=>{if(o!==a)o.pause()});
  a.onended=()=>{S(key,0);const n=pl[k+1];if(n){n.play().catch(()=>{})}}});
-if(l.txt)loadLessonTxt(l);
+if(l.txt){loadLessonTxt(l);if(l.pdf)renderPDF(l.pdf,'lpdf')}
 go('lesson')}
 let _ltxt='';
 async function loadLessonTxt(l){try{const r=await fetch(l.txt);if(!r.ok)throw 0;const d=await r.json();
@@ -388,6 +394,50 @@ function copyLessonTxt(b){if(!_ltxt)return;const done=()=>{b.textContent='✅ ن
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(_ltxt).then(done).catch(()=>{});
  else{const t=document.createElement('textarea');t.value=_ltxt;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){}t.remove()}}
 function emb(b,u){const r=b.parentNode,n=r.nextElementSibling;if(n&&n.tagName=='IFRAME'){n.remove();return}const f=document.createElement('iframe');f.src=u+'?embed=1&mode=tme';f.loading='lazy';f.style.cssText='width:100%;height:260px;border:0;border-radius:14px;margin:6px 0';r.after(f)}
+
+/* ===== القراءة المزخرفة داخل التطبيق: عرض PDF نفسه بصفحاته المزخرفة ===== */
+let _pdfjsP=null;
+function loadPdfJs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+ if(!_pdfjsP)_pdfjsP=new Promise((res,rej)=>{const sc=document.createElement('script');
+  sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+  sc.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';res(pdfjsLib)};
+  sc.onerror=rej;document.head.appendChild(sc)});return _pdfjsP}
+async function renderPDF(url,cid){
+ const box=document.getElementById(cid);if(!box)return;
+ box.innerHTML='<p class="mu">جارٍ تحميل الصفحات المزخرفة…</p>';
+ try{
+  const lib=await loadPdfJs();
+  const pdf=await lib.getDocument(url).promise;
+  box.innerHTML='';
+  const wrap=document.createElement('div');wrap.className='pdfwrap';box.appendChild(wrap);
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const io=new IntersectionObserver(es=>{es.forEach(async e=>{
+   if(!e.isIntersecting||e.target.dataset.done)return;e.target.dataset.done=1;io.unobserve(e.target);
+   const n=+e.target.dataset.pg;
+   try{const pg=await pdf.getPage(n);
+    const w0=pg.getViewport({scale:1});
+    const cw=Math.min(wrap.clientWidth||700,760);
+    const vp=pg.getViewport({scale:(cw/w0.width)*dpr});
+    const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
+    cv.setAttribute('aria-label','صفحة '+n);
+    await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+    e.target.replaceWith(cv);
+   }catch(err){e.target.textContent='تعذّر عرض الصفحة '+n}
+  })},{rootMargin:'900px'});
+  for(let n=1;n<=pdf.numPages;n++){const d=document.createElement('div');
+   d.className='pdfph';d.dataset.pg=n;d.textContent='صفحة '+n+' من '+pdf.numPages;
+   wrap.appendChild(d);io.observe(d)}
+ }catch(e){
+  box.innerHTML='<p class="mu">تعذّر عرض النسخة المزخرفة داخل التطبيق. يمكنك فتح الملف مباشرة:</p><div class="row"><a class="btn" href="'+url+'" target="_blank" rel="noopener">فتح PDF</a><a class="btn o" href="'+url+'" download>⬇️ تحميل PDF</a></div>';
+ }
+}
+function openOrn(title,pdf,backCall,backLabel,extra){
+ cur={orn:pdf};
+ $('#pdfv').innerHTML='<h2>📖 '+title+'</h2><div class="pdfbar"><button class="btn o" onclick="'+backCall+'">→ '+backLabel+'</button>'+(extra||'')+'<a class="btn o" href="'+pdf+'" download>⬇️ تحميل PDF</a><button class="btn o" onclick="go(\'home\')">🏠 الرئيسية</button></div><div id="ornbox" style="margin-top:14px"></div><div class="row"><button class="btn o" onclick="'+backCall+'">→ '+backLabel+'</button><button class="btn o" onclick="go(\'home\')">🏠 الرئيسية</button></div>';
+ go('pdfv');scrollTo(0,0);renderPDF(pdf,'ornbox');
+}
+function openTRPDF(i){const b=TRANS[i];
+ openOrn(b.t,b.f.split('?')[0],'openTR('+i+')','الدروس والبحث','<button class="btn" onclick="openTR('+i+')">📝 قراءة نصية ونسخ</button>')}
 /* ===== كتب الشيخ: أضف كتابًا جديدًا بسطر في هذه القائمة، وضع ملف PDF في مجلد books ===== */
 const BOOKS=[
  {t:'تلخيص المختصر الحثيث',d:'تلخيص لكتاب «المختصر الحثيث في بيان أصول منهج السلف أصحاب الحديث في تلقي الدين وفهمه والعمل به والدعوة إليه» للشيخ عيسى مال الله فرج، لخّصه الشيخ أبو هاني حفظه الله.',f:'books/talkhis-mukhtasar-hathith.pdf',p:66,mb:1.2},
@@ -407,7 +457,7 @@ const TRANS=[
  {t:'دروس المنهج (شرح تلخيص المختصر الحثيثي) مفرغًا',d:'تفريغ دروس المنهج، شرح تلخيص «المختصر الحثيثي»، للشيخ أبي هاني الشطرات حفظه الله، الدورة المستمرة بمركز الإمام الألباني، محوّلًا إلى الفصحى.',j:'transcripts/manhaj-hathithi.json',x:'transcripts/manhaj-hathithi-index.json',r:'transcripts/manhaj-hathithi-refs.json',f:'transcripts/manhaj-hathithi-tafrigh.pdf',w:'transcripts/manhaj-hathithi-tafrigh.docx',p:256,mb:1.7,a:'دروس المنهج',rl:'القرآن • الأحاديث والآثار',hl:'الأحاديث والآثار الواردة في الدروس',ex:['اجمع كلام الشيخ عن منهج السلف','كلام الشيخ عن البدعة وأهل البدع','كلام الشيخ عن تلقي الدين','أين تكلم الشيخ عن هجر المبتدع؟']}
 ];
 function openTrans(){cur={};
- $('#trans').innerHTML=`<h2>📄 الدروس المفرغة</h2><div class="card" style="border-color:var(--ac)"><p>⚠️ تنبيه: هذه التفريغات لم يراجعها الشيخ حفظه الله.</p></div>`+TRANS.map(b=>`<div class="card"><b>${b.t}</b>${b.d?`<p class="mu">${b.d}</p>`:''}<p class="mu">${b.p} صفحة • PDF • ${b.mb} ميغابايت</p><div class="row">${b.j?`<button class="btn" onclick="openTR(${TRANS.indexOf(b)})">📖 قراءة في التطبيق</button>`:''}<a class="btn o" href="${b.f}" target="_blank" rel="noopener">فتح PDF</a><a class="btn o" href="${b.f}" download>⬇️ تحميل PDF</a>${b.w?`<a class="btn o" href="${b.w}" download>📝 نسخة Word للنسخ منها</a>`:''}</div></div>`).join('')+`<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('trans')}
+ $('#trans').innerHTML=`<h2>📄 الدروس المفرغة</h2><div class="card" style="border-color:var(--ac)"><p>⚠️ تنبيه: هذه التفريغات لم يراجعها الشيخ حفظه الله.</p></div>`+TRANS.map(b=>`<div class="card"><b>${b.t}</b>${b.d?`<p class="mu">${b.d}</p>`:''}<p class="mu">${b.p} صفحة • PDF • ${b.mb} ميغابايت</p><div class="row">${b.j?`<button class="btn" onclick="openTRPDF(${TRANS.indexOf(b)})">📖 قراءة مزخرفة في التطبيق</button><button class="btn o" onclick="openTR(${TRANS.indexOf(b)})">📝 قراءة نصية ونسخ</button>`:''}<a class="btn o" href="${b.f}" target="_blank" rel="noopener">فتح PDF</a><a class="btn o" href="${b.f}" download>⬇️ تحميل PDF</a>${b.w?`<a class="btn o" href="${b.w}" download>📝 نسخة Word للنسخ منها</a>`:''}</div></div>`).join('')+`<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('trans')}
 
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const nzx=t=>String(t).replace(/[\u064b-\u0652\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
@@ -432,7 +482,7 @@ async function openTR(i){cur={i};const d=await loadTR(i),b=TRANS[i];
   <form onsubmit="event.preventDefault();trSearch(${i},$('#tq').value)" style="display:flex;gap:8px;flex-wrap:wrap"><input id="tq" placeholder="ابحث بالمعنى… مثال: ${b.ex?b.ex[1].replace('كلام الشيخ عن ',''):'صفة السمع'}" style="flex:1;min-width:200px"><button class="btn" type="submit">ابحث</button></form>
   <div class="row" style="margin-top:8px">${(b.ex||TREX).map(e=>`<button class="btn o" style="font-size:.85em" onclick="trSearch(${i},this.textContent)">${e}</button>`).join('')}</div>
   <details style="margin-top:10px"><summary><b>تصفّح بالموضوعات</b></summary>${gs.map(g=>`<p class="mu" style="margin:12px 0 4px">${g}</p><div class="row">${x.topics.filter(t=>t.g==g).map(t=>`<button class="btn o" style="font-size:.85em" onclick="trSearch(${i},'#${t.id}')">${t.n}</button>`).join('')}</div>`).join('')}</details></div>`}
- $('#trs').innerHTML=`<h2>📖 ${b.t}</h2><div class="card" style="border-color:var(--ac)"><p>⚠️ هذا التفريغ لم يراجعه الشيخ حفظه الله. يمكنك تحديد النص ونسخه، أو نسخ الدرس كاملًا بزر «نسخ الدرس».</p></div>`+sb+`<h3 style="margin:16px 0 8px">الدروس</h3>`+
+ $('#trs').innerHTML=`<h2>📖 ${b.t}</h2><div class="card" style="border-color:var(--ac)"><p>⚠️ هذا التفريغ لم يراجعه الشيخ حفظه الله. يمكنك تحديد النص ونسخه، أو نسخ الدرس كاملًا بزر «نسخ الدرس».</p><div class="row"><button class="btn" onclick="openTRPDF(${i})">📖 قراءة مزخرفة كما في الملف</button><a class="btn o" href="${b.f}" download>⬇️ تحميل PDF</a>${b.w?`<a class="btn o" href="${b.w}" download>📝 نسخة Word</a>`:''}</div></div>`+sb+`<h3 style="margin:16px 0 8px">الدروس</h3>`+
  d.map((l,k)=>`<div class="card lsn" onclick="openTRL(${i},${k})"><span class="n">${k+1}</span><div><b>${l.t}</b></div></div>`).join('')+(b.r?`<div class="card lsn" onclick="openRefs(${i})" style="border-color:var(--ac)"><span class="n">📚</span><div><b>فهرس المصادر الواردة في الكتاب</b><div class="mu">${b.rl||'القرآن • الأحاديث • الصحابة • التابعون ومن بعدهم • المعاصرون • الشعر'}</div></div></div>`:'')+
  `<div class="row"><button class="btn o" onclick="openTrans()">→ الدروس المفرغة</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('trs')}
 async function openTRL(i,k,p,e){const d=await loadTR(i);if(!d)return openTR(i);const sr=(await loadTRS(i)).filter(z=>z.l==k+1);cur={i,k,p,e};const l=d[k],fs=S('fs')||21;
