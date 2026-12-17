@@ -47,8 +47,9 @@ main{position:relative;z-index:5;max-width:860px;margin:auto;padding:76px 16px 6
 .pg{display:none;animation:up .7s cubic-bezier(.2,.8,.2,1)}.pg.on{display:block}
 @keyframes up{from{opacity:0;transform:translateY(24px) scale(.98)}}
 .hero{text-align:center;padding:30px 0}
-.ring{width:130px;height:130px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;font-size:56px;background:conic-gradient(var(--ac),var(--ac2),var(--ac));box-shadow:0 0 60px color-mix(in srgb,var(--ac) 55%,transparent);animation:sp 14s linear infinite}
-.ring span{width:118px;height:118px;border-radius:50%;background:var(--bg);display:grid;place-items:center;animation:sp 14s linear infinite reverse}
+.ring{width:152px;height:152px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;font-size:56px;background:conic-gradient(var(--ac),var(--ac2),var(--ac));box-shadow:0 0 60px color-mix(in srgb,var(--ac) 55%,transparent);animation:sp 14s linear infinite}
+.ring span{width:140px;height:140px;border-radius:50%;background:var(--bg);display:grid;place-items:center;animation:sp 14s linear infinite reverse}
+.ring span img{display:block;width:140px;height:140px;object-fit:cover;border-radius:50%}
 @keyframes sp{to{transform:rotate(360deg)}}
 h1{font-family:Amiri,serif;font-size:clamp(30px,7vw,52px);margin:6px 0;background:linear-gradient(90deg,var(--ac),var(--ac2),var(--ac));-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200%;animation:sh 6s linear infinite}
 @keyframes sh{to{background-position:200% 0}}
@@ -97,7 +98,7 @@ input,select{font-family:inherit;font-size:16px;padding:10px 14px;border-radius:
 <main>
 <section class="pg on" id="home">
 <div class="hero">
-<div class="ring"><span>🕌</span></div>
+<div class="ring"><span><img src="sheikh-lafi-home.webp" width="140" height="140" alt="الشيخ لافي الشطرات"></span></div>
 <p class="mu">بسم الله الرحمن الرحيم</p>
 <h1>دروس وكلمات ومقالات<br>للشيخ أبي هاني الشطرات</h1>
 <p class="mu">حفظه الله ونفع بعلمه</p>
