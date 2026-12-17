@@ -591,7 +591,7 @@ function openArticle(i,j){const x=ART[i],g=j>=0,a=g?x.parts[j]:x;cur={a:i,p:j};c
  const nav=g?`${j>0?`<button class="btn o" onclick="openArticle(${i},${j-1})">→ السابقة</button>`:''}${j<x.parts.length-1?`<button class="btn" onclick="openArticle(${i},${j+1})">التالية ←</button>`:''}`:'';
  $('#article').innerHTML=`<span class="tag">${g?'مجموعة مقالات — '+a.label:'مقالة'}</span><h2 style="margin-top:10px">${a.title}</h2><p class="mu">قراءة نحو ${a.mins} دقيقة</p>
 <div class="row"><button class="btn o" onclick="artFs(-2)" aria-label="تصغير الخط">أ −</button><button class="btn o" onclick="artFs(2)" aria-label="تكبير الخط">أ +</button></div>
-<div class="card art" id="abody"${TRANS[i].noAudio&&l.p.length>800?' data-long-read':''} style="--fs:${fs}px">${a.html}</div>
+<div class="card art" id="abody" style="--fs:${fs}px">${a.html}</div>
 <div class="row">${nav}<button class="btn o" onclick="${g?`openGroup(${i})`:'openArticles()'}">→ ${g?'المجموعة':'المقالات'}</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('article')}
 function artFs(d){const v=Math.max(16,Math.min(34,(S('fs')||21)+d));S('fs',v);const b=$('#abody');if(b)b.style.setProperty('--fs',v+'px')}
 addEventListener('scroll',()=>{const h=document.documentElement.scrollHeight-innerHeight;$('#prog').style.width=(h>0?Math.min(100,scrollY/h*100):0)+'%'},{passive:true});
