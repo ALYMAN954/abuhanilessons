@@ -93,6 +93,7 @@ input,select{font-family:inherit;font-size:16px;padding:10px 14px;border-radius:
 .home-guide{width:100%;min-height:66px;display:flex;align-items:center;gap:13px;text-align:start;color:var(--tx);border-inline-start:4px solid var(--ac);margin:0 0 14px;cursor:pointer}
 .home-guide:hover,.home-guide:focus-visible{border-color:var(--ac);outline:none}.home-guide .guide-icon{color:var(--on);background:var(--ac);border-radius:12px;display:grid;place-items:center;width:38px;height:38px;flex:none;font-size:16px}.home-guide strong{display:block;font-size:18px;line-height:1.3}.home-guide small{display:block;color:var(--mu);margin-block-start:4px}
 #guide-dialog{border:1px solid var(--bd);border-radius:18px;background:var(--bg);color:var(--tx);inline-size:min(94vw,460px);padding:14px;max-block-size:92vh;overflow:auto}#guide-dialog::backdrop{background:#000a}#guide-dialog .guide-header{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-block-end:12px}#guide-dialog h2{margin:0}#guide-dialog video{display:block;aspect-ratio:9/16;width:auto;max-width:100%;height:min(68vh,620px);margin:auto;background:#000;border-radius:12px;object-fit:contain}
+.reviewed-verse-ref{display:inline-block;font-size:.69em;color:var(--ac2);padding-inline:2px;white-space:nowrap;text-decoration:underline;text-underline-offset:.13em}@media(max-width:520px){#abody[data-reviewed-copy]{padding-inline:15px;line-height:1.98}#abody[data-reviewed-copy] p{text-align:start;text-justify:auto;margin-block:.65em}}
 </style>
 </head>
 <body>
@@ -343,9 +344,6 @@ const T=[
   ['الدرس 8 و9 — الجزء الثاني','p3:audio/mukhtasar-8-9b.mp3']
  ],intro:'لخّصه الشيخ أبو هاني حفظه الله، وشرحه في مركز الإمام الألباني.'}]},
 {n:'كلمات نيرات فيما وافق المناسبات',e:'✨',u:'كلمات',intro:'',L:[
- {t:'كلمة للشيخ حول أحكام الشتاء',tg:'',yt:'',audio:'p3:audio/shita.mp3',intro:''},
- {t:'كلام حول نزول المطر وسماع صوت الرعد',tg:'',yt:'',audio:'p3:audio/matar.mp3',intro:''},
- {t:'فضل ذكر النبي صلى الله عليه وسلم ومكانته عند رب العزة جل جلاله',tg:'',yt:'',audio:'p3:audio/fadl.mp3',intro:''},
  {t:'كلمة: من فضل النبي ﷺ ووفائه (مفرّغة)',tg:'',yt:'',audio:'p3:audio/fadl.mp3',txt:'transcripts/kalima-fadl-nabi.json?v=cdf9f43b9dfe',pdf:'transcripts/kalima-fadl-nabi-tafrigh.pdf?v=641f4da1bbe1',intro:'تفريغ مكتوب للكلمة، محوّل إلى الفصحى، يُقرأ هنا مع إمكانية تحميله PDF.',standalone:true},
  {t:'كلمة: أخطاء تقع على لسان بعض الناس في أحكام المطر والشتاء (مفرّغة)',tg:'',yt:'',audio:'',txt:'transcripts/kalima-akhta-matar.json?v=c05f5e659a65',pdf:'transcripts/kalima-akhta-matar-tafrigh.pdf?v=e3e1580d1ad3',intro:'تفريغ مكتوب للكلمة، محوّل إلى الفصحى، يُقرأ هنا مع إمكانية تحميله PDF.',standalone:true},
  {t:'كلمة حول أحكام الشتاء والمطر (مفرّغة)',tg:'',yt:'',audio:'',txt:'transcripts/kalima-ahkam-shita.json?v=1c9b23c387f7',pdf:'transcripts/kalima-ahkam-shita-tafrigh.pdf?v=7947c6b845dc',intro:'تفريغ مكتوب للكلمة، محوّل إلى الفصحى، يمكن قراءته في التطبيق أو تحميله بصيغة PDF.',standalone:true},
@@ -568,10 +566,30 @@ const PRE2=['','و','ف','ب','ل','ك','ال','وال','فال','بال','لل'
 const sh=(t,st)=>{for(const p of PRE2)if(t.startsWith(p)){const r=t.slice(p.length);for(const s of st)if(r.startsWith(s)&&r.length-s.length<=3)return true}return false};
 const tokEq=(t,w)=>{for(const p of PRE2)if(t.startsWith(p)){const r=t.slice(p.length);if(r.startsWith(w)&&r.length-w.length<=2)return true}return false};
 const STOP=new Set(['اجمع','لي','كلام','الشيخ','عن','في','صفه','صفة','مساله','موضوع','ما','هو','هي','حكم','ماذا','قال','يقول','قاله','عند','ابحث','اريد','اعرض','كل','جميع','من','الي','و','او','وكلام','عن','هل','كيف','موقف','رايه','راي','بيان','شرح','تكلم','تحدث','ذكر','يذكر','فيه','مع','علي','على','حول','بخصوص','والصفات','وعن']);
+
+const REVIEWED_TEXT={"transcripts/bulugh-taharah.json":"transcripts/reviewed/bulugh-taharah-dec26.json","transcripts/bulugh-salah.json":"transcripts/reviewed/bulugh-salah-dec26.json","transcripts/bulugh-janaiz.json":"transcripts/reviewed/bulugh-janaiz-dec26.json","transcripts/bulugh-zakah.json":"transcripts/reviewed/bulugh-zakah-dec26.json","transcripts/bulugh-siyam.json":"transcripts/reviewed/bulugh-siyam-dec26.json","transcripts/umdah-janaiz.json":"transcripts/reviewed/umdah-janaiz-dec26.json"},RTV={};
+async function loadReviewed(b){const f=REVIEWED_TEXT[b.j];if(!f)return null;return RTV[f]??=(fetch(f).then(r=>r.ok?r.json():null).catch(()=>null))}
+function reviewedReader(p,entries){if(!entries?.length)return esc(p);let st=0;return entries.map(q=>{const part=esc(p.slice(st,q.at));st=q.at;return part+` <a class="reviewed-verse-ref" href="${esc(q.link)}" target="_blank" rel="noopener noreferrer" aria-label="مرجع الآية ${esc(q.t)}"><bdi>${esc(q.t)}</bdi></a>`}).join('')+esc(p.slice(st))}
+function mergeReviewedRefs(base,review){
+ if(!review)return base;
+ const r=base||{},miss=l=>!Object.hasOwn(review.lessons,l-1), ua=a=>a.filter(m=>miss(m[0]));
+ const sx=new Map(), locs=new Set(), verses=new Set();let segs=0;
+ const pushQ=(name,it,n)=>{if(!it.at.length)return;const o=sx.get(name)||{name,n,items:[]};sx.set(name,o);if(!o.n)o.n=n;const e=o.items.find(k=>k.a===it.a&&k.e===it.e);
+  if(e){const seen=new Set(e.at.map(y=>y.join('/')));for(const y of it.at){if(!seen.has(y.join('/')))e.at.push(y)}}else o.items.push({...it});
+  for(const y of it.at)locs.add(y.join('/'));
+  for(let y=it.a;y<=it.e;y++)verses.add((n||name)+'/'+y);segs+=it.at.length;
+ };
+ for(const s of (r.quran?.suras||[]))for(const it of s.items)pushQ(s.name,{...it,at:ua(it.at)},Number(it.link?.match(/sura(\d+)/)?.[1]||0));
+ for(const it of review.quran)pushQ(it.name,it,it.n);
+ const suras=[...sx.values()].sort((a,b)=>(a.n||999)-(b.n||999));for(const s of suras)s.items.sort((a,b)=>a.a-b.a||a.e-b.e);
+ const ag=(base,added,tag)=>{const a=new Map();for(const x of [...(base||[]).map(x=>({...x,at:ua(x.at)})),...added]){if(!x.at.length)continue;const k=x[tag]+(tag==='poet'?'|'+x.v:'');const old=a.get(k);if(old){let h=new Set(old.at.map(y=>y.join('/')));old.at.push(...x.at.filter(y=>!h.has(y.join('/'))));}else a.set(k,{...x,at:[...x.at]})}return [...a.values()]};
+ return {...r,quran:{locs:locs.size,segs,verses:verses.size,suras},hadith:[...(r.hadith||[]).filter(h=>miss(h.l)),...review.hadith],sahaba:ag(r.sahaba,review.sahaba,'n'),poetry:ag(r.poetry,review.poetry,'poet')}
+}
+
 const TRC={},TRX={},TRN={};let TRQ=null;
-async function loadTR(i){const b=TRANS[i];if(TRC[i])return TRC[i];try{const r=await fetch(b.j);if(!r.ok)throw 0;TRC[i]=await r.json()}catch(e){return null}return TRC[i]}
+async function loadTR(i){const b=TRANS[i];if(TRC[i])return TRC[i];try{const r=await fetch(b.j);if(!r.ok)throw 0;const d=await r.json(),q=await loadReviewed(b);TRC[i]=d.map((a,n)=>{const v=q?.lessons?.[n];return v&&v.t===a.t&&!a.unavailable?{...a,...v}:a})}catch(e){return null}return TRC[i]}
 const TRS={};
-async function loadTRS(i){const b=TRANS[i];if(!b.s)return[];if(TRS[i])return TRS[i];try{const r=await fetch(b.s);if(!r.ok)throw 0;TRS[i]=await r.json()}catch(e){TRS[i]=[]}return TRS[i]}
+async function loadTRS(i){const b=TRANS[i];if(!b.s)return[];if(TRS[i])return TRS[i];try{const r=await fetch(b.s);if(!r.ok)throw 0;const d=await r.json(),q=await loadReviewed(b);TRS[i]=q?[...d.filter(a=>!Object.hasOwn(q.lessons,a.l-1)),...q.cards]:d}catch(e){TRS[i]=[]}return TRS[i]}
 function srcCard(e){const ic={'حديث':'📜','أثر':'🪶','قول':'📚'}[e.kind]||'📜';return `<div class="srcc"><b>${ic} ${esc(e.kind)}${e.rawi?(e.kind=='قول'?' — قاله ':' — رواه ')+esc(e.rawi):''}</b><div class="srct">«${esc(e.text)}»</div><div><span class="mu">المصدر:</span> ${e.src.map(esc).join('، ')}</div>${e.hk?`<div><span class="mu">الحكم:</span> ${esc(e.hk)}</div>`:''}${e.note?`<div class="mu">ملاحظة: ${esc(e.note)}</div>`:''}${e.editorialLink?`<div><a href="${esc(e.editorialLink)}" target="_blank" rel="noopener noreferrer">فتح المرجع</a></div>`:''}${e.link?`<div><a href="${e.link}" target="_blank" rel="noopener" style="color:#7a5c00">🔗 الصفحة في الدرر السنية</a></div>`:''}<div class="mu" style="font-size:.85em">${e.editorialNote?'حاشية تحريرية من المصادر المبيّنة.':e.sourceNote?'من حواشي الملف الأصلي. لا يَعرض التطبيق حكمًا جديدًا.':'نُقل من الموسوعة الحديثية (الدرر السنية)؛ والنقل مقابلة نصية وليس حكمًا من التطبيق.'}</div></div>`}
 function srcTog(b){const c=b.nextElementSibling;const o=c.hidden;c.hidden=!o;b.setAttribute('aria-expanded',o)}
 async function loadTRX(i){const b=TRANS[i];if(TRX[i])return TRX[i];try{const r=await fetch(b.x);if(!r.ok)throw 0;TRX[i]=await r.json()}catch(e){return null}return TRX[i]}
@@ -598,7 +616,7 @@ async function openTRL(i,k,p,e,silent=false){const d=await loadTR(i);if(!d)retur
 <div class="row"><button class="btn o" onclick="artFs(-2)" aria-label="تصغير الخط">أ −</button><button class="btn o" onclick="artFs(2)" aria-label="تكبير الخط">أ +</button><button class="btn" id="cpb" onclick="trCopy(${i},${k})">📋 نسخ الدرس</button>${ai>=0?`<button class="btn o" onclick="openLesson(0,${ai})">🎧 الاستماع للشرح</button>`:''}</div>
 ${!isScientificBook(TRANS[i])?currentLessonFiles(TRANS[i].f,k):''}
 ${lessonAudio?`<div class="card"><b>🎧 ${isEditedAudio(TRANS[i],l.key)?'التسجيل الصوتي (محرّر)':'التسجيل الصوتي لهذا الدرس'}</b><audio controls preload="none" aria-label="التسجيل الصوتي لهذا الدرس" src="${esc(au(lessonAudio))}" style="display:block;width:100%;margin-top:8px"></audio></div>`:''}
-${isScientificBook(TRANS[i])?scientificMaterial(TRANS[i],i,k)+'<span id="lesson-reader" aria-hidden="true"></span>':''}<div class="card art" id="abody"${TRANS[i].noAudio&&l.p.length>800?' data-long-read':''} style="--fs:${fs}px;user-select:text;-webkit-user-select:text">${l.p.map((x,n)=>`<p data-p="${n}"${p!=null&&n>=p&&n<=(e==null?p:e)?' class="hlp"':''}>${esc(x)}</p>${sr.filter(z=>z.p==n).map(z=>`<button class="srcb" aria-expanded="false" onclick="srcTog(this)">📄 المصدر</button><div hidden>${srcCard(z)}</div>`).join('')}`).join('')}</div>
+${isScientificBook(TRANS[i])?scientificMaterial(TRANS[i],i,k)+'<span id="lesson-reader" aria-hidden="true"></span>':''}<div class="card art" id="abody"${l.screen?' data-reviewed-copy':''}${TRANS[i].noAudio&&l.p.length>800?' data-long-read':''} style="--fs:${fs}px;user-select:text;-webkit-user-select:text">${l.p.map((x,n)=>`<p data-p="${n}"${p!=null&&n>=p&&n<=(e==null?p:e)?' class="hlp"':''}>${l.screen?reviewedReader(x,l.q[n]):esc(x)}</p>${sr.filter(z=>z.p==n).map(z=>`<button class="srcb" aria-expanded="false" onclick="srcTog(this)">📄 المصدر</button><div hidden>${srcCard(z)}</div>`).join('')}`).join('')}</div>
 <div class="row">${prev>=0?`<button class="btn o" onclick="openTRL(${i},${prev})">→ السابق</button>`:''}${next>=0?`<button class="btn" onclick="openTRL(${i},${next})">التالي ←</button>`:''}${k==d.length-1&&TRANS[i].r?`<button class="btn" onclick="openRefs(${i})">📚 فهرس المصادر الواردة في الكتاب</button>`:''}<button class="btn o" onclick="openTR(${i})">→ قائمة الدروس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;trGo('trl',silent);
  if(p!=null)setTimeout(()=>{const n=$('#abody [data-p="'+p+'"]');if(n)n.scrollIntoView({block:'start'});scrollBy(0,-70)},120)}
 async function trCopy(i,k){const l=TRC[i][k];await copyText(l.t+'\n\n'+l.p.join('\n\n'),$('#cpb'),'📋 نسخ الدرس')}
@@ -607,7 +625,7 @@ async function copyText(t,b,lab){let ok=false;
  b.textContent=ok?'✓ تم النسخ':'تعذّر النسخ، حدّد النص يدويًا';setTimeout(()=>b.textContent=lab,2200)}
 /* ===== فهرس المصادر الواردة في الكتاب ===== */
 const TRR={};
-async function loadTRR(i){const b=TRANS[i];if(!b.r)return null;if(TRR[i])return TRR[i];try{const r=await fetch(b.r);if(!r.ok)throw 0;TRR[i]=await r.json()}catch(e){return null}return TRR[i]}
+async function loadTRR(i){const b=TRANS[i];if(!b.r)return null;if(TRR[i])return TRR[i];try{const r=await fetch(b.r);if(!r.ok)throw 0;TRR[i]=mergeReviewedRefs(await r.json(),await loadReviewed(b))}catch(e){return null}return TRR[i]}
 function rfChips(i,at){const m={};at.forEach(([l,p])=>{(m[l]=m[l]||[]).push(p)});return Object.keys(m).map(Number).sort((a,b)=>a-b).map(l=>m[l].map(p=>`<button class="btn o rfc" onclick="openTRL(${i},${l-1},${p})" aria-label="${esc(lessonDisplay(i,l))}">د${TRANS[i].numbs?.[l-1]||l}</button>`).join('')).join('')}
 function rfPeople(i,arr,hd){return `<p class="mu">${hd}</p>`+arr.map(z=>`<div class="card"><b>${esc(z.n)}</b> <span class="mu">${z.d?'(ت '+z.d+' هـ)':''} • ${z.at.length} موضعًا</span>${z.bio?`<p class="mu" style="margin:6px 0">${esc(z.bio)} <small>(نبذة مولّدة بالذكاء الاصطناعي، لم تُراجَع)</small></p>`:''}<div class="row" style="margin-top:6px">${rfChips(i,z.at)}</div></div>`).join('')}
 async function openRefs(i,tab,silent=false){const R=await loadTRR(i);if(!R)return openTR(i,silent);tab=tab||'q';cur={i,refs:tab};
