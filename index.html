@@ -104,41 +104,68 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
 }
 </script>
 <style>
-#install-banner[hidden],body:has(dialog[open]) #install-banner{display:none!important}
+#install-banner[hidden],#install-banner [hidden],body:has(dialog[open]) #install-banner{display:none!important}
 #install-banner{position:fixed;z-index:999;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:410px;margin-inline:auto;padding:14px 16px;box-sizing:border-box;border:1px solid #88713c;border-radius:16px;background:#101727;color:#fbf4e1;box-shadow:0 12px 34px #000a;font:500 15px/1.55 system-ui,sans-serif;text-align:right}
-#install-banner p{margin:0 0 10px}#install-banner strong{font-weight:700;display:block;padding-bottom:3px}#install-banner small{color:#d9cdae;font-size:13px}#install-banner .install-actions{display:flex;gap:8px;flex-wrap:wrap}#install-banner button{border-radius:9px;padding:6px 16px;min-width:76px;min-height:44px;cursor:pointer;font:700 14px system-ui,sans-serif}#install-yes{background:#e9c360;color:#131a22;border:1px solid #e9c360}#install-later{background:transparent;color:#fbf4e1;border:1px solid #8f95a0}#install-banner button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#install-banner p{margin:0 0 10px}#install-banner strong{font-weight:700;display:block;padding-bottom:3px}#install-banner small{display:block;color:#ded3ba;font-size:13px}#install-banner .install-actions{display:flex;gap:8px;flex-wrap:wrap}#install-banner button{border-radius:9px;padding:6px 13px;min-width:64px;min-height:44px;cursor:pointer;font:700 13px system-ui,sans-serif}#install-yes,#install-open{background:#e9c360;color:#131a22;border:1px solid #e9c360}#install-later,#install-copy{background:transparent;color:#fbf4e1;border:1px solid #8f95a0}#install-banner button:focus-visible,#install-copy-link:focus-visible{outline:2px solid #fff;outline-offset:2px}#install-banner #install-help{margin-top:10px}#install-copy-link{box-sizing:border-box;width:100%;direction:ltr;text-align:left;color:#fbf4e1;background:#0e1524;border:1px solid #8f95a0;border-radius:6px;padding:8px;font:13px system-ui,sans-serif}#install-copy-status{min-height:0;margin-top:5px}
 </style>
 <script>
 (() => {
-  const android = navigator.userAgentData?.platform === 'Android' || /\bAndroid\b/.test(navigator.userAgent);
-  if (!android || matchMedia('(display-mode: standalone)').matches) return;
+  const ua = navigator.userAgent;
+  const platform = navigator.userAgentData?.platform || navigator.platform || '';
+  const android = platform === 'Android' || /\bAndroid\b/.test(ua);
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Mac/.test(platform) && navigator.maxTouchPoints > 1);
+  const embedded = /Telegram|WhatsApp|Instagram|FBAN|FBAV|\bwv\b/i.test(ua) ||
+    (ios && /AppleWebKit/.test(ua) && !/Safari|CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/.test(ua));
+  const display = matchMedia('(display-mode: standalone)');
+  if ((!android && !ios) || display.matches || navigator.standalone === true) return;
   const key = 'abuhanilessons-install-dismiss-until';
   const delay = 7 * 24 * 60 * 60 * 1000;
+  const by = id => document.getElementById('install-'+id);
   let deferred = null;
   let installed = false;
   let dismissedHere = false;
-  const box = () => document.getElementById('install-banner');
   const waiting = () => {
     try { return Number(localStorage.getItem(key)) > Date.now(); } catch (_) { return false; }
   };
-  const hide = () => { if (box()) box().hidden = true; };
+  const hide = () => { if (by('banner')) by('banner').hidden = true; };
   const dismiss = () => {
     dismissedHere = true;
     try { localStorage.setItem(key, String(Date.now() + delay)); } catch (_) {}
     hide();
   };
   const show = () => {
-    if (box() && deferred && !installed && !dismissedHere && !waiting() && !matchMedia('(display-mode: standalone)').matches) box().hidden = false;
+    if (!by('banner') || installed || dismissedHere || waiting() || display.matches || navigator.standalone === true) return;
+    const mode = embedded ? 'embedded' : deferred ? 'native' : ios ? 'ios' : 'android';
+    by('title').textContent = 'هل تريد تثبيت التطبيق على الشاشة الرئيسية؟';
+    by('description').textContent = {
+      native: 'افتح «دروس الشيخ» من أيقونته مباشرةً.',
+      ios: 'اضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية» واختر «إضافة». إذا ظهر «فتح كتطبيق ويب»، اتركه مفعّلًا.',
+      embedded: 'للتثبيت، افتح الرابط في متصفح هاتفك بدلًا من متصفح التطبيق الحالي.',
+      android: 'من قائمة المتصفح ⋮ اختر «إضافة إلى الشاشة الرئيسية» ثم «تثبيت التطبيق» إن ظهر الخيار.'
+    }[mode];
+    by('yes').hidden = mode !== 'native';
+    by('open').hidden = !['embedded','android'].includes(mode);
+    by('copy').hidden = !['embedded','android'].includes(mode);
+    if (by('banner').dataset.mode !== mode) {
+      by('help').hidden = true;
+      by('open').setAttribute('aria-expanded','false');
+      by('copy-link').hidden = true;
+      by('copy-status').textContent = '';
+    }
+    by('banner').dataset.mode = mode;
+    by('banner').hidden = false;
   };
   window.addEventListener('beforeinstallprompt', event => {
+    if (!android || embedded) return;
     event.preventDefault();
     deferred = event;
     show();
   });
   window.addEventListener('appinstalled', () => { installed = true; deferred = null; hide(); });
+  display.addEventListener?.('change', () => { if (display.matches) hide(); });
   document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('install-later').addEventListener('click', dismiss);
-    document.getElementById('install-yes').addEventListener('click', async () => {
+    by('later').addEventListener('click', dismiss);
+    by('yes').addEventListener('click', async () => {
       const promptEvent = deferred;
       if (!promptEvent) return;
       deferred = null;
@@ -149,7 +176,29 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
         if (outcome.outcome !== 'accepted') dismiss();
       } catch (_) { dismiss(); }
     });
-    show();
+    by('open').addEventListener('click', () => {
+      const help = by('help');
+      help.textContent = ios ? 'من قائمة التطبيق أو زر المشاركة اختر «فتح في Safari» أو «فتح في المتصفح». ثم اضغط زر المشاركة واختر «إضافة إلى الشاشة الرئيسية».' : 'من قائمة التطبيق ⋮ اختر «فتح في المتصفح» أو «فتح في Chrome». بعد ذلك اضغط ⋮ ثم «إضافة إلى الشاشة الرئيسية».';
+      help.hidden = !help.hidden;
+      by('open').setAttribute('aria-expanded',String(!help.hidden));
+    });
+    by('copy').addEventListener('click', async () => {
+      const url = new URL('./',location.href).href;
+      const field = by('copy-link');
+      try {
+        await navigator.clipboard.writeText(url);
+        field.hidden = true;
+        by('copy-status').textContent = 'تم نسخ الرابط.';
+      } catch (_) {
+        field.value = url;
+        field.hidden = false;
+        field.focus();
+        field.select();
+        by('copy-status').textContent = 'اضغط مطولًا على الرابط لنسخه.';
+      }
+    });
+    if (ios || embedded || deferred) show();
+    else setTimeout(show,1250);
   }, { once: true });
 })();
 </script>
@@ -813,8 +862,9 @@ async function shareApp(b){const url='https://alyman954.github.io/abuhanilessons
  b.textContent=ok?'✓ نُسخ رابط التطبيق، الصقه حيث تريد':url;setTimeout(()=>b.textContent=lab,3000)}
 </script>
 <aside id="install-banner" aria-labelledby="install-title" dir="rtl" hidden>
-  <p><strong id="install-title">هل تريد تثبيت التطبيق على الشاشة الرئيسية؟</strong><small>افتح «دروس الشيخ» من أيقونته مباشرةً.</small></p>
-  <div class="install-actions"><button id="install-yes" type="button">تثبيت</button><button id="install-later" type="button">لاحقًا</button></div>
+  <p><strong id="install-title">هل تريد تثبيت التطبيق على الشاشة الرئيسية؟</strong><small id="install-description"></small></p>
+  <div class="install-actions"><button id="install-yes" type="button" hidden>تثبيت</button><button id="install-open" type="button" aria-expanded="false" aria-controls="install-help" hidden>فتح في المتصفح</button><button id="install-copy" type="button" hidden>نسخ الرابط</button><button id="install-later" type="button">لاحقًا</button></div>
+  <small id="install-help" hidden></small><input id="install-copy-link" type="text" readonly aria-label="رابط التطبيق" hidden><small id="install-copy-status" role="status"></small>
 </aside>
 </body>
 </html>
