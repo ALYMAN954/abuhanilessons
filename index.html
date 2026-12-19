@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="دروس وكلمات ومقالات للشيخ أبي هاني لافي بن يوسُف الشَّطَرات">
 <meta name="twitter:image" content="https://alyman954.github.io/abuhanilessons/share.png?v=name-20261219">
-<link rel="manifest" href="manifest.webmanifest?v=name-20261219">
+<link rel="manifest" href="manifest.webmanifest?v=pwa-20261219">
 <link rel="icon" type="image/png" href="icon-192.png?v=name-20261219">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=name-20261219">
 <meta name="mobile-web-app-capable" content="yes">
@@ -95,6 +95,14 @@ input,select{font-family:inherit;font-size:16px;padding:10px 14px;border-radius:
 #guide-dialog{border:1px solid var(--bd);border-radius:18px;background:var(--bg);color:var(--tx);inline-size:min(94vw,460px);padding:14px;max-block-size:92vh;overflow:auto}#guide-dialog::backdrop{background:#000a}#guide-dialog .guide-header{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-block-end:12px}#guide-dialog h2{margin:0}#guide-dialog video{display:block;aspect-ratio:9/16;width:auto;max-width:100%;height:min(68vh,620px);margin:auto;background:#000;border-radius:12px;object-fit:contain}
 .reviewed-verse-ref{display:inline-block;font-size:.69em;color:var(--ac2);padding-inline:2px;white-space:nowrap;text-decoration:underline;text-underline-offset:.13em}@media(max-width:520px){#abody[data-reviewed-copy]{padding-inline:15px;line-height:1.98}#abody[data-reviewed-copy] p{text-align:start;text-justify:auto;margin-block:.65em}}
 </style>
+<script>
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
+      .catch(error => console.warn('Service worker registration failed', error));
+  });
+}
+</script>
 </head>
 <body>
 <div id="prog"></div>
