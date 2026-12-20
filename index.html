@@ -229,9 +229,15 @@ main{padding-top:calc(76px + env(safe-area-inset-top,0px))}
 .ui-control{width:min(100%,860px);margin:0 auto 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ui-control select{padding:3px 8px;background:var(--card);color:var(--tx);border-color:var(--bd)}
 html[data-ui-size=large]{--ui-factor:1.13}html[data-ui-size=largest]{--ui-factor:1.27}html:not([data-ui-size=normal]){font-size:calc(16px * var(--ui-factor,1))}html:not([data-ui-size=normal]) header{flex-wrap:wrap}main{padding-top:max(calc(76px + env(safe-area-inset-top,0px)),calc(var(--app-header-height,0px) + 12px))}@media(max-width:340px){main{padding-top:max(calc(90px + env(safe-area-inset-top,0px)),calc(var(--app-header-height,0px) + 10px))}}
 </style>
+<style>
+#index>.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#index .tile{width:100%;margin:0;padding:10px 6px;font:inherit;color:var(--tx)}#index .tile b{font-size:calc(16px * var(--ui-factor,1))}#index .tile span{display:block}#index .tile:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}.toc-line-icon{color:var(--ac2);width:30px;height:30px;flex:none}.source-option{width:100%;color:var(--tx);font:inherit;text-align:start}#index #topics{margin-bottom:9px}
+#app-news{font-size:.93em;margin:10px 0}#fixed-player .fixed-line{flex-wrap:wrap}#fixed-sleep{min-height:34px;padding:3px 7px;font:inherit}#fixed-sleep-status{font-size:.8em;margin:0}.reading-tools{display:flex;gap:4px;flex-wrap:wrap;align-items:center}#trl .reading-tools .btn,#trl .reading-share-options .btn{padding:3px 8px;font-size:calc(14px * var(--ui-factor,1));min-height:36px}#trl .reading-share{display:grid;gap:3px}#trl .reading-share-options{margin:0}#trl .reading-share-options .share-state{width:100%}#prog{z-index:22}
+html[data-reader-quiet=warm] body{--bg:#f5ead4;--tx:#382b20;--mu:#5b4936;--card:#fff8e8;--bd:#a58962;--ac:#916326;--ac2:#684513;--on:#fff8eb}html[data-reader-quiet=dark] body{--bg:#141414;--tx:#f3eee3;--mu:#c1b8a4;--card:#222;--bd:#655a49;--ac:#b49347;--ac2:#e5c578;--on:#1c1510}html:is([data-reader-quiet=warm],[data-reader-quiet=dark]) #fx,html:is([data-reader-quiet=warm],[data-reader-quiet=dark]) body::before{display:none}html:is([data-reader-quiet=warm],[data-reader-quiet=dark]) *,html:is([data-reader-quiet=warm],[data-reader-quiet=dark]) *::before{animation:none!important;transition:none!important}@media(prefers-reduced-motion:reduce){#fx{display:none}}
+.book-search-highlight{outline:2px solid var(--ac);scroll-margin-top:calc(var(--app-header-height,68px) + 12px)}@media(min-width:760px){#index>.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
 </head>
 <body>
-<div id="prog"></div>
+<div id="prog" role="progressbar" aria-label="تقدّم القراءة" aria-valuemin="0" aria-valuemax="100"></div>
 <canvas id="fx"></canvas>
 <header>
 <button type="button" class="ib" id="app-back" onclick="appBack()" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>رجوع</button>
@@ -243,7 +249,7 @@ html[data-ui-size=large]{--ui-factor:1.13}html[data-ui-size=largest]{--ui-factor
 <main>
 <button type="button" class="ib" id="read-top" aria-label="الرجوع إلى أعلى الصفحة" hidden>↑ أعلى</button>
 <section class="pg on" id="home">
-<div class="ui-control"><label for="ui-size" class="mu">حجم خط التطبيق</label><select id="ui-size"><option value="normal">عادي</option><option value="large">كبير</option><option value="largest">أكبر</option></select></div>
+<div class="ui-control"><label for="ui-size" class="mu">حجم خط التطبيق</label><select id="ui-size"><option value="normal">عادي</option><option value="large">كبير</option><option value="largest">أكبر</option></select><label class="mu" for="reader-quiet">قراءة هادئة</label><select id="reader-quiet"><option value="off">إيقاف</option><option value="warm">خلفية دافئة</option><option value="dark">خلفية داكنة</option></select></div>
 <div class="hero">
 <div class="ring"><span><img src="sheikh-lafi-home.webp?v=2" width="140" height="140" alt="الشيخ أبي هاني لافي بن يوسُف الشَّطَرات"></span></div>
 <p class="mu">بسم الله الرحمن الرحيم</p>
@@ -251,7 +257,7 @@ html[data-ui-size=large]{--ui-factor:1.13}html[data-ui-size=largest]{--ui-factor
 <p class="mu">حفظه الله ورعاه</p>
 </div>
 <button type="button" class="card home-guide" id="home-guide" aria-haspopup="dialog" aria-controls="guide-dialog"><span class="guide-icon" aria-hidden="true">▶</span><span><strong>دليل استخدام التطبيق</strong><small>فيديو تعريفي · ٥ دقائق وثانية واحدة</small></span></button>
-<section class="card" id="home-search" aria-labelledby="home-search-heading"><h2 id="home-search-heading">البحث في التطبيق</h2><form id="home-search-form" role="search"><label for="home-query" class="mu">الدروس والمقالات والتفريغات</label><input id="home-query" type="search" placeholder="اكتب كلمة أو عبارة" minlength="2" maxlength="100" required><button type="submit" class="btn">بحث</button></form><p id="home-search-status" class="mu" role="status" aria-live="polite"></p><div id="home-search-results"></div></section>
+<section class="card" id="home-search" aria-labelledby="home-search-heading"><h2 id="home-search-heading">البحث في التطبيق</h2><form id="home-search-form" role="search"><label for="home-query" class="mu">الدروس والكلمات والكتب والمقالات والتفريغات</label><input id="home-query" type="search" placeholder="اكتب كلمة أو عبارة" minlength="2" maxlength="100" required><button type="submit" class="btn">بحث</button></form><p id="home-search-status" class="mu" role="status" aria-live="polite"></p><div id="home-search-results"></div></section>
 <section class="card" id="resume-reading" aria-labelledby="resume-reading-heading" hidden><h2 id="resume-reading-heading">تابع القراءة من حيث توقفت</h2><span id="resume-reading-title"></span><button type="button" class="btn" id="resume-reading-open">العودة إلى الفقرة</button><p role="status" class="mu" id="resume-reading-status"></p></section>
 <section class="card" id="resume-listening" aria-labelledby="resume-heading" hidden><h2 id="resume-heading">تابع الاستماع من حيث توقفت</h2><span id="resume-item"></span><p class="mu">موضع التوقف: <bdi id="resume-time" dir="ltr"></bdi></p><button type="button" class="btn" id="resume-play">متابعة الاستماع</button></section>
 <div class="card aqc"><h2>أهمية العقيدة</h2><p class="mu aqs">مستخلصة من كلام الشيخ أبي هاني لافي بن يوسُف الشَّطَرات حفظه الله</p><div class="aqb" tabindex="0" aria-label="أهمية العقيدة — مربع قابل للتمرير">
@@ -264,21 +270,20 @@ html[data-ui-size=large]{--ui-factor:1.13}html[data-ui-size=largest]{--ui-factor
 <p>وقد كانت وصية النبي صلى الله عليه وسلم موعظة مودِّع: «عليكم بسنتي وسنة الخلفاء الراشدين المهديين، عضّوا عليها بالنواجذ، وإياكم ومحدثات الأمور، فإن كل محدثة بدعة، وكل بدعة ضلالة». والوصية لا تكون إلا بأن يُعهد بالشيء الغالي النفيس المهم.</p>
 <p>والفلاح هو نيل كل مطلوب، والنجاة من كل مرهوب. فإذا أنت يا سني تمسكت بشرع الله، واتبعت ما ينفعك مما بيّنه النبي صلى الله عليه وسلم، واجتنبت البدعة، فيُرتجى لك أن تفلح، وإلا فلا.</p>
 </div><p class="mu aqh">↕ مرّر داخل المربع للقراءة</p></div>
-<div class="row" style="justify-content:center"><button class="btn" onclick="go('index')">ابدأ رحلة العلم ←</button><button class="btn o" id="shareApp" onclick="shareApp(this)">📤 نشر التطبيق</button></div>
+<p id="app-news" class="mu"><strong>جديد في التطبيق:</strong> يمكنك متابعة القراءة من الفقرة التي توقفت عندها ومشاركة رابط الدرس.</p><div class="row" style="justify-content:center"><button class="btn" onclick="go('index')">ابدأ رحلة العلم ←</button><button type="button" class="btn o" onclick="openTrans()">الدروس المفرغة</button><button type="button" class="btn o" onclick="openSources()">فهرس المصادر</button><button class="btn o" id="shareApp" onclick="shareApp(this)">📤 نشر التطبيق</button></div>
 </section>
 
 <section class="pg" id="index">
 <h2>الفهرس العام</h2><p class="mu">اختر مادة للبدء</p>
-<div class="grid" id="topics"></div>
-<div class="grid"><div class="card tile" onclick="openBooks()"><div class="e">📚</div><b>كتب الشيخ</b><span class="mu">كتب ومطويات للقراءة والتحميل</span></div>
-<div class="card tile" onclick="openTrans()"><div class="e">📄</div><b>الدروس المفرغة</b><span class="mu">دروس مكتوبة للقراءة والتحميل</span></div>
-<div class="card tile" onclick="openArticles()"><div class="e">📝</div><b>المقالات</b><span class="mu">مقالات الشيخ</span></div></div>
+<div class="grid" id="topics"><div class="toc-dynamic" hidden></div><button type="button" class="card tile" onclick="openBooks()"><span class="toc-static" data-icon="book"></span><b>كتب الشيخ</b><span class="mu">كتب ومطويات للقراءة والتحميل</span></button>
+<button type="button" class="card tile" onclick="openTrans()"><span class="toc-static" data-icon="text"></span><b>الدروس المفرغة</b><span class="mu">دروس مكتوبة للقراءة والتحميل</span></button>
+<button type="button" class="card tile" onclick="openArticles()"><span class="toc-static" data-icon="article"></span><b>المقالات</b><span class="mu">مقالات الشيخ</span></button></div>
 </section>
 
 <section class="pg" id="topic"></section>
 <section class="pg" id="lesson"></section>
 <section class="pg" id="books"></section>
-<section class="pg" id="trans"></section>
+<section class="pg" id="trans"></section><section class="pg" id="sources"></section>
 <section class="pg" id="trgroup"></section>
 <section class="pg" id="trs"></section>
 <section class="pg" id="trl"></section>
@@ -291,7 +296,8 @@ html[data-ui-size=large]{--ui-factor:1.13}html[data-ui-size=largest]{--ui-factor
 <aside id="fixed-player" aria-label="مشغّل الصوت" hidden><div class="fixed-inner">
 <div class="fixed-line"><strong id="fixed-title" aria-live="polite"></strong><button type="button" id="fixed-close" class="btn o" aria-label="إغلاق مشغّل الصوت">إغلاق</button></div>
 <audio id="fixed-player-audio" controls preload="metadata" aria-label="تشغيل التسجيل الصوتي"></audio>
-<div class="fixed-line"><button type="button" id="fixed-next" class="btn o">الدرس التالي <span aria-hidden="true">←</span></button><label class="fixed-rate-wrap">سرعة التشغيل <select id="fixed-rate" dir="ltr"><option value="1">١×</option><option value="1.25">١٫٢٥×</option><option value="1.5">١٫٥×</option></select></label></div>
+<div class="fixed-line"><button type="button" id="fixed-next" class="btn o">الدرس التالي <span aria-hidden="true">←</span></button><label class="fixed-rate-wrap">سرعة التشغيل <select id="fixed-rate" dir="ltr"><option value="0.75">٠٫٧٥×</option><option value="1">١×</option><option value="1.25">١٫٢٥×</option><option value="1.5">١٫٥×</option></select></label></div>
+<div class="fixed-line"><button type="button" id="fixed-rewind" class="btn o">ارجع ١٥ ثانية</button><label for="fixed-sleep" class="mu">مؤقت النوم</label><select id="fixed-sleep"><option value="0">إيقاف</option><option value="10">١٠ دقائق</option><option value="20">٢٠ دقيقة</option><option value="30">٣٠ دقيقة</option><option value="60">ساعة</option></select></div><p id="fixed-sleep-status"></p>
 <details id="fixed-queue" hidden><summary>قائمة الدروس</summary><ol id="fixed-queue-list"></ol></details>
 <p id="fixed-error" role="status"></p><a id="fixed-direct" class="btn o" target="_blank" rel="noopener" hidden>فتح الملف الصوتي</a></div></aside>
 <dialog id="guide-dialog" aria-labelledby="guide-title">
@@ -534,7 +540,7 @@ const T=[
 /* The visible Back control only uses browser history for entries this document pushed. */
 let cur={},lessonKey='',scientificAudioRoute=false,navVersion=0,navBackPending=false;
 const ANAV='abuhaniNavV1',navSession=Date.now().toString(36)+Math.random().toString(36).slice(2);
-const navStatic=new Set(['home','index','books','trans','articles']);
+const navStatic=new Set(['home','index','books','trans','articles','sources']);
 const navScientific=new Set(['trgroup','trs','trl','trpdf','trq']);
 const navValidInt=(x,max)=>Number.isInteger(x)&&x>=0&&x<max;
 function navRoute(raw){const st=raw||{},id=st.id;
@@ -566,7 +572,7 @@ function navFinish(id,view,previous){const action=navAction(previous);if(!navFre
  const depth=action.restore?action.depth:currentDepth+(same?0:1),state={...route,[ANAV]:navSession,depth};
  let url;const linked=sharedRoute();if(location.hash.startsWith('#lesson=')&&(!linked||JSON.stringify(route)!==JSON.stringify(navRoute(linked)))) {url=new URL(location.href);url.hash='';}
  if(action.restore||same)history.replaceState(state,'',url);else history.pushState(state,'',url);
- const back=$('#app-back');back.hidden=route.id==='home';back.disabled=false;navBackPending=false;show(view);
+ const back=$('#app-back');back.hidden=route.id==='home';back.disabled=false;navBackPending=false;show(view);requestAnimationFrame(updateReadProgress);
  if(action.focus){const title=document.querySelector('.pg.on h1,.pg.on h2');if(title){title.tabIndex=-1;title.focus({preventScroll:true});}}
 }
 const go=id=>navFinish(id,id);
@@ -576,7 +582,8 @@ function navParent(st){switch(st.id){
  case 'lesson':return {id:'topic',t:st.t};
  case 'trgroup':return st.scientificAudioRoute?{id:'topic',t:0}:{id:'trans'};
  case 'trs':{const group=explanationKey(TRANS[st.i]);return group?{id:'trgroup',g:group,scientificAudioRoute:st.scientificAudioRoute}:{id:'trans'};}
- case 'trl':case 'trpdf':case 'trq':return {id:'trs',i:st.i,scientificAudioRoute:st.scientificAudioRoute};
+ case 'trl':if(st.refs)return {id:'sources'};
+ case 'trpdf':case 'trq':return {id:'trs',i:st.i,scientificAudioRoute:st.scientificAudioRoute};
  case 'artgroup':return {id:'articles'};
  case 'article':return st.p>=0?{id:'artgroup',a:st.a}:{id:'articles'};
  default:return {id:'home'};
@@ -586,6 +593,7 @@ async function restoreNav(raw,focus=false){const st=navRoute(raw),move={...navAc
   case 'topic':return openTopic(st.t,move);
   case 'lesson':return openLesson(st.t,st.l,move);
   case 'books':return openBooks(move);
+  case 'sources':return openSources(move);
   case 'trans':return openTrans(move);
   case 'trgroup':return openTransGroup(st.g,st.scientificAudioRoute,move);
   case 'trpdf':return openTRPDF(st.i,move);
@@ -607,12 +615,13 @@ addEventListener('popstate',e=>restoreNav(e.state?.id?e.state:sharedRoute(),true
 const uiDigits=v=>String(v).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]);
 const countLabel=(n,kind)=>{const words=kind==='كلمات'?['كلمة','كلمتان','كلمات']:['مقطع','مقطعان','مقاطع'];if(n===1)return words[0]+' واحد'+(kind==='كلمات'?'ة':'');if(n===2)return words[1];return uiDigits(n)+' '+(n%100>=3&&n%100<=10?words[2]:words[0]);};
 function setTheme(value){const d=value==='light'?'light':'dark';document.documentElement.dataset.theme=d;const button=$('#tm');button.setAttribute('aria-pressed',String(d==='dark'));button.querySelector('path').setAttribute('d',d==='dark'?'M20.7 14.4A8.8 8.8 0 0 1 9.6 3.3a8.9 8.9 0 1 0 11.1 11.1Z':'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19 M5 19l1.4-1.4M17.6 6.4 19 5 M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z');S('th',d)}
-function theme(){setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')}
+function theme(){const q=document.documentElement.dataset.readerQuiet;if(q==='warm'||q==='dark'){applyQuiet(q==='warm'?'dark':'warm');return;}setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')}
 const AC={gold:['#d4af37','الذهبي'],emerald:['#1fa97a','الأخضر'],sapphire:['#3b82f6','الأزرق'],rose:['#d6537a','الوردي'],amber:['#e0802b','الكهرماني']};
 $('#dots').innerHTML=Object.entries(AC).map(([k,[c,label]])=>`<button type="button" data-color="${k}" aria-label="اللون ${label}" aria-pressed="${k==='gold'}" style="--swatch:${c}" onclick="ac('${k}')"><span aria-hidden="true"></span></button>`).join('');
 function ac(k){if(!Object.hasOwn(AC,k))return;document.documentElement.dataset.ac=k;$('#dots').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.color===k)));S('ac',k)}
 if(S('th'))setTheme(S('th'));if(S('ac'))ac(S('ac'));
-$('#topics').innerHTML=T.map((t,i)=>`<div class="card tile" onclick="openTopic(${i})"><div class="e">${t.e}</div><b>${t.n}</b>${t.u?`<span class="mu">${countLabel(t.L.length,t.u)}</span>`:''}</div>`).join('');
+function paintTopics(){ $('#topics .toc-dynamic').outerHTML=T.map((t,i)=>`<button type="button" class="card tile" onclick="openTopic(${i})">${tocIcon(i===0?'book':'headphones')}<b>${t.n}</b>${t.u?`<span class="mu">${countLabel(t.L.length,t.u)}</span>`:''}</button>`).join('');}
+
 const topicLessonCards=(t,i)=>t.L.map((l,j)=>`<div class="card lsn" onclick="openLesson(${i},${j})"><span class="n">${uiDigits(j+1)}</span><b>${l.t}</b></div>`).join('');
 function openTopic(i,move){const t=T[i];cur={t:i};
 $('#topic').innerHTML=`<h2>${t.e} ${t.n}</h2>${t.intro?`<div class="card"><p>${t.intro}</p></div>`:''}`+
@@ -841,14 +850,13 @@ async function openTRL(i,k,p,e,silent){silent=navAction(silent);const d=await lo
  const lessonAudio=scientificAudioRoute?TRANSCRIBED_AUDIO[TRANS[i].j]?.[lessonKey]:undefined;
  const trQueue=lessonAudio?d.flatMap((v,n)=>{const key=v.key||(i===umdahJanaizIndex()?lessonRelease(bb.f)?.rows.find(x=>x.at.includes(n))?.k:undefined),src=TRANSCRIBED_AUDIO[bb.j]?.[key];return !v.unavailable&&src?[playData(src,v.t,'pos-tr-'+bb.j+'-'+key)]:[];}):[];
  const atAudio=trQueue.findIndex(x=>x.pos==='pos-tr-'+bb.j+'-'+lessonKey);
- $('#trl').innerHTML=`<span class="tag">${TRANS[i].t}</span><h2 style="margin-top:10px">${l.t}</h2>${shareButtons(true)}
-<div class="row"><button class="btn o" onclick="artFs(-2)" aria-label="تصغير الخط">أ −</button><button class="btn o" onclick="artFs(2)" aria-label="تكبير الخط">أ +</button><button class="btn" id="cpb" onclick="trCopy(${i},${k})">📋 نسخ الدرس</button></div>
+ $('#trl').innerHTML=`<span class="tag">${TRANS[i].t}</span><h2 style="margin-top:10px">${l.t}</h2>${readerTools(i,k,atAudio)}
 ${!isScientificBook(TRANS[i])?currentLessonFiles(TRANS[i].f,k):''}
 ${lessonAudio?`<div class="card"><b>🎧 ${isEditedAudio(TRANS[i],l.key)?'التسجيل الصوتي (محرّر)':'التسجيل الصوتي لهذا الدرس'}</b>${playRow(atAudio)}</div>`:''}
 ${isScientificBook(TRANS[i])?scientificMaterial(TRANS[i],i,k)+'<span id="lesson-reader" aria-hidden="true"></span>':''}<div class="card art" id="abody"${l.screen?' data-reviewed-copy':''}${TRANS[i].noAudio&&l.p.length>800?' data-long-read':''} style="--fs:${fs}px;user-select:text;-webkit-user-select:text">${l.p.map((x,n)=>`<p data-p="${n}"${p!=null&&n>=p&&n<=(e==null?p:e)?' class="hlp"':''}>${l.screen?reviewedReader(x,l.q[n]):esc(x)}</p>${sr.filter(z=>z.p==n).map(z=>`<button class="srcb" aria-expanded="false" onclick="srcTog(this)">📄 المصدر</button><div hidden>${srcCard(z)}</div>`).join('')}`).join('')}</div>
 <div class="row">${prev>=0?`<button class="btn o" onclick="openTRL(${i},${prev})">→ السابق</button>`:''}${next>=0?`<button class="btn" onclick="openTRL(${i},${next})">التالي ←</button>`:''}${k==d.length-1&&TRANS[i].r?`<button class="btn" onclick="openRefs(${i})">📚 فهرس المصادر الواردة في الكتاب</button>`:''}<button class="btn o" onclick="openTR(${i})">→ قائمة الدروس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;bindRecordings($('#trl'),trQueue);trGo('trl',silent);
  if(p!=null)setTimeout(()=>{if(!navFresh(silent))return;const n=$('#abody [data-p="'+p+'"]');if(n)n.scrollIntoView({block:'start',behavior:'instant'});},120)}
-async function trCopy(i,k){const l=TRC[i][k];await copyText(l.t+'\n\n'+l.p.join('\n\n'),$('#cpb'),'📋 نسخ الدرس')}
+async function trCopy(i,k){const l=TRC[i][k];await copyText(l.t+'\n\n'+l.p.join('\n\n'),$('#cpb'),'نسخ')}
 async function copyText(t,b,lab){let ok=false;
  try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(_){}}
  b.textContent=ok?'✓ تم النسخ':'تعذّر النسخ، حدّد النص يدويًا';setTimeout(()=>b.textContent=lab,2200)}
@@ -914,8 +922,8 @@ function trqCopyAll(){const R=TRQ;let t='نتائج البحث: '+R.q.replace(/^
  R.secs.forEach(s=>{const ps=passages(s.hits).filter(p=>p.m>=3);t+='══ '+s.t.n+' ══\n\n'+(ps.length?ps.map(p=>passText(p,R.d)).join('\n\n'):'(لا توجد مواضع قوية)')+'\n\n'});
  copyText(t,$('#cpall'),'📋 اجمع لي ونسخ كل النتائج')}
 
-function openBooks(move){cur={};
- $('#books').innerHTML=`<h2>📚 كتب الشيخ</h2>`+BOOKS.map(b=>`<div class="card"><b>${b.t}</b>${b.d?`<p class="mu">${b.d}</p>`:''}<p class="mu">${uiDigits(b.p)} صفحة • PDF • ${uiDigits(b.mb)} ميغابايت</p><div class="row"><a class="btn" href="${hostedLessonAsset(b.f)}" target="_blank" rel="noopener">📖 قراءة</a><a class="btn o" href="${hostedLessonAsset(b.f)}" download>⬇️ تحميل</a></div></div>`).join('')+`<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;navFinish('books','books',move)}
+function openBooks(move,match=null){cur={};
+ $('#books').innerHTML=`<h2>📚 كتب الشيخ</h2>`+BOOKS.map((b,i)=>`<div data-book-number="${i}" tabindex="-1" class="card${i===match?' book-search-highlight':''}"><b>${b.t}</b>${b.d?`<p class="mu">${b.d}</p>`:''}<p class="mu">${uiDigits(b.p)} صفحة • PDF • ${uiDigits(b.mb)} ميغابايت</p><div class="row"><a class="btn" href="${hostedLessonAsset(b.f)}" target="_blank" rel="noopener">📖 قراءة</a><a class="btn o" href="${hostedLessonAsset(b.f)}" download>⬇️ تحميل</a></div></div>`).join('')+`<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;navFinish('books','books',move);if(navValidInt(match,BOOKS.length)){const found=$('#books [data-book-number="'+match+'"]');found.focus({preventScroll:true});found.scrollIntoView({behavior:'instant',block:'start'});}}
 /* ===== المقالات: تُقرأ من ملف articles.json ===== */
 let ART=null;
 const nz=t=>String(t).replace(/[ً-ْٰـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
@@ -940,11 +948,23 @@ function openArticle(i,j,move){const x=ART[i],g=j>=0,a=g?x.parts[j]:x;cur={a:i,p
 <div class="card art" id="abody" style="--fs:${fs}px">${a.html}</div>
 <div class="row">${nav}<button class="btn o" onclick="${g?`openGroup(${i})`:'openArticles()'}">→ ${g?'المجموعة':'المقالات'}</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;navFinish('article','article',move)}
 function artFs(d){const v=Math.max(16,Math.min(34,(S('fs')||21)+d));S('fs',v);const b=$('#abody');if(b)b.style.setProperty('--fs',v+'px')}
-addEventListener('scroll',()=>{const h=document.documentElement.scrollHeight-innerHeight;$('#prog').style.width=(h>0?Math.min(100,scrollY/h*100):0)+'%'},{passive:true});
+addEventListener('scroll',updateReadProgress,{passive:true});addEventListener('resize',updateReadProgress);
+const QUIET_KEY='abuhani-quiet-v1',readerMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function applyQuiet(setting){const v=['off','warm','dark'].includes(setting)?setting:'off';document.documentElement.dataset.readerQuiet=v;$('#reader-quiet').value=v;S(QUIET_KEY,v);$('#fx').dispatchEvent(new Event('reader-motion'));}
+function stopStars(){return readerMotion.matches||document.documentElement.dataset.readerQuiet==='warm'||document.documentElement.dataset.readerQuiet==='dark'||document.hidden;}
+const TOC_ICONS={book:'M12 7c-3-3-7-3-9-2v13c4-1 7 0 9 2 2-2 5-3 9-2V5c-2-1-6-1-9 2Zm0 0v13',headphones:'M4 13v-2a8 8 0 0 1 16 0v2M4 13h4v7H4zM16 13h4v7h-4z',text:'M6 3h9l3 4v14H6zM9 11h6m-6 4h6',article:'M4 5h16v14H4zm3 4h10M7 13h10m-10 3h6',list:'M6 4h12v16H6zm3 5h6m-6 4h6m-6 4h6'};
+function tocIcon(k){return '<svg class="toc-line-icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="'+(TOC_ICONS[k]||TOC_ICONS.list)+'"/></svg>';}
+function openSources(move){cur={};$('#sources').innerHTML='<h2>فهرس المصادر</h2><p class="mu">اختر كتابًا أو سلسلة للاطّلاع على مصادرها.</p>'+TRANS.map((b,i)=>b.r?`<button class="card lsn source-option" type="button" onclick="openRefs(${i})">${tocIcon('list')} <b>${esc(b.t)}</b></button>`:'').join('')+'<button type="button" class="btn o" onclick="go(\'home\')">الرئيسية</button>';navFinish('sources','sources',move);}
+function readerTools(i,k,a){return `<div class="reading-share"><div class="reading-tools"><button type="button" class="btn o" onclick="artFs(-2)" aria-label="تصغير الخط">أ −</button><button type="button" class="btn o" onclick="artFs(2)" aria-label="تكبير الخط">أ +</button><button type="button" class="btn o" id="cpb" onclick="trCopy(${i},${k})">نسخ</button>${a>=0?playRow(a):''}</div>${shareButtons(true,true)}</div>`;}
+function updateReadProgress(){const bar=$('#prog'),box=document.querySelector('.pg.on .art#abody');if(!box){bar.style.width='0%';bar.removeAttribute('aria-valuenow');bar.style.visibility='hidden';return;}bar.style.visibility='visible';const b=box.getBoundingClientRect(),top=Math.max($('header').getBoundingClientRect().bottom,$('#trl.on .reading-share')?.getBoundingClientRect().bottom||0);const v=b.top>top?0:Math.round(Math.min(100,Math.max(0,(top-b.top)/Math.max(1,b.height-innerHeight+top+20)*100)));bar.style.width=v+'%';bar.setAttribute('aria-valuenow',v);}
+let sleepUntil=0,sleepTimer=0;
+function sleepTick(){const a=player(),label=$('#fixed-sleep-status');if(!sleepUntil){label.textContent='';return;}const s=Math.ceil((sleepUntil-Date.now())/1000);if(s<=0){clearInterval(sleepTimer);sleepUntil=0;$('#fixed-sleep').value='0';a.pause();saveRecording(true);label.textContent='انتهى المؤقت وتوقف الصوت.';return;}label.textContent='يتوقف بعد '+playerClock(s);}
+function setSleep(min){clearInterval(sleepTimer);sleepUntil=min?Date.now()+min*60000:0;sleepTick();if(sleepUntil)sleepTimer=setInterval(sleepTick,1000);}
+
 /* خلفية جسيمات سينمائية */
 (function(){const c=$('#fx'),x=c.getContext('2d');let w,h,P=[];function rs(){w=c.width=innerWidth;h=c.height=innerHeight}rs();addEventListener('resize',rs);
 for(let i=0;i<60;i++)P.push({x:Math.random()*2000,y:Math.random()*2000,r:Math.random()*1.8+.4,v:Math.random()*.25+.05});
-(function f(){x.clearRect(0,0,w,h);x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--ac2');P.forEach(p=>{p.y-=p.v;if(p.y<0)p.y=h;x.globalAlpha=.5;x.beginPath();x.arc(p.x%w,p.y,p.r,0,7);x.fill()});requestAnimationFrame(f)})()})();
+let raf=0;function f(){raf=0;if(stopStars())return;x.clearRect(0,0,w,h);x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--ac2');P.forEach(p=>{p.y-=p.v;if(p.y<0)p.y=h;x.globalAlpha=.5;x.beginPath();x.arc(p.x%w,p.y,p.r,0,7);x.fill()});raf=requestAnimationFrame(f)}function motion(){if(stopStars()){cancelAnimationFrame(raf);raf=0;x.clearRect(0,0,w,h);}else if(!raf)raf=requestAnimationFrame(f);}c.addEventListener('reader-motion',motion);readerMotion.addEventListener('change',motion);document.addEventListener('visibilitychange',motion);motion();})();
 
 /* ===== زر نشر التطبيق ===== */
 async function shareApp(b){const url='https://alyman954.github.io/abuhanilessons/',title='دروس وكلمات ومقالات للشيخ أبي هاني لافي بن يوسُف الشَّطَرات',
@@ -976,13 +996,14 @@ function nextRecording(automatic=false){const n=playQueue.findIndex((x,i)=>i>pla
 function resumeRecording(){const v=S(PLAYER_STORE); if(!v||!Array.isArray(v.queue)||v.queue[v.index]?.pos!==v.item?.pos||!Number.isFinite(v.time))return; startRecording(v.queue,v.index,v.time);}
 function playerError(msg){$('#fixed-error').textContent=msg;$('#fixed-direct').hidden=!msg;measurePlayer();}
 function measurePlayer(){if(!$('#fixed-player').hidden)document.body.style.setProperty('--player-height',Math.ceil($('#fixed-player').getBoundingClientRect().height)+'px');}
-function setupPlayer(){const a=player(),rate=$('#fixed-rate');if([1,1.25,1.5].includes(S(PLAYER_SPEED)))rate.value=String(S(PLAYER_SPEED));
+function setupPlayer(){const a=player(),rate=$('#fixed-rate');if([.75,1,1.25,1.5].includes(S(PLAYER_SPEED)))rate.value=String(S(PLAYER_SPEED));
+ $('#fixed-rewind').onclick=()=>{if(a.readyState&&Number.isFinite(a.currentTime))a.currentTime=Math.max(0,a.currentTime-15);};$('#fixed-sleep').onchange=e=>setSleep(Number(e.currentTarget.value));document.addEventListener('visibilitychange',sleepTick);
  rate.addEventListener('change',()=>{a.playbackRate=Number(rate.value);S(PLAYER_SPEED,a.playbackRate);});
  a.addEventListener('loadedmetadata',()=>{if(playPending>0&&playPending<a.duration-3)a.currentTime=playPending;});
  a.addEventListener('playing',()=>{playerRunning=true;playerError('');if(playPending>0&&playPending<a.duration-3&&a.currentTime<playPending-1)a.currentTime=playPending;playPending=0;saveRecording(true);});
  a.addEventListener('timeupdate',()=>saveRecording()); a.addEventListener('pause',()=>{if(!a.ended)saveRecording(true);}); a.addEventListener('seeked',()=>saveRecording(true));
  a.addEventListener('error',()=>{if(!$('#fixed-player').hidden)playerError('تعذّر تحميل الملف الصوتي.');}); a.addEventListener('ended',()=>{saveRecording(true,0);playerRunning=false;nextRecording(true);});
- $('#fixed-next').onclick=()=>nextRecording(); $('#fixed-close').onclick=()=>{a.pause();saveRecording(true);$('#fixed-player').hidden=true;document.body.classList.remove('with-player');const target=document.querySelector('.pg.on .play-native')||$('#resume-play');if(target?.offsetParent)target.focus();};
+ $('#fixed-next').onclick=()=>nextRecording(); $('#fixed-close').onclick=()=>{if(sleepUntil){$('#fixed-sleep').value='0';setSleep(0);}a.pause();saveRecording(true);$('#fixed-player').hidden=true;document.body.classList.remove('with-player');const target=document.querySelector('.pg.on .play-native')||$('#resume-play');if(target?.offsetParent)target.focus();};
  $('#resume-play').onclick=resumeRecording;addEventListener('pagehide',()=>saveRecording(true));document.addEventListener('visibilitychange',()=>{if(document.hidden)saveRecording(true);});
  new ResizeObserver(measurePlayer).observe($('#fixed-player'));resumeCard();}
 setupPlayer();
@@ -997,6 +1018,7 @@ function hsText(html){const t=document.createElement('template');t.innerHTML=Str
 function hsSnippet(p,terms){const str=p.trim(), tokens=[...str.matchAll(/\S+/gu)];const w=tokens.find(x=>terms.some(term=>hsNorm(x[0]).includes(term)));const start=w?Math.max(0,w.index-35):0;return (start?'…':'')+str.slice(start,start+132).trim()+(start+132<str.length?'…':'');}
 function hsEntry(kind,title,sub,paragraphs,route){return {kind,title,sub,paragraphs:(paragraphs||[]).flatMap((p,i)=>typeof p==='string'&&p.trim()?[{p,i,n:hsNorm(p)}]:[]),titleKey:hsNorm(title),subKey:hsNorm(sub),route};}
 async function hsBuild(){const out=[], jobs=[];let failed=0;const add=(...args)=>out.push(hsEntry(...args));
+ BOOKS.forEach((b,i)=>add('book',b.t,'عنوان من كتب الشيخ',[],()=>openBooks(null,i)));
  T.forEach((t,i)=>t.L.forEach((l,j)=>{add('lesson',l.t,t.n,[],()=>openLesson(i,j));
  if(typeof l.txt==='string'&&/^transcripts\/kalima-[a-z0-9-]+\.json\?v=[a-z0-9]+$/.test(l.txt)){jobs.push(async()=>{const r=await fetch(l.txt);if(!r.ok)throw Error('lesson');const d=await r.json();const p=d.flatMap(x=>Array.isArray(x.p)?x.p:[]);if(p.length)add('text',l.t,t.n,p,()=>openLesson(i,j));});}}));
  jobs.push(async()=>{const a=await loadArt();if(!Array.isArray(a))throw Error('article');a.forEach((g,i)=>{if(g.type&&g.parts){add('article',g.title,'مجموعة مقالات',[],()=>openGroup(i));}
@@ -1014,14 +1036,14 @@ function hsScore(e,query,terms){const has=s=>s.includes(query)?2:terms.every(t=>
 function hsResults(data,query){const terms=query.split(' '), box=$('#home-search-results');box.replaceChildren(); const ranks=data.out.map(e=>hsScore(e,query,terms)).filter(Boolean).sort((a,b)=>b.rank-a.rank||a.e.titleKey.localeCompare(b.e.titleKey,'ar'));
  const status=$('#home-search-status');status.textContent=(ranks.length?uiDigits(ranks.length)+' نتيجة':'لا توجد نتائج')+(data.failed?' · بعض الملفات غير متاحة الآن. أعد البحث للمحاولة.':'');
  const jump=document.createElement('div');jump.className='hs-jump';jump.setAttribute('aria-label','أقسام نتائج البحث');if(ranks.length)box.append(jump);
- for(const [kind,label] of [['lesson','الدروس'],['article','المقالات'],['text','التفريغات']]){const rows=ranks.filter(x=>x.e.kind===kind);if(!rows.length)continue;
+ for(const [kind,label] of [['lesson','الدروس'],['article','المقالات'],['text','التفريغات'],['book','عناوين الكتب']]){const rows=ranks.filter(x=>x.e.kind===kind);if(!rows.length)continue;
  const sec=document.createElement('section'), title=document.createElement('h3'), list=document.createElement('ul');title.textContent=label+' ('+uiDigits(rows.length)+')';list.className='hs-list';title.tabIndex=-1;const chip=document.createElement('button');chip.type='button';chip.className='btn o';chip.textContent=title.textContent;chip.onclick=()=>{title.focus({preventScroll:true});title.scrollIntoView({block:'start'});};jump.append(chip);sec.append(title,list);box.append(sec);
  const more=document.createElement('button');let cursor=0;function next(){for(const {e,p} of rows.slice(cursor,cursor+8)){const li=document.createElement('li'),b=document.createElement('button'), name=document.createElement('strong'), sub=document.createElement('small');b.type='button';b.className='hs-result';name.textContent=uiDigits(e.title);sub.textContent=uiDigits(e.sub);b.append(name,sub);b.onclick=()=>e.route(p?.i);if(p){const text=document.createElement('span');text.textContent=hsSnippet(p.p,terms);b.append(text);}li.append(b);list.append(li);}
  cursor=list.children.length;more.hidden=cursor>=rows.length;}
  more.className='btn o';more.type='button';more.textContent='المزيد من '+label;more.onclick=next;sec.append(more);next();}}
 async function hsSubmit(){const query=hsNorm($('#home-query').value),status=$('#home-search-status'),box=$('#home-search-results'),id=++hsQueryID;box.replaceChildren();
  if(query.length<2){status.textContent='اكتب حرفين على الأقل للبحث.';return;}
- status.textContent='جارٍ البحث في الدروس والمقالات والتفريغات…';
+ status.textContent='جارٍ البحث في الدروس وعناوين الكتب والمقالات والتفريغات…';
  try{const data=await(hsCatalog??=hsBuild());if(id!==hsQueryID)return;if(data.failed)hsCatalog=null;hsResults(data,query);}
  catch(_){hsCatalog=null;if(id===hsQueryID)status.textContent='تعذّر البحث الآن. حاول مرة أخرى.';}}
 $('#home-search-form').onsubmit=e=>{e.preventDefault();hsSubmit();};
@@ -1046,7 +1068,7 @@ async function shareLesson(btn,part=false){const st=navRoute(history.state);if(s
  try{await navigator.clipboard.writeText(link);ok=true}catch(_){}
  msg.replaceChildren();if(ok){msg.textContent=part?'نُسخ رابط الفقرة الظاهرة.':'نُسخ رابط الدرس.';return;}
  const input=document.createElement('input');input.readOnly=true;input.dir='ltr';input.value=link;input.setAttribute('aria-label','رابط المشاركة');msg.append(input);input.focus();input.select();}
-const shareButtons=(paragraph=false)=>`<div class="row reading-share"><button type="button" class="btn o" onclick="shareLesson(this)">شارك هذا الدرس</button>${paragraph?'<button type="button" class="btn o" onclick="shareLesson(this,true)">شارك الفقرة الظاهرة</button>':''}<span role="status" class="mu share-state"></span></div>`;
+const shareButtons=(paragraph=false,extra=false)=>`<div class="row ${extra?'reading-share-options':'reading-share'}"><button type="button" class="btn o" onclick="shareLesson(this)">شارك هذا الدرس</button>${paragraph?'<button type="button" class="btn o" onclick="shareLesson(this,true)">شارك الفقرة الظاهرة</button>':''}<span role="status" class="mu share-state"></span></div>`;
 const readToolbarObserver=new ResizeObserver(ls=>{const e=ls[0]?.target;if(e?.isConnected)$('#trl').style.setProperty('--read-toolbar-height',Math.ceil(e.getBoundingClientRect().height)+'px');});
 function observeReadTools(){readToolbarObserver.disconnect();const bar=$('#trl .reading-share');if(bar){$('#trl').style.setProperty('--read-toolbar-height',Math.ceil(bar.getBoundingClientRect().height)+'px');readToolbarObserver.observe(bar);}}
 $('#resume-reading-open').onclick=resumeReading;
@@ -1056,6 +1078,7 @@ addEventListener('scroll',()=>{$('#read-top').hidden=scrollY<440;if(!readingTask
 addEventListener('pagehide',stashReading); document.addEventListener('visibilitychange',()=>{if(document.hidden)stashReading()});
 
 new ResizeObserver(entries=>document.documentElement.style.setProperty('--app-header-height',Math.ceil($('header').getBoundingClientRect().height)+'px')).observe($('header'));
+$('#reader-quiet').onchange=e=>applyQuiet(e.currentTarget.value);applyQuiet(S(QUIET_KEY));paintTopics();document.querySelectorAll('.toc-static').forEach(e=>e.innerHTML=tocIcon(e.dataset.icon));
 restoreNav(sharedRoute()||history.state);
 
 </script>
