@@ -1206,39 +1206,39 @@ let quoteResult=null,quoteGen=0,quoteCapture=null;
 const quoteNorm=s=>String(s).replace(/\s+/gu,' ').trim();
 // Spoken explanation checked in the public episode 18, 84–174 seconds.
 const QUOTE_SPEAKER_VERIFIED={
- 'transcripts/haiyya.json:17:1':['فمسألة الإيمان بالقضاء والقدر من أصول الاعتقاد']
+ 'transcripts/haiyya.json:17:1':['فمسألة الإيمان بالقضاء والقدر من أصول الاعتقاد','ولذلك فمسألة الإيمان بالقضاء والقدر من أصول الاعتقاد، والخطأ فيها يجعل الإنسان على شفا جرف هار؛ بمعنى أنه بقدر ما يخالف فيها أهل الحق يكون بعيداً عن الحق والصواب.']
 };
 function quoteReadSelection(){
  const st=navRoute(history.state),sel=getSelection();if(st.id!=='trl'||st.refs||!sel||sel.rangeCount!==1||sel.isCollapsed)return null;
  const node=n=>n?.nodeType===Node.ELEMENT_NODE?n:n?.parentElement, a=node(sel.anchorNode)?.closest('#trl.on #abody > p[data-p]'),b=node(sel.focusNode)?.closest('#trl.on #abody > p[data-p]');
  if(!a||a!==b)return {error:'حدّد جملة قصيرة من فقرة واحدة في نص الدرس.'};
  const p=Number(a.dataset.p),book=TRANS[st.i],lesson=TRC[st.i]?.[st.k],source=lesson?.p?.[p],text=quoteNorm(sel.toString());
- if(!source||text.length<12||Array.from(text).length>210)return {error:'حدّد جملة بين ١٢ و٢١٠ أحرف.'};
+ if(!source||text.length<12||Array.from(text).length>300)return {error:'حدّد جملة بين ١٢ و٣٠٠ أحرف.'};
  const normalized=quoteNorm(source),pos=normalized.indexOf(text);
  if(pos<0||/[\[\]…]/u.test(text)||/غير\s+(?:واضح|مسموع)|كلام\s+متداخل|لم\s+يتضح/u.test(normalized))return {error:'اختر نصًا واضحًا من التفريغ، من دون علامات عدم الوضوح أو شارات المراجع.'};
  if(/[\p{L}\p{N}]/u.test(normalized[pos-1]||'')&&/[\p{L}\p{N}]/u.test(text[0])||/[\p{L}\p{N}]/u.test(normalized[pos+text.length]||'')&&/[\p{L}\p{N}]/u.test(text.at(-1)))return {error:'أكمل تحديد الكلمات من أولها إلى آخرها.'};
  if(!/[\p{Script=Arabic}]/u.test(text))return {error:'حدّد جملة عربية من التفريغ.'};
  const named=(QUOTE_SPEAKER_VERIFIED[book.j+':'+st.k+':'+p]||[]).includes(text);
- return {text,book:book.t,lesson:lesson.t,by:named?'من شرح الشيخ أبي هاني لافي بن يوسُف الشَّطَرات':'مقتطف من تفريغ الدرس',verified:named,link:shareAddr(st,p)};
+ return {text,book:book.t,lesson:lesson.t,by:named?'الشيخ لافي الشطّرات حفظه الله':'',verified:named,link:shareAddr(st,p)};
 }
 function quoteWrap(c,t,width){
  const lines=[];let line='';for(const w of t.trim().split(/\s+/u)){if(c.measureText(w).width>width)throw Error('oversized word');const test=line?line+' '+w:w;if(line&&c.measureText(test).width>width){lines.push(line);line=w}else line=test;}if(line)lines.push(line);return lines;
 }
 async function quoteImage(q){
- try{await Promise.race([document.fonts.load('52px Amiri',q.text),new Promise(r=>setTimeout(r,1400))]);}catch(_){}
- const canvas=document.createElement('canvas'),W=1200,X=1078,MAX=956;canvas.width=W;
+ try{await Promise.race([document.fonts.load('60px Amiri',q.text+' '+q.by),new Promise(r=>setTimeout(r,1400))]);}catch(_){}
+ const canvas=document.createElement('canvas'),W=1200,MAX=1010;canvas.width=W;
  const ctx=canvas.getContext('2d');if(!ctx)throw Error('canvas');
- const main='50px Amiri, serif',subtitle='32px Tajawal, system-ui, sans-serif';
- ctx.font=main;const lines=quoteWrap(ctx,'«'+q.text+'»',MAX);ctx.font=subtitle;const source=quoteWrap(ctx,q.book+'، '+q.lesson,MAX);
- if(lines.length>7||source.length>3)throw Error('oversized text');
- const H=Math.max(620,349+lines.length*68+source.length*42);canvas.height=H;
- let g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#181815');g.addColorStop(.54,'#102128');g.addColorStop(1,'#142c31');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- ctx.strokeStyle='#d8bd7d';ctx.lineWidth=3;ctx.strokeRect(44,44,W-88,H-88);ctx.strokeStyle='#8b7954';ctx.lineWidth=1;ctx.strokeRect(56,56,W-112,H-112);
- ctx.direction='rtl';ctx.textAlign='right';ctx.textBaseline='alphabetic';ctx.fillStyle='#f1d799';ctx.font='bold 34px Tajawal, system-ui, sans-serif';ctx.fillText(q.by,X,137,MAX);
- ctx.fillStyle='#faefd9';ctx.font=main;const top=231;lines.forEach((v,i)=>ctx.fillText(v,X,top+i*68));
- const foot=H-91-source.length*42;ctx.strokeStyle='#8b7954';ctx.beginPath();ctx.moveTo(122,foot-46);ctx.lineTo(X,foot-46);ctx.stroke();
- ctx.fillStyle='#eccd8b';ctx.font=subtitle;source.forEach((v,i)=>ctx.fillText(v,X,foot+i*42));
- ctx.font='26px Tajawal, system-ui, sans-serif';ctx.fillStyle='#d9d5c7';ctx.fillText(q.verified?'من التفريغ المحرّر، لا نقل حرفي عن التسجيل.':'من دروس الشيخ أبي هاني، ولا تُنسب العبارة إلى متكلّم بعينه.',X,H-83,MAX);
+ const credit='bold 39px Amiri, serif';
+ let size=64,main=size+'px Amiri, serif';ctx.font=main;let lines=quoteWrap(ctx,q.text,MAX);
+ while(lines.length>4&&size>54){size-=2;main=size+'px Amiri, serif';ctx.font=main;lines=quoteWrap(ctx,q.text,MAX);} 
+ if(lines.length>8)throw Error('oversized text');
+ const block=69+(lines.length-1)*82+(q.by?92:0),H=Math.max(560,block+200);canvas.height=H;
+ const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#171b1a');g.addColorStop(1,'#142b2d');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='#a48c5f';ctx.lineWidth=2;ctx.strokeRect(49,49,W-98,H-98);
+ ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#faefd9';ctx.font=main;
+ const start=(H-block)/2+34.5;
+ lines.forEach((v,i)=>ctx.fillText(v,W/2,start+i*82,MAX));
+ if(q.by){ctx.fillStyle='#ecd19a';ctx.font=credit;ctx.fillText(q.by,W/2,start+(lines.length-1)*82+92,MAX);}
  return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('png')),'image/png'));
 }
 function quoteRelease(){if(quoteResult?.url)URL.revokeObjectURL(quoteResult.url);quoteResult=null;$('#quote-preview').removeAttribute('src');$('#quote-preview').hidden=true;$('#quote-save').removeAttribute('href');$('#quote-controls').hidden=true;}
