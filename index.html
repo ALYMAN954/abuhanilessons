@@ -216,7 +216,9 @@ body.with-player main{padding-bottom:calc(var(--player-height,146px) + 20px)}
 #fixed-player{position:fixed;z-index:25;inset:auto 0 0;box-sizing:border-box;max-height:50vh;overflow:auto;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg);color:var(--tx);border-top:1px solid var(--ac);box-shadow:0 -6px 24px #0002}
 .fixed-inner{max-width:700px;margin:auto;display:grid;gap:5px}.fixed-line{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}.fixed-line strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fixed-line .btn,#fixed-rate{min-height:34px;padding:4px 8px;font:inherit;border-radius:9px}.fixed-line .btn:disabled{opacity:.55;cursor:default}.fixed-rate-wrap{display:flex;align-items:center;gap:5px;margin-inline-start:auto;font-size:.83rem}#fixed-rate{color:var(--tx);background:var(--card);border:1px solid var(--bd)}#fixed-player audio{display:block;width:100%;height:39px}.series-recordings .play-native{margin-inline-start:7px}#fixed-queue summary{cursor:pointer;min-height:28px;color:var(--tx);font-size:.84rem}#fixed-queue-list{list-style-type:arabic-indic;max-height:12vh;overflow:auto;margin:1px 0 3px;padding-inline-start:23px}#fixed-queue-list button{padding:3px 8px;margin:2px;min-height:32px}#fixed-queue-list [aria-current]{border:2px solid var(--ac);font-weight:700}#fixed-error:empty{display:none}#fixed-error{margin:0}#resume-item{display:block;font-weight:700;margin-block:4px}
 </style>
-</head>
+<style>
+#home-search{margin-block:14px}#home-search h2{margin-block:0 8px}#home-search-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#home-search-form label{flex:1 0 100%}#home-query{min-width:0;flex:1;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;padding:11px 10px;font:inherit}#home-query::placeholder{color:var(--mu);opacity:1}#home-search-status:empty{display:none}.hs-jump{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 10px}.hs-jump .btn{padding:4px 8px;font-size:.79em;min-height:30px}#home-search-results h3{scroll-margin-top:82px}.hs-list{list-style:none;margin:0;padding:0}.hs-result{width:100%;margin:4px 0;padding:10px 12px;border-radius:10px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);font:inherit;text-align:start;cursor:pointer;display:grid;gap:4px}.hs-result small{color:var(--mu);font-size:.8em}.hs-result span{font-size:.88em;line-height:1.45}.hs-result:focus-visible,#home-query:focus-visible{outline:2px solid var(--ac)}
+</style></head>
 <body>
 <div id="prog"></div>
 <canvas id="fx"></canvas>
@@ -235,6 +237,7 @@ body.with-player main{padding-bottom:calc(var(--player-height,146px) + 20px)}
 <p class="mu">حفظه الله ورعاه</p>
 </div>
 <button type="button" class="card home-guide" id="home-guide" aria-haspopup="dialog" aria-controls="guide-dialog"><span class="guide-icon" aria-hidden="true">▶</span><span><strong>دليل استخدام التطبيق</strong><small>فيديو تعريفي · ٥ دقائق وثانية واحدة</small></span></button>
+<section class="card" id="home-search" aria-labelledby="home-search-heading"><h2 id="home-search-heading">البحث في التطبيق</h2><form id="home-search-form" role="search"><label for="home-query" class="mu">الدروس والمقالات والتفريغات</label><input id="home-query" type="search" placeholder="اكتب كلمة أو عبارة" minlength="2" maxlength="100" required><button type="submit" class="btn">بحث</button></form><p id="home-search-status" class="mu" role="status" aria-live="polite"></p><div id="home-search-results"></div></section>
 <section class="card" id="resume-listening" aria-labelledby="resume-heading" hidden><h2 id="resume-heading">تابع من حيث توقفت</h2><span id="resume-item"></span><p class="mu">موضع التوقف: <bdi id="resume-time" dir="ltr"></bdi></p><button type="button" class="btn" id="resume-play">متابعة الاستماع</button></section>
 <div class="card aqc"><h2>أهمية العقيدة</h2><p class="mu aqs">مستخلصة من كلام الشيخ أبي هاني لافي بن يوسُف الشَّطَرات حفظه الله</p><div class="aqb" tabindex="0" aria-label="أهمية العقيدة — مربع قابل للتمرير">
 <p class="ph">بسم الله، والحمد لله حمدًا كثيرًا طيبًا مباركًا فيه، نثني عليه الخير كله، والصلاة والسلام على رسول الله صلى الله عليه وسلم، وعلى آله وصحبه ومن اتبع هداه. أما بعد:</p>
@@ -913,6 +916,45 @@ function setupPlayer(){const a=player(),rate=$('#fixed-rate');if([1,1.25,1.5].in
  $('#resume-play').onclick=resumeRecording;addEventListener('pagehide',()=>saveRecording(true));document.addEventListener('visibilitychange',()=>{if(document.hidden)saveRecording(true);});
  new ResizeObserver(measurePlayer).observe($('#fixed-player'));resumeCard();}
 setupPlayer();
+
+
+const HS_APPROVED={"transcripts/bulugh-taharah.json":{"1":"01","2":"02","4":"04","5":"05","6":"06","7":"07","8":"08","9":"09","10":"10","12":"12","13":"13","14":"14","15":"15","17":"17","18":"18","19":"19","20":"20","21":"26","22":"27-part1","23":"27-part2","24":"28","25":"29","26":"30","27":"31","29":"33","0":"context-sunnah"},"transcripts/bulugh-salah.json":{"0":"35","1":"36","2":"37","3":"38","4":"39","8":"43-part1","10":"44-part1","12":"45-part1","24":"56","25":"57","26":"58","27":"59","28":"60","29":"61","30":"62","31":"63","34":"66","36":"68","38":"70","39":"71","40":"72","43":"75","45":"77","47":"79","48":"80","49":"81"},"transcripts/bulugh-janaiz.json":{"0":"82","1":"83","2":"84","3":"85","4":"86","5":"88","6":"89","7":"90"},"transcripts/bulugh-zakah.json":{"8":"100","9":"101","10":"102","0":"91","1":"92","2":"93","3":"94","4":"95","5":"96","6":"97","7":"98"},"transcripts/bulugh-siyam.json":{"0":"103","1":"104","2":"105","3":"108","4":"109","5":"111"},"transcripts/umdah-janaiz.json":{"1":"02","3":"04","4":"05"},"transcripts/bulugh-hajj.json":{"0":"21","1":"22","2":"23","3":"24"}};
+const HS_ACTIVE_SERIES=new Set(["transcripts/haiyya.json","transcripts/usul.json","transcripts/itiqad.json","transcripts/mala-yasa.json","transcripts/wasitiyya.json","transcripts/madkhal-aqida.json","transcripts/qawaid-muthla.json","transcripts/wasitiyya-jadid.json","transcripts/manhaj-hathithi.json","transcripts/usul-ibn-uthaymin.json"]);
+/* Search only content linked from the public app. Mixed volumes use checked lesson keys, never their raw text or index. */
+const hsNorm=v=>nzx(String(v??'')).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).toLocaleLowerCase('ar').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+let hsCatalog=null,hsQueryID=0;
+function hsText(html){const t=document.createElement('template');t.innerHTML=String(html??'').replace(/<\/(?:p|h\d|li|div)>|<br\s*\/?\s*>/gi,' $&');const p=[...t.content.querySelectorAll('p,li,h2,h3,h4,blockquote')].map(e=>e.textContent.trim()).filter(Boolean);return p.length?p:[t.content.textContent];}
+function hsSnippet(p,terms){const str=p.trim(), tokens=[...str.matchAll(/\S+/gu)];const w=tokens.find(x=>terms.some(term=>hsNorm(x[0]).includes(term)));const start=w?Math.max(0,w.index-35):0;return (start?'…':'')+str.slice(start,start+132).trim()+(start+132<str.length?'…':'');}
+function hsEntry(kind,title,sub,paragraphs,route){return {kind,title,sub,paragraphs:(paragraphs||[]).flatMap((p,i)=>typeof p==='string'&&p.trim()?[{p,i,n:hsNorm(p)}]:[]),titleKey:hsNorm(title),subKey:hsNorm(sub),route};}
+async function hsBuild(){const out=[], jobs=[];let failed=0;const add=(...args)=>out.push(hsEntry(...args));
+ T.forEach((t,i)=>t.L.forEach((l,j)=>{add('lesson',l.t,t.n,[],()=>openLesson(i,j));
+ if(typeof l.txt==='string'&&/^transcripts\/kalima-[a-z0-9-]+\.json\?v=[a-z0-9]+$/.test(l.txt)){jobs.push(async()=>{const r=await fetch(l.txt);if(!r.ok)throw Error('lesson');const d=await r.json();const p=d.flatMap(x=>Array.isArray(x.p)?x.p:[]);if(p.length)add('text',l.t,t.n,p,()=>openLesson(i,j));});}}));
+ jobs.push(async()=>{const a=await loadArt();if(!Array.isArray(a))throw Error('article');a.forEach((g,i)=>{if(g.type&&g.parts){add('article',g.title,'مجموعة مقالات',[],()=>openGroup(i));}
+ (g.parts||[g]).forEach((x,j)=>{add('article',x.title,g.parts?g.title:'مقالة',hsText(x.html),()=>openArticle(i,g.parts?j:-1));});});});
+ TRANS.forEach((b,i)=>{const safe=HS_APPROVED[b.j];if(!safe&&!HS_ACTIVE_SERIES.has(b.j))return;
+ add('text',b.t,'مجلد تفريغ',[],()=>openTR(i));
+ jobs.push(async()=>{const d=safe&&REVIEWED_TEXT[b.j]?(await loadReviewed(b))?.lessons:await loadTR(i);if(!d)throw Error('transcript');
+ const idx=safe?Object.keys(safe):d.map((_,j)=>j);for(const k of idx){const v=d[k];if(!v||v.unavailable||!Array.isArray(v.p)||(safe&&String(v.key)!==safe[k]))continue;
+ const n=Number(k); add('text',v.t,b.t,v.p,async match=>{const live=await loadTR(i);if(live?.[n]?.t===v.t&&!live[n].unavailable&&(!safe||String(live[n].key)===safe[k]))openTRL(i,n,match);else openTR(i);});}
+ });});
+ let next=0;await Promise.all(Array.from({length:4},async()=>{while(next<jobs.length){const j=jobs[next++];try{await j()}catch(_){failed++}}}));return {out,failed};}
+function hsScore(e,query,terms){const has=s=>s.includes(query)?2:terms.every(t=>s.includes(t))?1:0;
+ const title=has(e.titleKey),sub=has(e.subKey);let p=null,rank=0;for(const x of e.paragraphs){const k=has(x.n);if(k>rank){p=x;rank=k;if(k===2)break;}}
+ if(!title&&!sub&&!p)return null;return {e,p,rank:title*20+rank*6+sub*2};}
+function hsResults(data,query){const terms=query.split(' '), box=$('#home-search-results');box.replaceChildren(); const ranks=data.out.map(e=>hsScore(e,query,terms)).filter(Boolean).sort((a,b)=>b.rank-a.rank||a.e.titleKey.localeCompare(b.e.titleKey,'ar'));
+ const status=$('#home-search-status');status.textContent=(ranks.length?uiDigits(ranks.length)+' نتيجة':'لا توجد نتائج')+(data.failed?' · بعض الملفات غير متاحة الآن. أعد البحث للمحاولة.':'');
+ const jump=document.createElement('div');jump.className='hs-jump';jump.setAttribute('aria-label','أقسام نتائج البحث');if(ranks.length)box.append(jump);
+ for(const [kind,label] of [['lesson','الدروس'],['article','المقالات'],['text','التفريغات']]){const rows=ranks.filter(x=>x.e.kind===kind);if(!rows.length)continue;
+ const sec=document.createElement('section'), title=document.createElement('h3'), list=document.createElement('ul');title.textContent=label+' ('+uiDigits(rows.length)+')';list.className='hs-list';title.tabIndex=-1;const chip=document.createElement('button');chip.type='button';chip.className='btn o';chip.textContent=title.textContent;chip.onclick=()=>{title.focus({preventScroll:true});title.scrollIntoView({block:'start'});};jump.append(chip);sec.append(title,list);box.append(sec);
+ const more=document.createElement('button');let cursor=0;function next(){for(const {e,p} of rows.slice(cursor,cursor+8)){const li=document.createElement('li'),b=document.createElement('button'), name=document.createElement('strong'), sub=document.createElement('small');b.type='button';b.className='hs-result';name.textContent=uiDigits(e.title);sub.textContent=uiDigits(e.sub);b.append(name,sub);b.onclick=()=>e.route(p?.i);if(p){const text=document.createElement('span');text.textContent=hsSnippet(p.p,terms);b.append(text);}li.append(b);list.append(li);}
+ cursor=list.children.length;more.hidden=cursor>=rows.length;}
+ more.className='btn o';more.type='button';more.textContent='المزيد من '+label;more.onclick=next;sec.append(more);next();}}
+async function hsSubmit(){const query=hsNorm($('#home-query').value),status=$('#home-search-status'),box=$('#home-search-results'),id=++hsQueryID;box.replaceChildren();
+ if(query.length<2){status.textContent='اكتب حرفين على الأقل للبحث.';return;}
+ status.textContent='جارٍ البحث في الدروس والمقالات والتفريغات…';
+ try{const data=await(hsCatalog??=hsBuild());if(id!==hsQueryID)return;if(data.failed)hsCatalog=null;hsResults(data,query);}
+ catch(_){hsCatalog=null;if(id===hsQueryID)status.textContent='تعذّر البحث الآن. حاول مرة أخرى.';}}
+$('#home-search-form').onsubmit=e=>{e.preventDefault();hsSubmit();};
 
 </script>
 <aside id="install-banner" aria-labelledby="install-title" dir="rtl" hidden>
