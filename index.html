@@ -218,11 +218,17 @@ body.with-player main{padding-bottom:calc(var(--player-height,146px) + 20px)}
 </style>
 <style>
 #home-search{margin-block:14px}#home-search h2{margin-block:0 8px}#home-search-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#home-search-form label{flex:1 0 100%}#home-query{min-width:0;flex:1;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;padding:11px 10px;font:inherit}#home-query::placeholder{color:var(--mu);opacity:1}#home-search-status:empty{display:none}.hs-jump{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 10px}.hs-jump .btn{padding:4px 8px;font-size:.79em;min-height:30px}#home-search-results h3{scroll-margin-top:82px}.hs-list{list-style:none;margin:0;padding:0}.hs-result{width:100%;margin:4px 0;padding:10px 12px;border-radius:10px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);font:inherit;text-align:start;cursor:pointer;display:grid;gap:4px}.hs-result small{color:var(--mu);font-size:.8em}.hs-result span{font-size:.88em;line-height:1.45}.hs-result:focus-visible,#home-query:focus-visible{outline:2px solid var(--ac)}
+</style><style>
+#app-back{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:7px 10px;border-color:var(--ac);font-weight:700;white-space:nowrap;flex:none}#app-back[hidden]{display:none}#app-back svg{flex:none}#app-back:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media(max-width:415px){header{gap:5px;padding-inline:10px}header .ib{padding-inline:8px}.dots button{width:25px}}
+main{padding-top:calc(76px + env(safe-area-inset-top,0px))}
+@media(max-width:340px){main{padding-top:calc(90px + env(safe-area-inset-top,0px))}header{gap:4px;padding-inline:7px}header .ib{padding-inline:6px;font-size:14px}.dots button{width:24px}}
 </style></head>
 <body>
 <div id="prog"></div>
 <canvas id="fx"></canvas>
 <header>
+<button type="button" class="ib" id="app-back" onclick="appBack()" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>رجوع</button>
 <button class="ib" onclick="go('home')" aria-label="الرئيسية">🏠 الرئيسية</button>
 <span class="sp"></span>
 <div class="dots" id="dots" role="group" aria-label="ألوان التطبيق"></div>
@@ -280,7 +286,7 @@ body.with-player main{padding-bottom:calc(var(--player-height,146px) + 20px)}
 <details id="fixed-queue" hidden><summary>قائمة الدروس</summary><ol id="fixed-queue-list"></ol></details>
 <p id="fixed-error" role="status"></p><a id="fixed-direct" class="btn o" target="_blank" rel="noopener" hidden>فتح الملف الصوتي</a></div></aside>
 <dialog id="guide-dialog" aria-labelledby="guide-title">
-<div class="guide-header"><h2 id="guide-title">دليل استخدام التطبيق</h2><form method="dialog"><button type="submit" class="ib" aria-label="إغلاق دليل استخدام التطبيق">إغلاق</button></form></div>
+<div class="guide-header"><h2 id="guide-title">دليل استخدام التطبيق</h2><form method="dialog"><button type="submit" class="ib" aria-label="رجوع: إغلاق دليل استخدام التطبيق">رجوع</button></form></div>
 <video id="guide-video" aria-label="فيديو دليل استخدام التطبيق" controls playsinline preload="none" data-src="assets/guide/abu-hani-app-tour-ar.mp4?v=d9c59a2c58dd">متصفحك لا يدعم تشغيل الفيديو.</video>
 </dialog>
 <script>
@@ -516,27 +522,78 @@ const T=[
 ];
 /* ===== الرسائل: آيات بالسورة والآية، أحاديث بالمرجع ===== */
 /* ===== الواجهة ===== */
-let cur={};
-/* ===== التنقل: زر الرجوع في الجوال والمتصفح يرجع للصفحة السابقة داخل التطبيق ===== */
-let _np=false,lessonKey='',scientificAudioRoute=false;
-function show(id){if(id==='home')resumeCard();if(id!=='trl')document.querySelectorAll('#trl audio').forEach(a=>a.pause());if(id!=='trgroup')document.querySelectorAll('#trgroup audio').forEach(a=>{if(!a.paused)a.pause()});document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==id));$('#prog').style.display=(id=='article'||id=='trl')?'block':'none';scrollTo({top:0,behavior:'smooth'})}
-function go(id){if(!['trgroup','trs','trl','trpdf','trq'].includes(id))scientificAudioRoute=false;show(id);if(_np)return;history.pushState({id,...cur,scientificAudioRoute},'')}
-history.replaceState({id:'home'},'');
-addEventListener('popstate',e=>{const st=e.state||{id:'home'};scientificAudioRoute=!!st.scientificAudioRoute;_np=true;
- try{if(st.id=='topic')openTopic(st.t);
- else if(st.id=='lesson'){if(lessonKey==st.t+'_'+st.l)show('lesson');else openLesson(st.t,st.l)}
+/* The visible Back control only uses browser history for entries this document pushed. */
+let cur={},lessonKey='',scientificAudioRoute=false,navVersion=0,navBackPending=false;
+const ANAV='abuhaniNavV1',navSession=Date.now().toString(36)+Math.random().toString(36).slice(2);
+const navStatic=new Set(['home','index','books','trans','articles']);
+const navScientific=new Set(['trgroup','trs','trl','trpdf','trq']);
+const navValidInt=(x,max)=>Number.isInteger(x)&&x>=0&&x<max;
+function navRoute(raw){const st=raw||{},id=st.id;
+ if(navStatic.has(id))return {id};
+ if(id==='topic'&&navValidInt(st.t,T.length))return {id,t:st.t};
+ if(id==='lesson'&&navValidInt(st.t,T.length)&&navValidInt(st.l,T[st.t].L.length))return {id,t:st.t,l:st.l};
+ const sci=st.scientificAudioRoute===true;
+ if(id==='trgroup'&&typeof st.g==='string'&&(Object.hasOwn(TRGROUPS,st.g)||Object.hasOwn(NUMBERED_EXPLANATIONS,st.g)))return {id,g:st.g,scientificAudioRoute:sci};
+ if(id==='pdfv'&&typeof st.orn==='string'){const i=TRANS.findIndex(b=>b.f.split('?')[0]===st.orn);if(i>=0)return {id:'trpdf',i,scientificAudioRoute:sci};}
+ if(navScientific.has(id)&&navValidInt(st.i,TRANS.length)){
+  const x={id,i:st.i,scientificAudioRoute:sci};
+  if(id==='trl'&&['q','h','s','t','c','p'].includes(st.refs))return {...x,refs:st.refs};
+  if(id==='trl'&&navValidInt(st.k,5000))return {...x,k:st.k,p:navValidInt(st.p,10000)?st.p:null,e:navValidInt(st.e,10000)?st.e:null};
+  if(id==='trq'&&typeof st.q==='string'&&st.q.trim())return {...x,q:st.q.slice(0,2000)};
+  if(id==='trs'||id==='trpdf')return x;
+ }
+ if(id==='artgroup'&&navValidInt(st.a,10000))return {id,a:st.a};
+ if(id==='article'&&navValidInt(st.a,10000)&&(st.p===-1||navValidInt(st.p,10000)))return {id,a:st.a,p:st.p};
+ return {id:'home'};
+}
+function navAction(previous){return previous?.navVersion?previous:{navVersion:++navVersion,restore:false};}
+const navFresh=a=>a.navVersion===navVersion;
+function show(id){if(id==='home')resumeCard();document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id===id));$('#prog').style.display=(id==='article'||id==='trl')?'block':'none';scrollTo({top:0,behavior:'smooth'});}
+function navFinish(id,view,previous){const action=navAction(previous);if(!navFresh(action))return;
+ if(!navScientific.has(id))scientificAudioRoute=false;
+ const route=navRoute({...cur,id,scientificAudioRoute}),current=history.state;
+ const currentDepth=current?.[ANAV]===navSession&&navValidInt(current.depth,100000)?current.depth:0;
+ const same=JSON.stringify(route)===JSON.stringify(navRoute(current));
+ const depth=action.restore?action.depth:currentDepth+(same?0:1),state={...route,[ANAV]:navSession,depth};
+ if(action.restore||same)history.replaceState(state,'');else history.pushState(state,'');
+ const back=$('#app-back');back.hidden=route.id==='home';back.disabled=false;navBackPending=false;show(view);
+ if(action.focus){const title=document.querySelector('.pg.on h1,.pg.on h2');if(title){title.tabIndex=-1;title.focus({preventScroll:true});}}
+}
+const go=id=>navFinish(id,id);
+function trGo(id,action){navFinish(id,id,action);}
+function navParent(st){switch(st.id){
+ case 'topic':case 'trans':case 'books':case 'articles':return {id:'index'};
+ case 'lesson':return {id:'topic',t:st.t};
+ case 'trgroup':return st.scientificAudioRoute?{id:'topic',t:0}:{id:'trans'};
+ case 'trs':{const group=explanationKey(TRANS[st.i]);return group?{id:'trgroup',g:group,scientificAudioRoute:st.scientificAudioRoute}:{id:'trans'};}
+ case 'trl':case 'trpdf':case 'trq':return {id:'trs',i:st.i,scientificAudioRoute:st.scientificAudioRoute};
+ case 'artgroup':return {id:'articles'};
+ case 'article':return st.p>=0?{id:'artgroup',a:st.a}:{id:'articles'};
+ default:return {id:'home'};
+}}
+async function restoreNav(raw,focus=false){const st=navRoute(raw),move={...navAction(),restore:true,focus,depth:raw?.[ANAV]===navSession&&navValidInt(raw.depth,100000)?raw.depth:0};scientificAudioRoute=!!st.scientificAudioRoute;
+ try{switch(st.id){
+  case 'topic':return openTopic(st.t,move);
+  case 'lesson':return openLesson(st.t,st.l,move);
+  case 'books':return openBooks(move);
+  case 'trans':return openTrans(move);
+  case 'trgroup':return openTransGroup(st.g,st.scientificAudioRoute,move);
+  case 'trpdf':return openTRPDF(st.i,move);
+  case 'trs':return await openTR(st.i,move);
+  case 'trl':return st.refs?await openRefs(st.i,st.refs,move):await openTRL(st.i,st.k,st.p,st.e,move);
+  case 'trq':return await openTRQ(st.i,st.q,move);
+  case 'articles':return await openArticles(move);
+  case 'artgroup':case 'article':{const list=await loadArt();if(!navFresh(move))return;if(!list?.[st.a]||(st.p>=0&&!list[st.a].parts?.[st.p]))return await openArticles(move);return st.id==='artgroup'?openGroup(st.a,move):openArticle(st.a,st.p,move);}
+  default:cur={};return navFinish(st.id,st.id,move);
+ }}catch(_){if(navFresh(move)){cur={};navFinish('home','home',move);}}
+}
+function appBack(){const current=history.state;if(navBackPending)return;const st=navRoute(current);if(st.id==='home')return;
+ navBackPending=true;++navVersion;$('#app-back').disabled=true;
+ if(current?.[ANAV]===navSession&&navValidInt(current.depth,100000)&&current.depth>0){history.back();return;}
+ restoreNav(navParent(st),true);
+}
+addEventListener('popstate',e=>restoreNav(e.state,true));
 
- else if(st.id=='books')openBooks();
- else if(st.id=='trans')openTrans();
- else if(st.id=='trgroup')openTransGroup(st.g);
- else if(st.id=='trpdf')openTRPDF(st.i);
- else if(st.id=='trs')openTR(st.i,!!TRANS[st.i]&&isScientificBook(TRANS[st.i]));
- else if(st.id=='trl'){if(st.refs)openRefs(st.i,st.refs,!!TRANS[st.i]?.series);else openTRL(st.i,st.k,st.p,st.e,!!TRANS[st.i]&&isScientificBook(TRANS[st.i]))}
- else if(st.id=='trq')openTRQ(st.i,st.q);
- else if(st.id=='articles')openArticles();
- else if(st.id=='artgroup')openGroup(st.a);
- else if(st.id=='article')openArticle(st.a,st.p);
- else show(st.id)}finally{_np=false}});
 const uiDigits=v=>String(v).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]);
 const countLabel=(n,kind)=>{const words=kind==='كلمات'?['كلمة','كلمتان','كلمات']:['مقطع','مقطعان','مقاطع'];if(n===1)return words[0]+' واحد'+(kind==='كلمات'?'ة':'');if(n===2)return words[1];return uiDigits(n)+' '+(n%100>=3&&n%100<=10?words[2]:words[0]);};
 function setTheme(value){const d=value==='light'?'light':'dark';document.documentElement.dataset.theme=d;const button=$('#tm');button.setAttribute('aria-pressed',String(d==='dark'));button.querySelector('path').setAttribute('d',d==='dark'?'M20.7 14.4A8.8 8.8 0 0 1 9.6 3.3a8.9 8.9 0 1 0 11.1 11.1Z':'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19 M5 19l1.4-1.4M17.6 6.4 19 5 M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z');S('th',d)}
@@ -547,12 +604,12 @@ function ac(k){if(!Object.hasOwn(AC,k))return;document.documentElement.dataset.a
 if(S('th'))setTheme(S('th'));if(S('ac'))ac(S('ac'));
 $('#topics').innerHTML=T.map((t,i)=>`<div class="card tile" onclick="openTopic(${i})"><div class="e">${t.e}</div><b>${t.n}</b>${t.u?`<span class="mu">${countLabel(t.L.length,t.u)}</span>`:''}</div>`).join('');
 const topicLessonCards=(t,i)=>t.L.map((l,j)=>`<div class="card lsn" onclick="openLesson(${i},${j})"><span class="n">${uiDigits(j+1)}</span><b>${l.t}</b></div>`).join('');
-function openTopic(i){const t=T[i];cur.t=i;
+function openTopic(i,move){const t=T[i];cur={t:i};
 $('#topic').innerHTML=`<h2>${t.e} ${t.n}</h2>${t.intro?`<div class="card"><p>${t.intro}</p></div>`:''}`+
 (i===0?scientificBookButtons():topicLessonCards(t,i))+
-`<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('topic')}
+`<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;navFinish('topic','topic',move)}
 function vplay(b,id,inline=false){b.onclick=null;b.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${inline?'&playsinline=1':''}" title="فيديو" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;b.classList.remove('vf')}
-function openLesson(i,j){const l=T[i].L[j],id=i+'_'+j;cur={t:i,l:j};lessonKey=id;
+function openLesson(i,j,move){const l=T[i].L[j],id=i+'_'+j;cur={t:i,l:j};lessonKey=id;
 const eps=[].concat(l.audio||[]).map((e,k,a)=>Array.isArray(e)?e:[a.length>1?'الحلقة '+uiDigits(k+1):'',e]);
 $('#lesson').innerHTML=`<h2>${l.t}</h2>${l.intro?`<div class="card"><p>${l.intro}</p></div>`:''}
 ${l.txt?`<div class="card"><b>📖 قراءة في التطبيق</b><div id="lpdf" style="margin-top:10px"></div><div class="row"><button class="btn o" onclick="const w=document.getElementById('ltxtwrap');w.hidden=!w.hidden;this.textContent=w.hidden?'📝 قراءة نصية ونسخ':'إخفاء النص'">📝 قراءة نصية ونسخ</button><button class="btn o" onclick="copyLessonTxt(this)">📋 نسخ الكلمة كاملة</button>${l.pdf?`<a class="btn o" href="${hostedLessonAsset(l.pdf)}" target="_blank" rel="noopener">فتح PDF</a>`:''}${lessonRelease(l.pdf)?.talk?lessonFileButtons(lessonRelease(l.pdf).rows[0]):`${l.pdf?`<a class="btn o" href="${hostedLessonAsset(l.pdf)}" download>⬇️ تحميل PDF</a>`:''}`}</div><div id="ltxtwrap" hidden><div id="ltxt"><p class="mu">جارٍ تحميل النص…</p></div></div></div>`:''}
@@ -564,7 +621,7 @@ ${(eps.length||l.tg||l.yt||l.ytp||l.vids)?'':(l.txt?'':'<p class="mu">رابط �
 if(l.txt&&eps.length){const media=$('#lesson #eps')?.closest('.card'),reading=$('#lesson #lpdf')?.closest('.card');if(media&&reading)reading.before(media); }
 bindRecordings($('#lesson'),eps.map(([t,src],k)=>playData(src,t?l.t+' · '+t:l.t,'pos'+id+'_'+k)));
 if(l.txt){_ltxt='';loadLessonTxt(l,id);if(l.pdf)renderPDF(l.pdf,'lpdf')}
-go('lesson')}
+navFinish('lesson','lesson',move)}
 let _ltxt='';
 async function loadLessonTxt(l,loadedKey){try{const r=await fetch(l.txt);if(!r.ok)throw 0;const d=await r.json();if(loadedKey!==lessonKey)return;
  _ltxt=d.map(x=>x.t+'\n\n'+x.p.join('\n\n')).join('\n\n');
@@ -625,15 +682,15 @@ async function renderPDF(url,cid){
   box.innerHTML='<p class="mu">تعذّر عرض النسخة داخل التطبيق. يمكنك فتح الملف مباشرة:</p><div class="row"><a class="btn" href="'+url+'" target="_blank" rel="noopener">فتح PDF</a><a class="btn o" href="'+url+'" download>⬇️ تحميل PDF</a></div>';
  }
 }
-function openOrn(title,pdf,backCall,backLabel,extra,transcript){
+function openOrn(title,pdf,backCall,backLabel,extra,transcript,move){
  pdf=hostedLessonAsset(pdf);
- cur=transcript==null?{orn:pdf}:{i:transcript};
+ cur={i:transcript};
  $('#pdfv').innerHTML='<h2>📖 '+title+'</h2><div class="pdfbar"><button class="btn o" onclick="'+backCall+'">→ '+backLabel+'</button>'+(extra||'')+'<a class="btn o" href="'+pdf+'" download>⬇️ تحميل PDF</a><button class="btn o" onclick="go(\'home\')">🏠 الرئيسية</button></div><div id="ornbox" style="margin-top:14px"></div><div class="row"><button class="btn o" onclick="'+backCall+'">→ '+backLabel+'</button><button class="btn o" onclick="go(\'home\')">🏠 الرئيسية</button></div>';
- if(transcript==null)go('pdfv');else{show('pdfv');if(!_np)history.pushState({id:'trpdf',i:transcript},'');}scrollTo(0,0);renderPDF(pdf,'ornbox');
+ navFinish('trpdf','pdfv',move);scrollTo(0,0);renderPDF(pdf,'ornbox');
 }
-function openTRPDF(i){const b=TRANS[i];
- if(b.series){openOrn(b.t,b.f.split('?')[0],'openTR('+i+')','قائمة الدروس','<button class="btn" onclick="openTR('+i+')">📝 قراءة نصية ونسخ</button>',i);return;}
- openOrn(b.t,b.f.split('?')[0],'openTR('+i+')','الدروس والبحث','<button class="btn" onclick="openTR('+i+')">📝 قراءة نصية ونسخ</button>')}
+function openTRPDF(i,move){const b=TRANS[i];
+ if(b.series){openOrn(b.t,b.f.split('?')[0],'openTR('+i+')','قائمة الدروس','<button class="btn" onclick="openTR('+i+')">📝 قراءة نصية ونسخ</button>',i,move);return;}
+ openOrn(b.t,b.f.split('?')[0],'openTR('+i+')','الدروس والبحث','<button class="btn" onclick="openTR('+i+')">📝 قراءة نصية ونسخ</button>',i,move)}
 /* ===== كتب الشيخ: أضف كتابًا جديدًا بسطر في هذه القائمة، وضع ملف PDF في مجلد books ===== */
 const BOOKS=[
  {t:'تلخيص المختصر الحثيث',d:'تلخيص لكتاب «المختصر الحثيث في بيان أصول منهج السلف أصحاب الحديث في تلقي الدين وفهمه والعمل به والدعوة إليه» للشيخ عيسى مال الله فرج، لخّصه الشيخ أبو هاني حفظه الله.',f:'books/talkhis-mukhtasar-hathith.pdf',p:66,mb:1.2},
@@ -708,17 +765,16 @@ function seriesRecordingBlock(g,def){const rows=[],video=[];
  return seriesAudioRows(g,rows)+(video.length?`<div class="card series-video"><h3>الدروس المسجلة بالفيديو</h3>${video.map(v=>`<button class="btn o" onclick="openLesson(0,${v.n})">${esc(v.t)}</button>`).join('')}</div>`:'')+(!rows.length&&!video.length?'<div class="card"><p class="mu">التفريغ متاح للقراءة. لا يظهر تسجيل صوتي لهذا الشرح في التطبيق حاليًا.</p></div>':'');
 }
 let seriesAudioQueue=[];
-function openTransGroup(g,scientific=scientificAudioRoute){seriesAudioQueue=[];scientificAudioRoute=!!scientific;const info=explanationInfo(g);if(!info)return openTrans();cur={g};const content=TRANS.filter(b=>explanationKey(b)===g);const rec=scientificAudioRoute&&NUMBERED_EXPLANATIONS[g]&&g!=='umdah-janaiz'?seriesRecordingBlock(g,info):'';
+function openTransGroup(g,scientific=scientificAudioRoute,move){seriesAudioQueue=[];scientificAudioRoute=!!scientific;const info=explanationInfo(g);if(!info)return openTrans(move);cur={g};const content=TRANS.filter(b=>explanationKey(b)===g);const rec=scientificAudioRoute&&NUMBERED_EXPLANATIONS[g]&&g!=='umdah-janaiz'?seriesRecordingBlock(g,info):'';
  $('#trgroup').innerHTML=`<h2>📚 ${esc(info.name)}</h2>${info.description?`<p class="mu">${esc(info.description)}</p>`:''}`+content.map(b=>`<button class="card lsn" style="width:100%;min-height:54px;text-align:right;margin-bottom:10px;color:var(--tx);font:inherit" onclick="openTR(${TRANS.indexOf(b)})"><span class="n" aria-hidden="true">‹</span><div><b>${esc(g==='bulugh'||g==='umdah-janaiz'?b.t:'الدروس المفرغة')}</b><div class="mu">ملف PDF، قراءة نصية، وفهارس</div></div></button>`).join('')+rec+`<div class="row"><button class="btn o" onclick="openTrans()">→ الدروس المفرغة</button>${scientificAudioRoute?scientificBack():''}</div>`;
- bindRecordings($('#trgroup'),seriesAudioQueue);go('trgroup');
+ bindRecordings($('#trgroup'),seriesAudioQueue);navFinish('trgroup','trgroup',move);
 }
 function transGroupCard(g){const x=explanationInfo(g);return `<div class="card" data-series-number="${x.number}"><b>${x.number.toLocaleString('ar-SA')}. ${esc(x.name)}</b>${x.description?`<p class="mu">${esc(x.description)}</p>`:''}<div class="row"><button class="btn" onclick="openTransGroup('${g}',false)">${g==='bulugh'?'عرض الأبواب':'عرض الدروس'}</button></div></div>`}
 function trBack(i){const g=explanationKey(TRANS[i]);return g?`<button class="btn o" onclick="openTransGroup('${g}')">→ ${esc(explanationInfo(g).name)}</button>`:`<button class="btn o" onclick="openTrans()">→ الدروس المفرغة</button>`}
-function trGo(id,silent){if(silent)show(id);else go(id)}
 const lessonDisplay=(i,l)=>TRANS[i]?.displays?.[l-1]||`الدرس ${l}`;
 function transCatalog(){const series={...TRGROUPS,...NUMBERED_EXPLANATIONS};const numbered=Object.keys(series).sort((a,b)=>series[a].number-series[b].number).filter(k=>TRANS.some(b=>explanationKey(b)===k));return numbered.map(transGroupCard).join('')+TRANS.filter(b=>!explanationKey(b)).map(transCard).join('');}
-function openTrans(){cur={};
- $('#trans').innerHTML=`<h2>📄 الدروس المفرغة</h2><div class="card" style="border-color:var(--ac)"><p>⚠️ تنبيه: هذه التفريغات لم يراجعها الشيخ حفظه الله.</p></div>`+transCatalog()+`<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('trans')}
+function openTrans(move){cur={};
+ $('#trans').innerHTML=`<h2>📄 الدروس المفرغة</h2><div class="card" style="border-color:var(--ac)"><p>⚠️ تنبيه: هذه التفريغات لم يراجعها الشيخ حفظه الله.</p></div>`+transCatalog()+`<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;navFinish('trans','trans',move)}
 
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const nzx=t=>String(t).replace(/[\u064b-\u0652\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
@@ -755,9 +811,9 @@ function srcTog(b){const c=b.nextElementSibling;const o=c.hidden;c.hidden=!o;b.s
 async function loadTRX(i){const b=TRANS[i];if(TRX[i])return TRX[i];try{const r=await fetch(hostedLessonAsset(b.x));if(!r.ok)throw 0;TRX[i]=await r.json()}catch(e){return null}return TRX[i]}
 const TREX=['اجمع كلام الشيخ عن صفة السمع','كلام الشيخ عن صفة الكلام وصفة البصر','ما موقف الشيخ من التأويل والتفويض؟','كلام الشيخ عن الصحابة','أين تكلم الشيخ عن رؤية الله؟'];
 const WHOLE_REVIEWED={"transcripts/bulugh-janaiz.json":{"pdf":"transcripts/bulugh-janaiz-tafrigh.pdf","name":"كتاب الجنائز","file":"كتاب الجنائز.pdf"},"transcripts/bulugh-zakah.json":{"pdf":"transcripts/bulugh-zakah-tafrigh.pdf","name":"كتاب الزكاة","file":"كتاب الزكاة.pdf"},"transcripts/bulugh-siyam.json":{"pdf":"transcripts/bulugh-siyam-tafrigh.pdf","name":"كتاب الصيام","file":"كتاب الصيام.pdf"},"transcripts/bulugh-taharah.json":{"pdf":"transcripts/bulugh-taharah-tafrigh.pdf","name":"كتاب الطهارة","file":"كتاب الطهارة - الدروس المراجعة.pdf","reviewedCount":"٢٦"},"transcripts/bulugh-salah.json":{"pdf":"transcripts/bulugh-salah-tafrigh.pdf","name":"كتاب الصلاة","file":"كتاب الصلاة - الدروس المراجعة.pdf","reviewedCount":"٣٢"}};
-async function openTR(i,silent=false){cur={i};const d=await loadTR(i),b=TRANS[i];
+async function openTR(i,silent){silent=navAction(silent);const d=await loadTR(i),b=TRANS[i];if(!navFresh(silent))return;cur={i};
  if(!d){$('#trs').innerHTML=`<h2>${b.t}</h2><div class="card"><p>تعذّر تحميل التفريغ. تحقق من الاتصال بالإنترنت ثم حاول مرة أخرى.</p></div><div class="row"><button class="btn" onclick="openTR(${i})">إعادة المحاولة</button>${trBack(i)}</div>`;trGo('trs',silent);return}
- const x=b.x?await loadTRX(i):null;
+ const x=b.x?await loadTRX(i):null;if(!navFresh(silent))return;cur={i};
  let sb='';
  if(x){const gs=[...new Set(x.topics.map(t=>t.g))];
   sb=`<div class="card"><b>🔎 البحث الذكي في الكتاب</b><p class="mu">اكتب ما تريد بجملتك، مثل: «${(b.ex||TREX)[0]}». يفهم البحث الموضوع ويجمع المواضع التي تكلّم فيها الشيخ عنه ولو لم تتكرر الكلمة نفسها.</p>
@@ -769,7 +825,7 @@ async function openTR(i,silent=false){cur={i};const d=await loadTR(i),b=TRANS[i]
  d.map((l,k)=>scientificAudioRoute&&isScientificBook(b)&&!(TRANSCRIBED_AUDIO[b.j]?.[l.key||lessonRelease(b.f)?.rows.find(x=>x.at.includes(k))?.k])?'':l.unavailable?`<div class="card"><b>${esc(l.t)}</b><p class="mu">${esc(l.notice||"التسجيل غير متاح.")}</p></div>`:isScientificBook(b)?`<button type="button" class="card lsn scientific-book" onclick="openTRL(${i},${k})"><span class="n" aria-hidden="true">${uiDigits(b.numbs?.[k]||k+1)}</span><span><b>${esc(l.t)}</b></span></button>`:`<div class="card lsn" onclick="openTRL(${i},${k})"><span class="n">${uiDigits(b.numbs?.[k]||k+1)}</span><div><b>${l.t}</b></div></div>`).join('')+(!umdahAudioOnly&&b.r?`<div class="card lsn" onclick="openRefs(${i})" style="border-color:var(--ac)"><span class="n">📚</span><div><b>فهرس المصادر الواردة في الكتاب</b><div class="mu">${b.rl||'القرآن • الأحاديث • الصحابة • التابعون ومن بعدهم • المعاصرون • الشعر'}</div></div></div>`:'')+
  `<div class="row">${trBack(i)}${i===umdahJanaizIndex()?scientificBack():''}<button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;trGo('trs',silent)}
 const TRANSCRIBED_AUDIO={"transcripts/bulugh-salah.json":{"65":"p2:audio/transcribed/bulugh/salah-65.mp3","55":"p2:audio/transcribed/bulugh/salah-55.mp3","54":"p2:audio/transcribed/bulugh/salah-54.mp3","45-part2":"p2:audio/transcribed/bulugh/salah-45-part2.mp3","43-part2":"p2:audio/transcribed/bulugh/salah-43-part2.mp3","35":"p3:audio/transcribed/bulugh/salah-35.mp3","36":"p3:audio/transcribed/bulugh/salah-36.mp3","56":"p2:audio/transcribed/bulugh/salah-56.mp3","57":"p1:audio/transcribed/bulugh/salah-57.mp3","59":"p3:audio/transcribed/bulugh/salah-59.mp3","61":"p2:audio/transcribed/bulugh/salah-61.mp3","60":"p3:audio/transcribed/bulugh/salah-60.mp3","62":"p2:audio/transcribed/bulugh/salah-62.mp3","63":"audio/transcribed/bulugh/salah-63.mp3","66":"audio/transcribed/bulugh/salah-66.mp3","68":"audio/transcribed/bulugh/salah-68.mp3","70":"audio/transcribed/bulugh/salah-70.mp3","71":"audio/transcribed/bulugh/salah-71.mp3","72":"audio/transcribed/bulugh/salah-72.mp3","37":"audio/transcribed/bulugh/salah-37.mp3","75":"audio/transcribed/bulugh/salah-75.mp3","77":"audio/transcribed/bulugh/salah-77.mp3","79":"audio/transcribed/bulugh/salah-79.mp3","80":"audio/transcribed/bulugh/salah-80.mp3","81":"audio/transcribed/bulugh/salah-81.mp3","43-part1":"audio/transcribed/bulugh/salah-43-part1.mp3","45-part1":"audio/transcribed/bulugh/salah-45-part1.mp3","44-part1":"audio/transcribed/bulugh/salah-44-part1.mp3","58":"audio/transcribed/bulugh/salah-58.mp3","38":"p1:audio/transcribed/bulugh/salah-38-edited.mp3","39":"p1:audio/transcribed/bulugh/salah-39-edited.mp3","44-part2":"p3:audio/transcribed/bulugh/salah-44-part2-edited.mp3"},"transcripts/bulugh-taharah.json":{"27-part2":"p2:audio/transcribed/bulugh/taharah-27-part2.mp3","01":"p2:audio/transcribed/bulugh/taharah-01.mp3","06":"p2:audio/transcribed/bulugh/taharah-06.mp3","07":"p3:audio/transcribed/bulugh/taharah-07.mp3","08":"p1:audio/transcribed/bulugh/taharah-08.mp3","10":"p1:audio/transcribed/bulugh/taharah-10.mp3","12":"p3:audio/transcribed/bulugh/taharah-12.mp3","13":"p2:audio/transcribed/bulugh/taharah-13.mp3","14":"p1:audio/transcribed/bulugh/taharah-14.mp3","15":"p3:audio/transcribed/bulugh/taharah-15.mp3","17":"p3:audio/transcribed/bulugh/taharah-17.mp3","18":"p2:audio/transcribed/bulugh/taharah-18.mp3","19":"p1:audio/transcribed/bulugh/taharah-19.mp3","20":"p3:audio/transcribed/bulugh/taharah-20.mp3","26":"p1:audio/transcribed/bulugh/taharah-26.mp3","28":"p3:audio/transcribed/bulugh/taharah-28.mp3","29":"p2:audio/transcribed/bulugh/taharah-29.mp3","30":"p1:audio/transcribed/bulugh/taharah-30.mp3","31":"p3:audio/transcribed/bulugh/taharah-31.mp3","33":"p2:audio/transcribed/bulugh/taharah-33.mp3","27-part1":"audio/transcribed/bulugh/taharah-27-part1.mp3","context-sunnah":"audio/transcribed/bulugh/taharah-context-sunnah.mp3","02":"p3:audio/transcribed/bulugh/taharah-02-edited.mp3","04":"p2:audio/transcribed/bulugh/taharah-04-edited.mp3","05":"p3:audio/transcribed/bulugh/taharah-05-edited.mp3"},"transcripts/bulugh-hajj.json":{"21":"p2:audio/transcribed/bulugh/hajj-21-edited.mp3","22":"p3:audio/transcribed/bulugh/hajj-22.mp3","23":"p3:audio/transcribed/bulugh/hajj-23.mp3","24":"p2:audio/transcribed/bulugh/hajj-24.mp3"},"transcripts/bulugh-janaiz.json":{"82":"p1:audio/transcribed/bulugh/janaiz-82.mp3","83":"p1:audio/transcribed/bulugh/janaiz-83.mp3","84":"p2:audio/transcribed/bulugh/janaiz-84.mp3","85":"p2:audio/transcribed/bulugh/janaiz-85.mp3","86":"p1:audio/transcribed/bulugh/janaiz-86.mp3","88":"p3:audio/transcribed/bulugh/janaiz-88.mp3","90":"p1:audio/transcribed/bulugh/janaiz-90.mp3"},"transcripts/bulugh-siyam.json":{"104":"p1:audio/transcribed/bulugh/siyam-104.mp3","108":"p1:audio/transcribed/bulugh/siyam-108.mp3","109":"p1:audio/transcribed/bulugh/siyam-109.mp3","111":"p3:audio/transcribed/bulugh/siyam-111.mp3","103":"p1:audio/transcribed/bulugh/siyam-103-edited.mp3","105":"p2:audio/transcribed/bulugh/siyam-105-edited.mp3"},"transcripts/umdah-janaiz.json":{"01":"p2:audio/transcribed/umdah/janaiz-01.mp3","02":"p1:audio/transcribed/umdah/janaiz-02.mp3","04":"p2:audio/transcribed/umdah/janaiz-04.mp3","05":"p1:audio/transcribed/umdah/janaiz-05.mp3"},"transcripts/bulugh-zakah.json":{"96":"p3:audio/transcribed/bulugh/zakah-96.mp3","95":"p2:audio/transcribed/bulugh/zakah-95.mp3","97":"p1:audio/transcribed/bulugh/zakah-97.mp3","100":"p1:audio/transcribed/bulugh/zakah-100.mp3","98":"p2:audio/transcribed/bulugh/zakah-98.mp3","101":"audio/transcribed/bulugh/zakah-101.mp3","102":"audio/transcribed/bulugh/zakah-102.mp3","91":"audio/transcribed/bulugh/zakah-91.mp3"}};
-async function openTRL(i,k,p,e,silent=false){const d=await loadTR(i);if(!d)return openTR(i,silent);const sr=(await loadTRS(i)).filter(z=>z.l==k+1);cur={i,k,p,e};const l=d[k],fs=S('fs')||21;if(!l||l.unavailable)return openTR(i,silent);
+async function openTRL(i,k,p,e,silent){silent=navAction(silent);const d=await loadTR(i);if(!navFresh(silent))return;if(!d)return openTR(i,silent);const sr=(await loadTRS(i)).filter(z=>z.l==k+1);if(!navFresh(silent))return;cur={i,k,p,e};const l=d[k],fs=S('fs')||21;if(!l||l.unavailable)return openTR(i,silent);
  const bb=TRANS[i], available=(v,n)=>!v.unavailable&&(!scientificAudioRoute||!isScientificBook(bb)||!!TRANSCRIBED_AUDIO[bb.j]?.[v.key||lessonRelease(bb.f)?.rows.find(x=>x.at.includes(n))?.k]);const prev=d.reduce((a,v,n)=>n<k&&available(v,n)?n:a,-1),next=d.findIndex((v,n)=>n>k&&available(v,n));
  const lessonKey=l.key||(i===umdahJanaizIndex()?lessonRelease(TRANS[i].f)?.rows.find(x=>x.at.includes(k))?.k:undefined);
  const lessonAudio=scientificAudioRoute?TRANSCRIBED_AUDIO[TRANS[i].j]?.[lessonKey]:undefined;
@@ -781,7 +837,7 @@ ${!isScientificBook(TRANS[i])?currentLessonFiles(TRANS[i].f,k):''}
 ${lessonAudio?`<div class="card"><b>🎧 ${isEditedAudio(TRANS[i],l.key)?'التسجيل الصوتي (محرّر)':'التسجيل الصوتي لهذا الدرس'}</b>${playRow(atAudio)}</div>`:''}
 ${isScientificBook(TRANS[i])?scientificMaterial(TRANS[i],i,k)+'<span id="lesson-reader" aria-hidden="true"></span>':''}<div class="card art" id="abody"${l.screen?' data-reviewed-copy':''}${TRANS[i].noAudio&&l.p.length>800?' data-long-read':''} style="--fs:${fs}px;user-select:text;-webkit-user-select:text">${l.p.map((x,n)=>`<p data-p="${n}"${p!=null&&n>=p&&n<=(e==null?p:e)?' class="hlp"':''}>${l.screen?reviewedReader(x,l.q[n]):esc(x)}</p>${sr.filter(z=>z.p==n).map(z=>`<button class="srcb" aria-expanded="false" onclick="srcTog(this)">📄 المصدر</button><div hidden>${srcCard(z)}</div>`).join('')}`).join('')}</div>
 <div class="row">${prev>=0?`<button class="btn o" onclick="openTRL(${i},${prev})">→ السابق</button>`:''}${next>=0?`<button class="btn" onclick="openTRL(${i},${next})">التالي ←</button>`:''}${k==d.length-1&&TRANS[i].r?`<button class="btn" onclick="openRefs(${i})">📚 فهرس المصادر الواردة في الكتاب</button>`:''}<button class="btn o" onclick="openTR(${i})">→ قائمة الدروس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;bindRecordings($('#trl'),trQueue);trGo('trl',silent);
- if(p!=null)setTimeout(()=>{const n=$('#abody [data-p="'+p+'"]');if(n)n.scrollIntoView({block:'start'});scrollBy(0,-70)},120)}
+ if(p!=null)setTimeout(()=>{if(!navFresh(silent))return;const n=$('#abody [data-p="'+p+'"]');if(n)n.scrollIntoView({block:'start'});scrollBy(0,-70)},120)}
 async function trCopy(i,k){const l=TRC[i][k];await copyText(l.t+'\n\n'+l.p.join('\n\n'),$('#cpb'),'📋 نسخ الدرس')}
 async function copyText(t,b,lab){let ok=false;
  try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(_){}}
@@ -791,7 +847,7 @@ const TRR={};
 async function loadTRR(i){const b=TRANS[i];if(!b.r)return null;if(TRR[i])return TRR[i];try{const r=await fetch(hostedLessonAsset(b.r));if(!r.ok)throw 0;TRR[i]=mergeReviewedRefs(await r.json(),await loadReviewed(b))}catch(e){return null}return TRR[i]}
 function rfChips(i,at){const m={};at.forEach(([l,p])=>{(m[l]=m[l]||[]).push(p)});return Object.keys(m).map(Number).sort((a,b)=>a-b).map(l=>m[l].map(p=>`<button class="btn o rfc" onclick="openTRL(${i},${l-1},${p})" aria-label="${esc(lessonDisplay(i,l))}">د${TRANS[i].numbs?.[l-1]||l}</button>`).join('')).join('')}
 function rfPeople(i,arr,hd){return `<p class="mu">${hd}</p>`+arr.map(z=>`<div class="card"><b>${esc(z.n)}</b> <span class="mu">${z.d?'(ت '+z.d+' هـ)':''} • ${z.at.length} موضعًا</span>${z.bio?`<p class="mu" style="margin:6px 0">${esc(z.bio)} <small>(نبذة مولّدة بالذكاء الاصطناعي، لم تُراجَع)</small></p>`:''}<div class="row" style="margin-top:6px">${rfChips(i,z.at)}</div></div>`).join('')}
-async function openRefs(i,tab,silent=false){const R=await loadTRR(i);if(!R)return openTR(i,silent);tab=tab||'q';cur={i,refs:tab};
+async function openRefs(i,tab,silent){silent=navAction(silent);const R=await loadTRR(i);if(!navFresh(silent))return;if(!R)return openTR(i,silent);tab=tab||'q';cur={i,refs:tab};
  const tabs=[['q','القرآن'],['h','الأحاديث'],['s',TRANS[i].atharLabel||'الصحابة'],['t','التابعون ومن بعدهم'],['c','المعاصرون'],['p','الشعر']].filter(([k])=>k=='q'||(R[{h:'hadith',s:'sahaba',t:'later',c:'contemp',p:'poetry'}[k]]||[]).length);
  let b='';
  if(tab=='q'){const q=R.quran;b=`<div class="card"><p>وردت الآيات القرآنية في <b>${q.locs}</b> موضعًا (فقرة) من الكتاب، وفيها <b>${q.segs}</b> اقتباسًا، ومجموع الآيات المختلفة <b>${q.verses}</b> آية من <b>${q.suras.length}</b> سورة. الترتيب بحسب المصحف.</p></div>`+q.suras.map(s=>`<details class="card"><summary><b>سورة ${esc(s.name)}</b> <span class="mu">• ${s.items.length} آية</span></summary>${s.items.map(it=>`<div style="margin-top:8px"><span class="mu">الآية ${it.a}${it.e!=it.a?'–'+it.e:''}</span>${TRANS[i].series&&it.link?` <a href="${esc(it.link)}" target="_blank" rel="noopener noreferrer" class="mu">فتح الآية</a>`:''}<div class="row">${rfChips(i,it.at)}</div></div>`).join('')}</details>`).join('')}
@@ -804,7 +860,7 @@ async function openRefs(i,tab,silent=false){const R=await loadTRR(i);if(!R)retur
 /* ===== البحث الذكي في التفريغ ===== */
 function qRe(q){const w=q.replace(/^ال/,'');return new RegExp('(?<![\u0621-\u064a])(?:وال|فال|بال|كال|لل|ال|[وفبلك])?'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[\u0621-\u064a]{0,2}(?![\u0621-\u064a])')}
 function trSearch(i,q){q=(q||'').trim();if(!q)return;openTRQ(i,q)}
-async function openTRQ(i,q){const d=await loadTR(i),x=await loadTRX(i);if(!d||!x)return openTR(i);cur={i,q};
+async function openTRQ(i,q,move){move=navAction(move);const d=await loadTR(i),x=await loadTRX(i);if(!navFresh(move))return;if(!d||!x)return openTR(i,move);cur={i,q};
  let sel=[],left=[];
  if(q[0]=='#'){const t=x.topics.find(z=>z.id==q.slice(1));if(t)sel=[t]}
  else{const nq=nzx(q).replace(/كلام (فضيله )?الشيخ/g,' '),toks=nq.match(/[\u0621-\u064a]+/g)||[],used=new Set();
@@ -820,7 +876,7 @@ async function openTRQ(i,q){const d=await loadTR(i),x=await loadTRX(i);if(!d||!x
  TRQ={i,q,secs,sort:'les',d};
  const nm=q[0]=='#'?(sel[0]?sel[0].n:q):q;
  $('#trq').innerHTML=`<h2>🔎 ${esc(nm)}</h2><div id="trqb"></div><div class="row"><button class="btn o" onclick="openTR(${i})">→ الكتاب</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;
- trqRender();go('trq')}
+ trqRender();navFinish('trq','trq',move)}
 function passages(hits){const by={};hits.forEach(h=>(by[h[0]]=by[h[0]]||[]).push(h));const out=[];
  Object.keys(by).map(Number).sort((a,b)=>a-b).forEach(l=>{const hs=by[l].sort((a,b)=>a[1]-b[1]);let c=null;
   hs.forEach(h=>{if(c&&h[1]-c.b<=2){c.b=h[1];c.s+=h[2];c.m=Math.max(c.m,h[2])}else{if(c)out.push(c);c={l,a:h[1],b:h[1],s:h[2],m:h[2]}}});if(c)out.push(c)});return out}
@@ -848,31 +904,31 @@ function trqCopyAll(){const R=TRQ;let t='نتائج البحث: '+R.q.replace(/^
  R.secs.forEach(s=>{const ps=passages(s.hits).filter(p=>p.m>=3);t+='══ '+s.t.n+' ══\n\n'+(ps.length?ps.map(p=>passText(p,R.d)).join('\n\n'):'(لا توجد مواضع قوية)')+'\n\n'});
  copyText(t,$('#cpall'),'📋 اجمع لي ونسخ كل النتائج')}
 
-function openBooks(){cur={};
- $('#books').innerHTML=`<h2>📚 كتب الشيخ</h2>`+BOOKS.map(b=>`<div class="card"><b>${b.t}</b>${b.d?`<p class="mu">${b.d}</p>`:''}<p class="mu">${uiDigits(b.p)} صفحة • PDF • ${uiDigits(b.mb)} ميغابايت</p><div class="row"><a class="btn" href="${hostedLessonAsset(b.f)}" target="_blank" rel="noopener">📖 قراءة</a><a class="btn o" href="${hostedLessonAsset(b.f)}" download>⬇️ تحميل</a></div></div>`).join('')+`<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('books')}
+function openBooks(move){cur={};
+ $('#books').innerHTML=`<h2>📚 كتب الشيخ</h2>`+BOOKS.map(b=>`<div class="card"><b>${b.t}</b>${b.d?`<p class="mu">${b.d}</p>`:''}<p class="mu">${uiDigits(b.p)} صفحة • PDF • ${uiDigits(b.mb)} ميغابايت</p><div class="row"><a class="btn" href="${hostedLessonAsset(b.f)}" target="_blank" rel="noopener">📖 قراءة</a><a class="btn o" href="${hostedLessonAsset(b.f)}" download>⬇️ تحميل</a></div></div>`).join('')+`<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;navFinish('books','books',move)}
 /* ===== المقالات: تُقرأ من ملف articles.json ===== */
 let ART=null;
 const nz=t=>String(t).replace(/[ً-ْٰـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
 async function loadArt(){if(ART)return ART;try{const r=await fetch('articles.json');if(!r.ok)throw 0;ART=await r.json()}catch(e){return null}return ART}
-async function openArticles(){cur={};const d=await loadArt();
- if(!d){$('#articles').innerHTML=`<h2>📝 المقالات</h2><div class="card"><p>تعذّر تحميل المقالات. تحقق من الاتصال بالإنترنت ثم حاول مرة أخرى.</p></div><div class="row"><button class="btn" onclick="openArticles()">إعادة المحاولة</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('articles');return}
+async function openArticles(move){move=navAction(move);const d=await loadArt();if(!navFresh(move))return;cur={};
+ if(!d){$('#articles').innerHTML=`<h2>📝 المقالات</h2><div class="card"><p>تعذّر تحميل المقالات. تحقق من الاتصال بالإنترنت ثم حاول مرة أخرى.</p></div><div class="row"><button class="btn" onclick="openArticles()">إعادة المحاولة</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;navFinish('articles','articles',move);return}
  const n=d.reduce((s,x)=>s+(x.parts?x.parts.length:1),0);
  $('#articles').innerHTML=`<h2>📝 مقالات الشيخ أبي هاني لافي بن يوسُف الشَّطَرات</h2><p class="mu">${n} مقالة، منها ${d.filter(x=>x.parts).length} مجموعات مقالات</p><input id="asq" placeholder="ابحث في عناوين المقالات" oninput="artFilter()" style="width:100%;margin:6px 0 10px"><div id="alist"></div><div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;
- artFilter();go('articles')}
+ artFilter();navFinish('articles','articles',move)}
 function artFilter(){const q=nz(($('#asq')||{}).value||'').trim();
  $('#alist').innerHTML=ART.map((x,i)=>({x,i})).filter(({x})=>!q||nz(x.title).includes(q)||(x.parts||[]).some(p=>nz(p.title).includes(q))).map(({x,i})=>x.parts?
  `<div class="card lsn gcard" onclick="openGroup(${i})"><span class="n">${x.parts.length}</span><div><span class="tag">مجموعة مقالات (${x.parts.length})</span><b style="display:block;margin-top:6px">مجموعة مقالات في «${x.title}»</b></div></div>`:
  `<div class="card lsn" onclick="openArticle(${i},-1)"><span class="n">📄</span><div><b>${x.title}</b><span class="mu" style="display:block">قراءة نحو ${x.mins} دقيقة</span></div></div>`).join('')||'<p class="mu">لا توجد نتائج.</p>'}
-function openGroup(i){const g=ART[i];cur={a:i};
+function openGroup(i,move){const g=ART[i];cur={a:i};
  $('#artgroup').innerHTML=`<h2>${g.title}</h2><div class="card"><p>مجموعة مقالات في «${g.title}»، عددها ${g.parts.length}. الأفضل قراءتها بالترتيب.</p></div>`+
  g.parts.map((p,j)=>`<div class="card lsn" onclick="openArticle(${i},${j})"><span class="n">${uiDigits(j+1)}</span><div><b>${p.label}</b><span class="mu" style="display:block">قراءة نحو ${uiDigits(p.mins)} دقيقة</span></div></div>`).join('')+
- `<div class="row"><button class="btn o" onclick="openArticles()">→ المقالات</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('artgroup')}
-function openArticle(i,j){const x=ART[i],g=j>=0,a=g?x.parts[j]:x;cur={a:i,p:j};const fs=S('fs')||21;
+ `<div class="row"><button class="btn o" onclick="openArticles()">→ المقالات</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;navFinish('artgroup','artgroup',move)}
+function openArticle(i,j,move){const x=ART[i],g=j>=0,a=g?x.parts[j]:x;cur={a:i,p:j};const fs=S('fs')||21;
  const nav=g?`${j>0?`<button class="btn o" onclick="openArticle(${i},${j-1})">→ السابقة</button>`:''}${j<x.parts.length-1?`<button class="btn" onclick="openArticle(${i},${j+1})">التالية ←</button>`:''}`:'';
  $('#article').innerHTML=`<span class="tag">${g?'مجموعة مقالات — '+a.label:'مقالة'}</span><h2 style="margin-top:10px">${a.title}</h2><p class="mu">قراءة نحو ${a.mins} دقيقة</p>
 <div class="row"><button class="btn o" onclick="artFs(-2)" aria-label="تصغير الخط">أ −</button><button class="btn o" onclick="artFs(2)" aria-label="تكبير الخط">أ +</button></div>
 <div class="card art" id="abody" style="--fs:${fs}px">${a.html}</div>
-<div class="row">${nav}<button class="btn o" onclick="${g?`openGroup(${i})`:'openArticles()'}">→ ${g?'المجموعة':'المقالات'}</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('article')}
+<div class="row">${nav}<button class="btn o" onclick="${g?`openGroup(${i})`:'openArticles()'}">→ ${g?'المجموعة':'المقالات'}</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;navFinish('article','article',move)}
 function artFs(d){const v=Math.max(16,Math.min(34,(S('fs')||21)+d));S('fs',v);const b=$('#abody');if(b)b.style.setProperty('--fs',v+'px')}
 addEventListener('scroll',()=>{const h=document.documentElement.scrollHeight-innerHeight;$('#prog').style.width=(h>0?Math.min(100,scrollY/h*100):0)+'%'},{passive:true});
 /* خلفية جسيمات سينمائية */
@@ -959,6 +1015,7 @@ async function hsSubmit(){const query=hsNorm($('#home-query').value),status=$('#
  try{const data=await(hsCatalog??=hsBuild());if(id!==hsQueryID)return;if(data.failed)hsCatalog=null;hsResults(data,query);}
  catch(_){hsCatalog=null;if(id===hsQueryID)status.textContent='تعذّر البحث الآن. حاول مرة أخرى.';}}
 $('#home-search-form').onsubmit=e=>{e.preventDefault();hsSubmit();};
+restoreNav(history.state);
 
 </script>
 <aside id="install-banner" aria-labelledby="install-title" dir="rtl" hidden>
