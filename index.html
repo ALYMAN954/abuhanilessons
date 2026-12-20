@@ -210,6 +210,12 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
   }, { once: true });
 })();
 </script>
+<style>
+#fixed-player[hidden],#resume-listening[hidden],#fixed-direct[hidden]{display:none}
+body.with-player main{padding-bottom:calc(var(--player-height,146px) + 20px)}
+#fixed-player{position:fixed;z-index:25;inset:auto 0 0;box-sizing:border-box;max-height:50vh;overflow:auto;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg);color:var(--tx);border-top:1px solid var(--ac);box-shadow:0 -6px 24px #0002}
+.fixed-inner{max-width:700px;margin:auto;display:grid;gap:5px}.fixed-line{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}.fixed-line strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fixed-line .btn,#fixed-rate{min-height:34px;padding:4px 8px;font:inherit;border-radius:9px}.fixed-line .btn:disabled{opacity:.55;cursor:default}.fixed-rate-wrap{display:flex;align-items:center;gap:5px;margin-inline-start:auto;font-size:.83rem}#fixed-rate{color:var(--tx);background:var(--card);border:1px solid var(--bd)}#fixed-player audio{display:block;width:100%;height:39px}.series-recordings .play-native{margin-inline-start:7px}#fixed-queue summary{cursor:pointer;min-height:28px;color:var(--tx);font-size:.84rem}#fixed-queue-list{list-style-type:arabic-indic;max-height:12vh;overflow:auto;margin:1px 0 3px;padding-inline-start:23px}#fixed-queue-list button{padding:3px 8px;margin:2px;min-height:32px}#fixed-queue-list [aria-current]{border:2px solid var(--ac);font-weight:700}#fixed-error:empty{display:none}#fixed-error{margin:0}#resume-item{display:block;font-weight:700;margin-block:4px}
+</style>
 </head>
 <body>
 <div id="prog"></div>
@@ -229,6 +235,7 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
 <p class="mu">حفظه الله ورعاه</p>
 </div>
 <button type="button" class="card home-guide" id="home-guide" aria-haspopup="dialog" aria-controls="guide-dialog"><span class="guide-icon" aria-hidden="true">▶</span><span><strong>دليل استخدام التطبيق</strong><small>فيديو تعريفي · ٥ دقائق وثانية واحدة</small></span></button>
+<section class="card" id="resume-listening" aria-labelledby="resume-heading" hidden><h2 id="resume-heading">تابع من حيث توقفت</h2><span id="resume-item"></span><p class="mu">موضع التوقف: <bdi id="resume-time" dir="ltr"></bdi></p><button type="button" class="btn" id="resume-play">متابعة الاستماع</button></section>
 <div class="card aqc"><h2>أهمية العقيدة</h2><p class="mu aqs">مستخلصة من كلام الشيخ أبي هاني لافي بن يوسُف الشَّطَرات حفظه الله</p><div class="aqb" tabindex="0" aria-label="أهمية العقيدة — مربع قابل للتمرير">
 <p class="ph">بسم الله، والحمد لله حمدًا كثيرًا طيبًا مباركًا فيه، نثني عليه الخير كله، والصلاة والسلام على رسول الله صلى الله عليه وسلم، وعلى آله وصحبه ومن اتبع هداه. أما بعد:</p>
 <p>هذه العقيدة هي أساس الدين. فعقيدة أهل السنة هي الأساس، ودين الله جل وعلا مكوَّن من عقيدة وأعمال، أو من عقيدة وشريعة كما يسمونها أحيانًا.</p>
@@ -263,6 +270,12 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
 <section class="pg" id="artgroup"></section>
 <section class="pg" id="article"></section>
 </main>
+<aside id="fixed-player" aria-label="مشغّل الصوت" hidden><div class="fixed-inner">
+<div class="fixed-line"><strong id="fixed-title" aria-live="polite"></strong><button type="button" id="fixed-close" class="btn o" aria-label="إغلاق مشغّل الصوت">إغلاق</button></div>
+<audio id="fixed-player-audio" controls preload="metadata" aria-label="تشغيل التسجيل الصوتي"></audio>
+<div class="fixed-line"><button type="button" id="fixed-next" class="btn o">الدرس التالي <span aria-hidden="true">←</span></button><label class="fixed-rate-wrap">سرعة التشغيل <select id="fixed-rate" dir="ltr"><option value="1">١×</option><option value="1.25">١٫٢٥×</option><option value="1.5">١٫٥×</option></select></label></div>
+<details id="fixed-queue" hidden><summary>قائمة الدروس</summary><ol id="fixed-queue-list"></ol></details>
+<p id="fixed-error" role="status"></p><a id="fixed-direct" class="btn o" target="_blank" rel="noopener" hidden>فتح الملف الصوتي</a></div></aside>
 <dialog id="guide-dialog" aria-labelledby="guide-title">
 <div class="guide-header"><h2 id="guide-title">دليل استخدام التطبيق</h2><form method="dialog"><button type="submit" class="ib" aria-label="إغلاق دليل استخدام التطبيق">إغلاق</button></form></div>
 <video id="guide-video" aria-label="فيديو دليل استخدام التطبيق" controls playsinline preload="none" data-src="assets/guide/abu-hani-app-tour-ar.mp4?v=d9c59a2c58dd">متصفحك لا يدعم تشغيل الفيديو.</video>
@@ -501,7 +514,7 @@ const T=[
 let cur={};
 /* ===== التنقل: زر الرجوع في الجوال والمتصفح يرجع للصفحة السابقة داخل التطبيق ===== */
 let _np=false,lessonKey='',scientificAudioRoute=false;
-function show(id){if(id!=='trl')document.querySelectorAll('#trl audio').forEach(a=>a.pause());if(id!=='trgroup')document.querySelectorAll('#trgroup audio').forEach(a=>{if(!a.paused)a.pause()});document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==id));$('#prog').style.display=(id=='article'||id=='trl')?'block':'none';scrollTo({top:0,behavior:'smooth'})}
+function show(id){if(id==='home')resumeCard();if(id!=='trl')document.querySelectorAll('#trl audio').forEach(a=>a.pause());if(id!=='trgroup')document.querySelectorAll('#trgroup audio').forEach(a=>{if(!a.paused)a.pause()});document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==id));$('#prog').style.display=(id=='article'||id=='trl')?'block':'none';scrollTo({top:0,behavior:'smooth'})}
 function go(id){if(!['trgroup','trs','trl','trpdf','trq'].includes(id))scientificAudioRoute=false;show(id);if(_np)return;history.pushState({id,...cur,scientificAudioRoute},'')}
 history.replaceState({id:'home'},'');
 addEventListener('popstate',e=>{const st=e.state||{id:'home'};scientificAudioRoute=!!st.scientificAudioRoute;_np=true;
@@ -538,19 +551,13 @@ function openLesson(i,j){const l=T[i].L[j],id=i+'_'+j;cur={t:i,l:j};lessonKey=id
 const eps=[].concat(l.audio||[]).map((e,k,a)=>Array.isArray(e)?e:[a.length>1?'الحلقة '+uiDigits(k+1):'',e]);
 $('#lesson').innerHTML=`<h2>${l.t}</h2>${l.intro?`<div class="card"><p>${l.intro}</p></div>`:''}
 ${l.txt?`<div class="card"><b>📖 قراءة في التطبيق</b><div id="lpdf" style="margin-top:10px"></div><div class="row"><button class="btn o" onclick="const w=document.getElementById('ltxtwrap');w.hidden=!w.hidden;this.textContent=w.hidden?'📝 قراءة نصية ونسخ':'إخفاء النص'">📝 قراءة نصية ونسخ</button><button class="btn o" onclick="copyLessonTxt(this)">📋 نسخ الكلمة كاملة</button>${l.pdf?`<a class="btn o" href="${l.pdf}" target="_blank" rel="noopener">فتح PDF</a>`:''}${lessonRelease(l.pdf)?.talk?lessonFileButtons(lessonRelease(l.pdf).rows[0]):`${l.pdf?`<a class="btn o" href="${l.pdf}" download>⬇️ تحميل PDF</a>`:''}`}</div><div id="ltxtwrap" hidden><div id="ltxt"><p class="mu">جارٍ تحميل النص…</p></div></div></div>`:''}
-${l.txt&&!eps.length&&!l.vids&&!l.ytp?'':`<div class="card"><b>${(l.vids||l.ytp)&&!eps.length?'🎬 المشاهدة':'🎧 الاستماع'}</b>`}${eps.length?`<div id="eps">${eps.map((e,k)=>`<div class="ep2">${eps.length>1||e[0]?`<b>${e[0]}</b>`:''}${e[1]?`<audio controls preload="none" data-k="${k}"></audio>`:`<p class="mu">نعتذر، هذه الحلقة غير متوفرة حاليًا.</p>`}</div>`).join('')}</div><p class="mu">يتذكر التطبيق موضع توقفك ويكمل منه لاحقًا.</p>`:''}
+${l.txt&&!eps.length&&!l.vids&&!l.ytp?'':`<div class="card"><b>${(l.vids||l.ytp)&&!eps.length?'🎬 المشاهدة':'🎧 الاستماع'}</b>`}${eps.length?`<div id="eps">${eps.map((e,k)=>`<div class="ep2">${eps.length>1||e[0]?`<b>${uiDigits(e[0])}</b>`:''}${e[1]?playRow(k):`<p class="mu">نعتذر، هذه الحلقة غير متوفرة حاليًا.</p>`}</div>`).join('')}</div><p class="mu">يتذكر التطبيق موضع توقفك ويكمل منه لاحقًا.</p>`:''}
 ${eps.length?'':[].concat(l.tg||[]).map((u,k,a)=>`<div class="ep"><span class="n">${uiDigits(k+1)}</span><b>${a.length>1?'الحلقة '+uiDigits(k+1):'تيليجرام'}</b><button class="btn o" onclick="emb(this,'${u}')">▶ تشغيل هنا</button><a class="btn" target="_blank" rel="noopener" href="${u}">✈️ فتح في تيليجرام</a></div>`).join('')}${l.ytp?`<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=${l.ytp}" title="${l.t}" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><p class="mu">قائمة التشغيل كاملة: اختر الحلقة من القائمة داخل المشغّل.</p>`:''}
 ${l.vids?l.vids.map(([n,id])=>`<div class="ep2">${n?`<b>${n}</b>`:''}${id?`<div class="vid vf" onclick="vplay(this,'${id}',${l.videoInline===true})" role="button" aria-label="تشغيل ${n}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg"><span class="pb">▶</span></div>`:`<p class="mu">نعتذر، هذه المحاضرة غير متوفرة حاليًا.</p>`}</div>`).join(''):''}
 ${(eps.length||l.tg||l.yt||l.ytp||l.vids)?'':(l.txt?'':'<p class="mu">رابط الصوت أو المقطع سيُضاف هنا قريبًا.</p>')}${l.txt&&!eps.length&&!l.vids&&!l.ytp?'':'</div>'}
 <div class="row"><button class="btn o" onclick="openTopic(${i})">→ ${T[i].n}</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;
 if(l.txt&&eps.length){const media=$('#lesson #eps')?.closest('.card'),reading=$('#lesson #lpdf')?.closest('.card');if(media&&reading)reading.before(media); }
-const pl=[...document.querySelectorAll('#eps audio')];
-pl.forEach((a,k)=>{const q=+a.dataset.k,key='pos'+id+'_'+q;a.src=au(eps[q][1]);
- a.onloadedmetadata=()=>{const p=S(key);if(p&&p<a.duration-3)a.currentTime=p};
- a.ontimeupdate=()=>S(key,a.currentTime);
- a.onerror=()=>{if(a.nextElementSibling&&a.nextElementSibling.className=='aerr')return;const m=document.createElement('p');m.className='aerr mu';m.style.color='#ff8a8a';const u=au(eps[q][1]);m.innerHTML='تعذّر تحميل هذا الملف. تحقق من الاتصال، وإن استمر ذلك فربما لم يُفعَّل نشر المستودع بعد. <a href="'+u+'" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">اضغط لفتح الملف مباشرة</a>';a.after(m)};
- a.onplay=()=>pl.forEach(o=>{if(o!==a)o.pause()});
- a.onended=()=>{S(key,0);const n=pl[k+1];if(n){n.play().catch(()=>{})}}});
+bindRecordings($('#lesson'),eps.map(([t,src],k)=>playData(src,t?l.t+' · '+t:l.t,'pos'+id+'_'+k)));
 if(l.txt){_ltxt='';loadLessonTxt(l,id);if(l.pdf)renderPDF(l.pdf,'lpdf')}
 go('lesson')}
 let _ltxt='';
@@ -685,7 +692,7 @@ const transCard=b=>`<div class="card"><b>${b.t}</b>${b.d?`<p class="mu">${b.d}</
 const explanationKey=b=>b.series||Object.keys(NUMBERED_EXPLANATIONS).find(k=>NUMBERED_EXPLANATIONS[k].j===b.j);
 const explanationInfo=g=>TRGROUPS[g]||NUMBERED_EXPLANATIONS[g];
 const recordTitle=(s,i)=>s||('التسجيل '+(i+1).toLocaleString('ar-SA'));
-function seriesAudioRows(g,rows){return rows.length?`<div class="card series-recordings"><h3>التسجيلات الصوتية</h3>${rows.map(({t,src,pos},i)=>`<div class="ep2"><b>${esc(recordTitle(t,i))}</b><audio controls preload="none" aria-label="${esc(recordTitle(t,i))}" data-series-pos="${esc(pos)}" src="${esc(au(src))}"></audio></div>`).join('')}</div>`:''}
+function seriesAudioRows(g,rows){seriesAudioQueue=rows.map(({t,src,pos},i)=>playData(src,explanationInfo(g).name+' · '+recordTitle(t,i),pos));return rows.length?`<div class="card series-recordings"><h3>التسجيلات الصوتية</h3>${rows.map(({t,src,pos},i)=>`<div class="ep2"><b>${esc(uiDigits(recordTitle(t,i)))}</b>${playRow(i)}</div>`).join('')}</div>`:''}
 function seriesRecordingBlock(g,def){const rows=[],video=[];
  if(g==='umdah-janaiz'){
   const b=TRANS.find(x=>x.j===def.j), f=lessonRelease(b.f), map=TRANSCRIBED_AUDIO[b.j]||{};
@@ -693,9 +700,10 @@ function seriesRecordingBlock(g,def){const rows=[],video=[];
  }else for(const t of def.topics){const n=T[0].L.findIndex(x=>x.t===t);if(n<0)continue;const l=T[0].L[n];const a=[].concat(l.audio||[]);a.forEach((rec,i)=>{const [n1,url]=Array.isArray(rec)?rec:[recordTitle('',i),rec];if(url)rows.push({t:n1,src:url,pos:'pos0_'+n+'_'+i});}); if(l.vids||l.ytp||l.yt)video.push({n,t:l.t});}
  return seriesAudioRows(g,rows)+(video.length?`<div class="card series-video"><h3>الدروس المسجلة بالفيديو</h3>${video.map(v=>`<button class="btn o" onclick="openLesson(0,${v.n})">${esc(v.t)}</button>`).join('')}</div>`:'')+(!rows.length&&!video.length?'<div class="card"><p class="mu">التفريغ متاح للقراءة. لا يظهر تسجيل صوتي لهذا الشرح في التطبيق حاليًا.</p></div>':'');
 }
-function openTransGroup(g,scientific=scientificAudioRoute){scientificAudioRoute=!!scientific;const info=explanationInfo(g);if(!info)return openTrans();cur={g};const content=TRANS.filter(b=>explanationKey(b)===g);const rec=scientificAudioRoute&&NUMBERED_EXPLANATIONS[g]&&g!=='umdah-janaiz'?seriesRecordingBlock(g,info):'';
+let seriesAudioQueue=[];
+function openTransGroup(g,scientific=scientificAudioRoute){seriesAudioQueue=[];scientificAudioRoute=!!scientific;const info=explanationInfo(g);if(!info)return openTrans();cur={g};const content=TRANS.filter(b=>explanationKey(b)===g);const rec=scientificAudioRoute&&NUMBERED_EXPLANATIONS[g]&&g!=='umdah-janaiz'?seriesRecordingBlock(g,info):'';
  $('#trgroup').innerHTML=`<h2>📚 ${esc(info.name)}</h2>${info.description?`<p class="mu">${esc(info.description)}</p>`:''}`+content.map(b=>`<button class="card lsn" style="width:100%;min-height:54px;text-align:right;margin-bottom:10px;color:var(--tx);font:inherit" onclick="openTR(${TRANS.indexOf(b)})"><span class="n" aria-hidden="true">‹</span><div><b>${esc(g==='bulugh'||g==='umdah-janaiz'?b.t:'الدروس المفرغة')}</b><div class="mu">ملف PDF، قراءة نصية، وفهارس</div></div></button>`).join('')+rec+`<div class="row"><button class="btn o" onclick="openTrans()">→ الدروس المفرغة</button>${scientificAudioRoute?scientificBack():''}</div>`;
- const players=[...document.querySelectorAll('#trgroup audio')];players.forEach(a=>{const k=a.dataset.seriesPos;a.addEventListener('loadedmetadata',()=>{const v=S(k);if(v&&v<a.duration-3)a.currentTime=v});a.addEventListener('timeupdate',()=>S(k,a.currentTime));a.addEventListener('play',()=>players.forEach(o=>{if(o!==a)o.pause()}));a.addEventListener('ended',()=>S(k,0));});go('trgroup');
+ bindRecordings($('#trgroup'),seriesAudioQueue);go('trgroup');
 }
 function transGroupCard(g){const x=explanationInfo(g);return `<div class="card" data-series-number="${x.number}"><b>${x.number.toLocaleString('ar-SA')}. ${esc(x.name)}</b>${x.description?`<p class="mu">${esc(x.description)}</p>`:''}<div class="row"><button class="btn" onclick="openTransGroup('${g}',false)">${g==='bulugh'?'عرض الأبواب':'عرض الدروس'}</button></div></div>`}
 function trBack(i){const g=explanationKey(TRANS[i]);return g?`<button class="btn o" onclick="openTransGroup('${g}')">→ ${esc(explanationInfo(g).name)}</button>`:`<button class="btn o" onclick="openTrans()">→ الدروس المفرغة</button>`}
@@ -758,12 +766,14 @@ async function openTRL(i,k,p,e,silent=false){const d=await loadTR(i);if(!d)retur
  const bb=TRANS[i], available=(v,n)=>!v.unavailable&&(!scientificAudioRoute||!isScientificBook(bb)||!!TRANSCRIBED_AUDIO[bb.j]?.[v.key||lessonRelease(bb.f)?.rows.find(x=>x.at.includes(n))?.k]);const prev=d.reduce((a,v,n)=>n<k&&available(v,n)?n:a,-1),next=d.findIndex((v,n)=>n>k&&available(v,n));
  const lessonKey=l.key||(i===umdahJanaizIndex()?lessonRelease(TRANS[i].f)?.rows.find(x=>x.at.includes(k))?.k:undefined);
  const lessonAudio=scientificAudioRoute?TRANSCRIBED_AUDIO[TRANS[i].j]?.[lessonKey]:undefined;
+ const trQueue=lessonAudio?d.flatMap((v,n)=>{const key=v.key||(i===umdahJanaizIndex()?lessonRelease(bb.f)?.rows.find(x=>x.at.includes(n))?.k:undefined),src=TRANSCRIBED_AUDIO[bb.j]?.[key];return !v.unavailable&&src?[playData(src,v.t,'pos-tr-'+bb.j+'-'+key)]:[];}):[];
+ const atAudio=trQueue.findIndex(x=>x.pos==='pos-tr-'+bb.j+'-'+lessonKey);
  $('#trl').innerHTML=`<span class="tag">${TRANS[i].t}</span><h2 style="margin-top:10px">${l.t}</h2>
 <div class="row"><button class="btn o" onclick="artFs(-2)" aria-label="تصغير الخط">أ −</button><button class="btn o" onclick="artFs(2)" aria-label="تكبير الخط">أ +</button><button class="btn" id="cpb" onclick="trCopy(${i},${k})">📋 نسخ الدرس</button></div>
 ${!isScientificBook(TRANS[i])?currentLessonFiles(TRANS[i].f,k):''}
-${lessonAudio?`<div class="card"><b>🎧 ${isEditedAudio(TRANS[i],l.key)?'التسجيل الصوتي (محرّر)':'التسجيل الصوتي لهذا الدرس'}</b><audio controls preload="none" aria-label="التسجيل الصوتي لهذا الدرس" src="${esc(au(lessonAudio))}" style="display:block;width:100%;margin-top:8px"></audio></div>`:''}
+${lessonAudio?`<div class="card"><b>🎧 ${isEditedAudio(TRANS[i],l.key)?'التسجيل الصوتي (محرّر)':'التسجيل الصوتي لهذا الدرس'}</b>${playRow(atAudio)}</div>`:''}
 ${isScientificBook(TRANS[i])?scientificMaterial(TRANS[i],i,k)+'<span id="lesson-reader" aria-hidden="true"></span>':''}<div class="card art" id="abody"${l.screen?' data-reviewed-copy':''}${TRANS[i].noAudio&&l.p.length>800?' data-long-read':''} style="--fs:${fs}px;user-select:text;-webkit-user-select:text">${l.p.map((x,n)=>`<p data-p="${n}"${p!=null&&n>=p&&n<=(e==null?p:e)?' class="hlp"':''}>${l.screen?reviewedReader(x,l.q[n]):esc(x)}</p>${sr.filter(z=>z.p==n).map(z=>`<button class="srcb" aria-expanded="false" onclick="srcTog(this)">📄 المصدر</button><div hidden>${srcCard(z)}</div>`).join('')}`).join('')}</div>
-<div class="row">${prev>=0?`<button class="btn o" onclick="openTRL(${i},${prev})">→ السابق</button>`:''}${next>=0?`<button class="btn" onclick="openTRL(${i},${next})">التالي ←</button>`:''}${k==d.length-1&&TRANS[i].r?`<button class="btn" onclick="openRefs(${i})">📚 فهرس المصادر الواردة في الكتاب</button>`:''}<button class="btn o" onclick="openTR(${i})">→ قائمة الدروس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;trGo('trl',silent);
+<div class="row">${prev>=0?`<button class="btn o" onclick="openTRL(${i},${prev})">→ السابق</button>`:''}${next>=0?`<button class="btn" onclick="openTRL(${i},${next})">التالي ←</button>`:''}${k==d.length-1&&TRANS[i].r?`<button class="btn" onclick="openRefs(${i})">📚 فهرس المصادر الواردة في الكتاب</button>`:''}<button class="btn o" onclick="openTR(${i})">→ قائمة الدروس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;bindRecordings($('#trl'),trQueue);trGo('trl',silent);
  if(p!=null)setTimeout(()=>{const n=$('#abody [data-p="'+p+'"]');if(n)n.scrollIntoView({block:'start'});scrollBy(0,-70)},120)}
 async function trCopy(i,k){const l=TRC[i][k];await copyText(l.t+'\n\n'+l.p.join('\n\n'),$('#cpb'),'📋 نسخ الدرس')}
 async function copyText(t,b,lab){let ok=false;
@@ -870,6 +880,40 @@ async function shareApp(b){const url='https://alyman954.github.io/abuhanilessons
  const lab=b.textContent,msg=text+'\n'+url;let ok=false;
  try{await navigator.clipboard.writeText(msg);ok=true}catch(_){try{const a=document.createElement('textarea');a.value=msg;document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(_){}}
  b.textContent=ok?'✓ نُسخ رابط التطبيق، الصقه حيث تريد':url;setTimeout(()=>b.textContent=lab,3000)}
+/* Single player for the app's public native recordings. Video and Telegram embeds remain unchanged. */
+const PLAYER_STORE='abuhani-player-resume-v1', PLAYER_SPEED='abuhani-player-rate-v1';
+let playQueue=[], playIndex=-1, playPending=0, playerRunning=false, playerSavedAt=0;
+const player=()=>$('#fixed-player-audio');
+const playData=(src,t,pos)=>({src,t:uiDigits(t),pos});
+function playRow(i){return `<button type="button" class="btn o play-native" data-play-row="${i}"><span aria-hidden="true">▶</span> استماع</button>`;}
+function bindRecordings(root,rows){root.querySelectorAll('.play-native').forEach(b=>{const i=Number(b.dataset.playRow);if(!rows[i]?.src)return;b.setAttribute('aria-label','استمع: '+rows[i].t);b.onclick=()=>startRecording(rows,i);});}
+function resumeCard(){const card=$('#resume-listening');if(!card)return;const v=S(PLAYER_STORE);card.hidden=!(v?.item?.t&&Number.isFinite(v.time)&&v.time>=0&&Array.isArray(v.queue));if(!card.hidden){$('#resume-item').textContent=v.item.t;$('#resume-time').textContent=playerClock(v.time);}}
+function playerClock(t){const n=Math.max(0,Math.floor(t||0)), h=Math.floor(n/3600), m=Math.floor(n/60)%60,s=String(n%60).padStart(2,'0');return uiDigits(h?h+':'+String(m).padStart(2,'0')+':'+s:m+':'+s);}
+function saveRecording(force=false,time){const a=player(),item=playQueue[playIndex]; if(!item||(!playerRunning&&time==null))return; if(!force&&Date.now()-playerSavedAt<3000)return;const t=time??a.currentTime;if(!Number.isFinite(t)||t<0)return;
+ playerSavedAt=Date.now(); S(item.pos,t); S(PLAYER_STORE,{item,queue:playQueue,index:playIndex,time:t}); if(force)resumeCard();}
+function audioURL(item){if(typeof item?.src!=='string')return null;try{const u=new URL(au(item.src),location.href);if((u.origin===location.origin||u.origin==='https://alyman954.github.io')&&/\.mp3$/i.test(u.pathname))return u.href;}catch(_){} return null;}
+function startRecording(rows,i,resumeAt){const item=rows[i],src=audioURL(item);if(!src)return;const a=player(); if(playQueue[playIndex]?.pos===item.pos&&a.src===src&&resumeAt==null&&!$('#fixed-player').hidden){a.play().catch(()=>playerError('اضغط تشغيل للمتابعة.'));return;}
+ if(!a.paused)a.pause();saveRecording(true);playerRunning=false;
+ playQueue=rows;playIndex=i;playPending=Number.isFinite(resumeAt)?resumeAt:(S(item.pos)||0);
+ $('#fixed-player').hidden=false;document.body.classList.add('with-player');$('#fixed-title').textContent=item.t;$('#fixed-next').disabled=!rows.slice(i+1).some(x=>audioURL(x));
+ $('#fixed-title').title=item.t;playerError('');a.src=src;a.playbackRate=Number($('#fixed-rate').value);a.play().catch(e=>{if(e.name!=='AbortError')playerError('تعذّر التشغيل. جرّب زر التشغيل أو فتح الملف الصوتي.');});
+ $('#fixed-direct').href=src;$('#fixed-direct').hidden=true;paintFixedQueue();measurePlayer();}
+function paintFixedQueue(){const box=$('#fixed-queue-list'),detail=$('#fixed-queue');detail.hidden=playQueue.filter(x=>audioURL(x)).length<2;const shouldFocus=box.contains(document.activeElement);box.replaceChildren();playQueue.forEach((item,i)=>{if(!audioURL(item))return;const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.className='btn o';b.textContent=item.t;if(i===playIndex)b.setAttribute('aria-current','true');b.onclick=()=>startRecording(playQueue,i);li.append(b);box.append(li);if(shouldFocus&&i===playIndex)b.focus({preventScroll:true});});}
+function nextRecording(automatic=false){const n=playQueue.findIndex((x,i)=>i>playIndex&&!!audioURL(x)); if(n>=0)startRecording(playQueue,n,automatic?0:undefined);}
+function resumeRecording(){const v=S(PLAYER_STORE); if(!v||!Array.isArray(v.queue)||v.queue[v.index]?.pos!==v.item?.pos||!Number.isFinite(v.time))return; startRecording(v.queue,v.index,v.time);}
+function playerError(msg){$('#fixed-error').textContent=msg;$('#fixed-direct').hidden=!msg;measurePlayer();}
+function measurePlayer(){if(!$('#fixed-player').hidden)document.body.style.setProperty('--player-height',Math.ceil($('#fixed-player').getBoundingClientRect().height)+'px');}
+function setupPlayer(){const a=player(),rate=$('#fixed-rate');if([1,1.25,1.5].includes(S(PLAYER_SPEED)))rate.value=String(S(PLAYER_SPEED));
+ rate.addEventListener('change',()=>{a.playbackRate=Number(rate.value);S(PLAYER_SPEED,a.playbackRate);});
+ a.addEventListener('loadedmetadata',()=>{if(playPending>0&&playPending<a.duration-3)a.currentTime=playPending;});
+ a.addEventListener('playing',()=>{playerRunning=true;playerError('');if(playPending>0&&playPending<a.duration-3&&a.currentTime<playPending-1)a.currentTime=playPending;playPending=0;saveRecording(true);});
+ a.addEventListener('timeupdate',()=>saveRecording()); a.addEventListener('pause',()=>{if(!a.ended)saveRecording(true);}); a.addEventListener('seeked',()=>saveRecording(true));
+ a.addEventListener('error',()=>{if(!$('#fixed-player').hidden)playerError('تعذّر تحميل الملف الصوتي.');}); a.addEventListener('ended',()=>{saveRecording(true,0);playerRunning=false;nextRecording(true);});
+ $('#fixed-next').onclick=()=>nextRecording(); $('#fixed-close').onclick=()=>{a.pause();saveRecording(true);$('#fixed-player').hidden=true;document.body.classList.remove('with-player');const target=document.querySelector('.pg.on .play-native')||$('#resume-play');if(target?.offsetParent)target.focus();};
+ $('#resume-play').onclick=resumeRecording;addEventListener('pagehide',()=>saveRecording(true));document.addEventListener('visibilitychange',()=>{if(document.hidden)saveRecording(true);});
+ new ResizeObserver(measurePlayer).observe($('#fixed-player'));resumeCard();}
+setupPlayer();
+
 </script>
 <aside id="install-banner" aria-labelledby="install-title" dir="rtl" hidden>
   <p><strong id="install-title">هل تريد تثبيت التطبيق على الشاشة الرئيسية؟</strong><small id="install-description"></small></p>
