@@ -240,7 +240,7 @@ html[data-reader-quiet=warm] body{--bg:#f5ead4;--tx:#382b20;--mu:#5b4936;--card:
 
 #trl{animation:none;overflow-anchor:none}
 </style>
-</head>
+<style>#offline-text summary{cursor:pointer;font-weight:700}#offline-text [hidden],#offline-state:empty{display:none}#offline-text h3{margin:10px 0 3px}#offline-text .offline-row{border-top:1px solid var(--bd);padding:5px 0 10px}#offline-text button{min-height:38px;padding:5px 10px}</style></head>
 <body>
 <div id="prog" role="progressbar" aria-label="تقدّم القراءة" aria-valuemin="0" aria-valuemax="100"></div>
 <canvas id="fx"></canvas>
@@ -275,7 +275,7 @@ html[data-reader-quiet=warm] body{--bg:#f5ead4;--tx:#382b20;--mu:#5b4936;--card:
 <p>وقد كانت وصية النبي صلى الله عليه وسلم موعظة مودِّع: «عليكم بسنتي وسنة الخلفاء الراشدين المهديين، عضّوا عليها بالنواجذ، وإياكم ومحدثات الأمور، فإن كل محدثة بدعة، وكل بدعة ضلالة». والوصية لا تكون إلا بأن يُعهد بالشيء الغالي النفيس المهم.</p>
 <p>والفلاح هو نيل كل مطلوب، والنجاة من كل مرهوب. فإذا أنت يا سني تمسكت بشرع الله، واتبعت ما ينفعك مما بيّنه النبي صلى الله عليه وسلم، واجتنبت البدعة، فيُرتجى لك أن تفلح، وإلا فلا.</p>
 </div><p class="mu aqh">↕ مرّر داخل المربع للقراءة</p></div>
-<p><button type="button" class="btn o" onclick="openSaved()">محفوظاتي</button></p><p id="app-news" class="mu"><strong>جديد في التطبيق:</strong> يمكنك متابعة القراءة من الفقرة التي توقفت عندها ومشاركة رابط الدرس.</p><div class="row" style="justify-content:center"><button class="btn" onclick="go('index')">ابدأ رحلة العلم ←</button><button type="button" class="btn o" onclick="openTrans()">الدروس المفرغة</button><button type="button" class="btn o" onclick="openSources()">فهرس المصادر</button><button class="btn o" id="shareApp" onclick="shareApp(this)">📤 نشر التطبيق</button></div>
+<p><button type="button" class="btn o" onclick="openSaved()">محفوظاتي</button></p><details class="card" id="offline-text"><summary>قراءة مختارة دون اتصال</summary><p class="mu">احفظ الصفحات النصية التي تريدها على هذا الجهاز أولًا وأنت متصل. لا يُحفظ الصوت ولا ملفات PDF.</p><div class="offline-row" data-offline-group="articles"><h3>المقالات</h3><p class="mu offline-label">لم يُتحقَّق من الحفظ بعد</p><div class="row"><button type="button" class="btn" data-offline-save>حفظ النص</button><button type="button" class="btn" data-offline-open hidden>فتح القسم</button><button type="button" class="btn o" data-offline-remove hidden>حذف النسخة</button></div></div><div class="offline-row" data-offline-group="usul"><h3>شرح ثلاثة الأصول</h3><p class="mu offline-label">لم يُتحقَّق من الحفظ بعد</p><div class="row"><button type="button" class="btn" data-offline-save>حفظ النص</button><button type="button" class="btn" data-offline-open hidden>فتح القسم</button><button type="button" class="btn o" data-offline-remove hidden>حذف النسخة</button></div></div><p id="offline-state" class="mu" role="status"></p></details><p id="app-news" class="mu"><strong>جديد في التطبيق:</strong> يمكنك متابعة القراءة من الفقرة التي توقفت عندها ومشاركة رابط الدرس.</p><div class="row" style="justify-content:center"><button class="btn" onclick="go('index')">ابدأ رحلة العلم ←</button><button type="button" class="btn o" onclick="openTrans()">الدروس المفرغة</button><button type="button" class="btn o" onclick="openSources()">فهرس المصادر</button><button class="btn o" id="shareApp" onclick="shareApp(this)">📤 نشر التطبيق</button></div>
 </section>
 
 <section class="pg" id="index">
@@ -1120,6 +1120,19 @@ addEventListener('pagehide',stashReading); document.addEventListener('visibility
 
 new ResizeObserver(entries=>document.documentElement.style.setProperty('--app-header-height',Math.ceil($('header').getBoundingClientRect().height)+'px')).observe($('header'));
 $('#reader-quiet').onchange=e=>applyQuiet(e.currentTarget.value);applyQuiet(S(QUIET_KEY));paintTopics();document.querySelectorAll('.toc-static').forEach(e=>e.innerHTML=tocIcon(e.dataset.icon));
+const offlineNames={articles:'المقالات',usul:'شرح ثلاثة الأصول'};
+const offlineBox=$('#offline-text'),offlineState=$('#offline-state');
+let offlinePending=false;
+async function textCacheCommand(op,group){if(!('serviceWorker' in navigator))throw Error('not available');const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,r)=>setTimeout(()=>r(Error('service not ready')),3600))]);
+ if(!reg?.active)throw Error('worker missing');const m=new MessageChannel();return new Promise((resolve,reject)=>{const t=setTimeout(()=>{m.port1.close();reject(Error('timeout'));},10000);m.port1.onmessage=e=>{clearTimeout(t);m.port1.close();e.data?.ok?resolve(e.data.packs):reject(Error('failed'));};reg.active.postMessage({family:'abuhani-selected-text-v1',op,group},[m.port2]);});}
+function offlinePaint(groups){for(const [key,btn] of Object.entries(offlineNames)){const row=offlineBox.querySelector(`[data-offline-group="${key}"]`),bytes=groups[key],done=Number.isFinite(bytes);row.querySelector('[data-offline-save]').hidden=done;row.querySelector('[data-offline-open]').hidden=!done;row.querySelector('[data-offline-remove]').hidden=!done;row.querySelector('.offline-label').textContent=done?'محفوظة على هذا الجهاز · نحو '+uiDigits(Math.round(bytes/1000))+' كيلوبايت':'غير محفوظة';}}
+async function offlineAction(op,group){if(offlinePending)return false;offlinePending=true;for(const b of offlineBox.querySelectorAll('button'))b.disabled=true;try{if(op==='save')offlineState.textContent='جارٍ حفظ النص…';if(op==='remove')offlineState.textContent='جارٍ حذف النسخة من هذا الجهاز…';const packs=await textCacheCommand(op,group);offlinePaint(packs);offlineState.textContent=op==='save'?'تم الحفظ. يمكنك فتح هذا القسم دون اتصال.':op==='remove'?'حُذفت النسخة من هذا الجهاز.':'';return true;}
+ catch(_){offlineState.textContent=op==='status'?'تعذّر التحقق من النسخ المحفوظة. حدّث التطبيق بعد الاتصال.':'لم تكتمل العملية. تحقق من الاتصال والمساحة وأعد المحاولة.';return false;}
+ finally{offlinePending=false;for(const b of offlineBox.querySelectorAll('button'))b.disabled=false;}}
+function offlineVisit(group){if(group==='articles')return openArticles();if(group==='usul'){scientificAudioRoute=false;const i=TRANS.findIndex(b=>b.j==='transcripts/usul.json');return openTR(i);}}
+offlineBox.addEventListener('toggle',()=>{if(offlineBox.open)offlineAction('status');});
+offlineBox.addEventListener('click',e=>{const b=e.target.closest('button'),row=b?.closest('[data-offline-group]');if(!row)return;const g=row.dataset.offlineGroup;if(b.hasAttribute('data-offline-open'))return offlineVisit(g);if(b.hasAttribute('data-offline-save'))offlineAction('save',g);if(b.hasAttribute('data-offline-remove'))offlineAction('remove',g);});
+
 setupMarks();restoreNav(sharedRoute()||history.state);
 
 </script>
