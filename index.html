@@ -33,6 +33,14 @@
 :root[data-ac="sapphire"]{--ac:#3b82f6;--ac2:#9cc4ff}
 :root[data-ac="rose"]{--ac:#d6537a;--ac2:#f5a3bd}
 :root[data-ac="amber"]{--ac:#e0802b;--ac2:#f7c58f}
+/* Readable text and controls in every light palette. Accent dots remain recognisable. */
+:root[data-theme="light"][data-ac="gold"]{--ac:#765218;--ac2:#52380d}
+:root[data-theme="light"][data-ac="emerald"]{--ac:#1d624a;--ac2:#164735}
+:root[data-theme="light"][data-ac="sapphire"]{--ac:#234f88;--ac2:#183963}
+:root[data-theme="light"][data-ac="rose"]{--ac:#843450;--ac2:#642437}
+:root[data-theme="light"][data-ac="amber"]{--ac:#834514;--ac2:#643610}
+:root[data-theme="light"] .aqb,:root[data-theme="light"] .aqb p{color:var(--tx)}
+
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--tx);font-family:Tajawal,Tahoma,sans-serif;overflow-x:hidden;transition:background .5s}
 #fx{position:fixed;inset:0;z-index:0;pointer-events:none}
@@ -42,7 +50,7 @@ header{position:fixed;top:0;inset-inline:0;z-index:20;display:flex;gap:8px;align
 header .sp{flex:1}
 button{font-family:inherit;cursor:pointer}
 .ib{background:var(--card);border:1px solid var(--bd);color:var(--tx);border-radius:12px;padding:8px 12px;font-size:15px}
-.dots{display:flex;gap:6px}.dots i{width:20px;height:20px;border-radius:50%;border:2px solid var(--bd);cursor:pointer}
+#tm svg{display:block}.dots{display:flex;align-items:center;gap:1px}.dots button{width:29px;height:36px;padding:0;background:none;border:none;color:var(--tx);display:grid;place-items:center;border-radius:8px}.dots button span{width:19px;height:19px;background:var(--swatch);border:1px solid var(--bd);border-radius:50%;display:block}.dots button[aria-pressed="true"] span{outline:1.5px solid var(--tx);outline-offset:2px}.dots button:focus-visible,#tm:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
 main{position:relative;z-index:5;max-width:860px;margin:auto;padding:76px 16px 60px;min-height:100%}
 .pg{display:none;animation:up .7s cubic-bezier(.2,.8,.2,1)}.pg.on{display:block}
 #trl:has(#abody[data-long-read]){animation:none}
@@ -209,8 +217,8 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
 <header>
 <button class="ib" onclick="go('home')" aria-label="الرئيسية">🏠 الرئيسية</button>
 <span class="sp"></span>
-<div class="dots" id="dots"></div>
-<button class="ib" id="tm" onclick="theme()">🌙</button>
+<div class="dots" id="dots" role="group" aria-label="ألوان التطبيق"></div>
+<button type="button" class="ib" id="tm" aria-label="الوضع الداكن" aria-pressed="true" onclick="theme()"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.7 14.4A8.8 8.8 0 0 1 9.6 3.3a8.9 8.9 0 1 0 11.1 11.1Z"/></svg></span></button>
 </header>
 <main>
 <section class="pg on" id="home">
@@ -511,24 +519,27 @@ addEventListener('popstate',e=>{const st=e.state||{id:'home'};scientificAudioRou
  else if(st.id=='artgroup')openGroup(st.a);
  else if(st.id=='article')openArticle(st.a,st.p);
  else show(st.id)}finally{_np=false}});
-function theme(){const r=document.documentElement,d=r.dataset.theme=='dark'?'light':'dark';r.dataset.theme=d;$('#tm').textContent=d=='dark'?'🌙':'☀️';S('th',d)}
-const AC={gold:'#d4af37',emerald:'#1fa97a',sapphire:'#3b82f6',rose:'#d6537a',amber:'#e0802b'};
-$('#dots').innerHTML=Object.entries(AC).map(([k,c])=>`<i style="background:${c}" onclick="ac('${k}')"></i>`).join('');
-function ac(k){document.documentElement.dataset.ac=k;S('ac',k)}
-if(S('th')&&S('th')!=document.documentElement.dataset.theme)theme();if(S('ac'))ac(S('ac'));
-$('#topics').innerHTML=T.map((t,i)=>`<div class="card tile" onclick="openTopic(${i})"><div class="e">${t.e}</div><b>${t.n}</b>${t.u?`<span class="mu">${t.L.length} ${t.u}</span>`:''}</div>`).join('');
-const topicLessonCards=(t,i)=>t.L.map((l,j)=>`<div class="card lsn" onclick="openLesson(${i},${j})"><span class="n">${j+1}</span><b>${l.t}</b></div>`).join('');
+const uiDigits=v=>String(v).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+const countLabel=(n,kind)=>{const words=kind==='كلمات'?['كلمة','كلمتان','كلمات']:['مقطع','مقطعان','مقاطع'];if(n===1)return words[0]+' واحد'+(kind==='كلمات'?'ة':'');if(n===2)return words[1];return uiDigits(n)+' '+(n%100>=3&&n%100<=10?words[2]:words[0]);};
+function setTheme(value){const d=value==='light'?'light':'dark';document.documentElement.dataset.theme=d;const button=$('#tm');button.setAttribute('aria-pressed',String(d==='dark'));button.querySelector('path').setAttribute('d',d==='dark'?'M20.7 14.4A8.8 8.8 0 0 1 9.6 3.3a8.9 8.9 0 1 0 11.1 11.1Z':'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19 M5 19l1.4-1.4M17.6 6.4 19 5 M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z');S('th',d)}
+function theme(){setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')}
+const AC={gold:['#d4af37','الذهبي'],emerald:['#1fa97a','الأخضر'],sapphire:['#3b82f6','الأزرق'],rose:['#d6537a','الوردي'],amber:['#e0802b','الكهرماني']};
+$('#dots').innerHTML=Object.entries(AC).map(([k,[c,label]])=>`<button type="button" data-color="${k}" aria-label="اللون ${label}" aria-pressed="${k==='gold'}" style="--swatch:${c}" onclick="ac('${k}')"><span aria-hidden="true"></span></button>`).join('');
+function ac(k){if(!Object.hasOwn(AC,k))return;document.documentElement.dataset.ac=k;$('#dots').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.color===k)));S('ac',k)}
+if(S('th'))setTheme(S('th'));if(S('ac'))ac(S('ac'));
+$('#topics').innerHTML=T.map((t,i)=>`<div class="card tile" onclick="openTopic(${i})"><div class="e">${t.e}</div><b>${t.n}</b>${t.u?`<span class="mu">${countLabel(t.L.length,t.u)}</span>`:''}</div>`).join('');
+const topicLessonCards=(t,i)=>t.L.map((l,j)=>`<div class="card lsn" onclick="openLesson(${i},${j})"><span class="n">${uiDigits(j+1)}</span><b>${l.t}</b></div>`).join('');
 function openTopic(i){const t=T[i];cur.t=i;
 $('#topic').innerHTML=`<h2>${t.e} ${t.n}</h2>${t.intro?`<div class="card"><p>${t.intro}</p></div>`:''}`+
 (i===0?scientificBookButtons():topicLessonCards(t,i))+
 `<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('topic')}
 function vplay(b,id,inline=false){b.onclick=null;b.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${inline?'&playsinline=1':''}" title="فيديو" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;b.classList.remove('vf')}
 function openLesson(i,j){const l=T[i].L[j],id=i+'_'+j;cur={t:i,l:j};lessonKey=id;
-const eps=[].concat(l.audio||[]).map((e,k,a)=>Array.isArray(e)?e:[a.length>1?'الحلقة '+(k+1):'',e]);
+const eps=[].concat(l.audio||[]).map((e,k,a)=>Array.isArray(e)?e:[a.length>1?'الحلقة '+uiDigits(k+1):'',e]);
 $('#lesson').innerHTML=`<h2>${l.t}</h2>${l.intro?`<div class="card"><p>${l.intro}</p></div>`:''}
 ${l.txt?`<div class="card"><b>📖 قراءة في التطبيق</b><div id="lpdf" style="margin-top:10px"></div><div class="row"><button class="btn o" onclick="const w=document.getElementById('ltxtwrap');w.hidden=!w.hidden;this.textContent=w.hidden?'📝 قراءة نصية ونسخ':'إخفاء النص'">📝 قراءة نصية ونسخ</button><button class="btn o" onclick="copyLessonTxt(this)">📋 نسخ الكلمة كاملة</button>${l.pdf?`<a class="btn o" href="${l.pdf}" target="_blank" rel="noopener">فتح PDF</a>`:''}${lessonRelease(l.pdf)?.talk?lessonFileButtons(lessonRelease(l.pdf).rows[0]):`${l.pdf?`<a class="btn o" href="${l.pdf}" download>⬇️ تحميل PDF</a>`:''}`}</div><div id="ltxtwrap" hidden><div id="ltxt"><p class="mu">جارٍ تحميل النص…</p></div></div></div>`:''}
 ${l.txt&&!eps.length&&!l.vids&&!l.ytp?'':`<div class="card"><b>${(l.vids||l.ytp)&&!eps.length?'🎬 المشاهدة':'🎧 الاستماع'}</b>`}${eps.length?`<div id="eps">${eps.map((e,k)=>`<div class="ep2">${eps.length>1||e[0]?`<b>${e[0]}</b>`:''}${e[1]?`<audio controls preload="none" data-k="${k}"></audio>`:`<p class="mu">نعتذر، هذه الحلقة غير متوفرة حاليًا.</p>`}</div>`).join('')}</div><p class="mu">يتذكر التطبيق موضع توقفك ويكمل منه لاحقًا.</p>`:''}
-${eps.length?'':[].concat(l.tg||[]).map((u,k,a)=>`<div class="ep"><span class="n">${k+1}</span><b>${a.length>1?'الحلقة '+(k+1):'تيليجرام'}</b><button class="btn o" onclick="emb(this,'${u}')">▶ تشغيل هنا</button><a class="btn" target="_blank" rel="noopener" href="${u}">✈️ فتح في تيليجرام</a></div>`).join('')}${l.ytp?`<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=${l.ytp}" title="${l.t}" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><p class="mu">قائمة التشغيل كاملة: اختر الحلقة من القائمة داخل المشغّل.</p>`:''}
+${eps.length?'':[].concat(l.tg||[]).map((u,k,a)=>`<div class="ep"><span class="n">${uiDigits(k+1)}</span><b>${a.length>1?'الحلقة '+uiDigits(k+1):'تيليجرام'}</b><button class="btn o" onclick="emb(this,'${u}')">▶ تشغيل هنا</button><a class="btn" target="_blank" rel="noopener" href="${u}">✈️ فتح في تيليجرام</a></div>`).join('')}${l.ytp?`<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=${l.ytp}" title="${l.t}" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><p class="mu">قائمة التشغيل كاملة: اختر الحلقة من القائمة داخل المشغّل.</p>`:''}
 ${l.vids?l.vids.map(([n,id])=>`<div class="ep2">${n?`<b>${n}</b>`:''}${id?`<div class="vid vf" onclick="vplay(this,'${id}',${l.videoInline===true})" role="button" aria-label="تشغيل ${n}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg"><span class="pb">▶</span></div>`:`<p class="mu">نعتذر، هذه المحاضرة غير متوفرة حاليًا.</p>`}</div>`).join(''):''}
 ${(eps.length||l.tg||l.yt||l.ytp||l.vids)?'':(l.txt?'':'<p class="mu">رابط الصوت أو المقطع سيُضاف هنا قريبًا.</p>')}${l.txt&&!eps.length&&!l.vids&&!l.ytp?'':'</div>'}
 <div class="row"><button class="btn o" onclick="openTopic(${i})">→ ${T[i].n}</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;
@@ -555,9 +566,9 @@ function renderStandaloneTranscript(d){
  return d.map((x,i)=>{
   const citations=Array.isArray(x.refs)?x.refs:[], passages=Array.isArray(x.sections)?x.sections:[];
   const parts=passages.length?`<details class="card"><summary><b>مواضع القراءة</b></summary><div class="row">${passages.map(([j,t])=>`<button type="button" class="btn o" ${goTo(i,j)}><bdi>${esc(t)}</bdi></button>`).join('')}</div></details>`:'';
-  const index=citations.length?`<details class="card"><summary><b>فهرس المصادر</b> <span class="mu">(${citations.length})</span></summary>${Object.entries(categories).map(([k,n])=>{const rows=citations.filter(z=>z.kind===k);return rows.length?`<h4>${n}</h4><ul>${rows.map(z=>`<li style="margin:0 0 12px"><span>${esc(z.q)}</span> <button type="button" class="btn o" aria-label="موضعه في الكلمة" ${goTo(i,z.p)}>انتقل</button></li>`).join('')}</ul>`:''}).join('')}</details>`:'';
+  const index=citations.length?`<details class="card"><summary><b>فهرس المصادر</b> <span class="mu">(${uiDigits(citations.length)})</span></summary>${Object.entries(categories).map(([k,n])=>{const rows=citations.filter(z=>z.kind===k);return rows.length?`<h4>${n}</h4><ul>${rows.map(z=>`<li style="margin:0 0 12px"><span>${esc(z.q)}</span> <button type="button" class="btn o" aria-label="موضعه في الكلمة" ${goTo(i,z.p)}>انتقل</button></li>`).join('')}</ul>`:''}).join('')}</details>`:'';
   function source(z){const u=typeof z.url==='string'&&z.url.startsWith('https://')?z.url:'';return `<li>${esc(z.cite)}${u?` <a href="${esc(u).replace(/"/g,'&quot;')}" rel="noopener noreferrer" target="_blank">المصدر ↗</a>`:''}</li>`}
-  return `<h3 style="margin:14px 0 8px">${esc(x.t)}</h3>${parts}${index}`+x.p.map((p,j)=>{const rr=citations.filter(z=>z.p===j);return `<p id="talk-${i}-${j}" style="line-height:2;text-align:justify;user-select:text;scroll-margin-top:90px">${esc(p)}</p>${rr.length?`<details class="mu"><summary>📄 مصادر الفقرة (${rr.length})</summary><ul>${rr.map(source).join('')}</ul></details>`:''}`}).join('');
+  return `<h3 style="margin:14px 0 8px">${esc(x.t)}</h3>${parts}${index}`+x.p.map((p,j)=>{const rr=citations.filter(z=>z.p===j);return `<p id="talk-${i}-${j}" style="line-height:2;text-align:justify;user-select:text;scroll-margin-top:90px">${esc(p)}</p>${rr.length?`<details class="mu"><summary>📄 مصادر الفقرة (${uiDigits(rr.length)})</summary><ul>${rr.map(source).join('')}</ul></details>`:''}`}).join('');
  }).join('');
 }
 function copyLessonTxt(b){if(!_ltxt)return;const done=()=>{b.textContent='✅ نُسخت الكلمة';setTimeout(()=>b.textContent='📋 نسخ الكلمة كاملة',2000)};
@@ -589,13 +600,13 @@ async function renderPDF(url,cid){
     const cw=Math.min(wrap.clientWidth||700,760);
     const vp=pg.getViewport({scale:(cw/w0.width)*dpr});
     const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
-    cv.setAttribute('aria-label','صفحة '+n);
+    cv.setAttribute('aria-label','صفحة '+uiDigits(n));
     await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
     e.target.replaceWith(cv);
    }catch(err){e.target.textContent='تعذّر عرض الصفحة '+n}
   })},{rootMargin:'900px'});
   for(let n=1;n<=pdf.numPages;n++){const d=document.createElement('div');
-   d.className='pdfph';d.dataset.pg=n;d.textContent='صفحة '+n+' من '+pdf.numPages;
+   d.className='pdfph';d.dataset.pg=n;d.textContent='صفحة '+uiDigits(n)+' من '+uiDigits(pdf.numPages);
    wrap.appendChild(d);io.observe(d)}
  }catch(e){
   box.innerHTML='<p class="mu">تعذّر عرض النسخة داخل التطبيق. يمكنك فتح الملف مباشرة:</p><div class="row"><a class="btn" href="'+url+'" target="_blank" rel="noopener">فتح PDF</a><a class="btn o" href="'+url+'" download>⬇️ تحميل PDF</a></div>';
@@ -669,7 +680,7 @@ const isEditedAudio=(b,k)=>!!EDITED_AUDIO[b.j]?.includes(k);
 const EDITED_AUDIO={"transcripts/bulugh-hajj.json":["21"],"transcripts/bulugh-taharah.json":["02","04","05"],"transcripts/bulugh-salah.json":["38","39","44-part2"],"transcripts/bulugh-siyam.json":["103","105"]};
 const scientificMaterial=(b,i,k)=>isScientificBook(b)?`<div class="card" id="lesson-materials"><b>مواد الدرس</b><div class="row"><a class="btn" href="#lesson-reader" onclick="event.preventDefault();document.getElementById('lesson-reader').scrollIntoView()">قراءة الدرس</a>${lessonRelease(b.f)?.rows.find(x=>x.at.includes(k))?lessonFileButtons(lessonRelease(b.f).rows.find(x=>x.at.includes(k))):''}</div></div>`:currentLessonFiles(b.f,k);
 
-const transCard=b=>`<div class="card"><b>${b.t}</b>${b.d?`<p class="mu">${b.d}</p>`:''}<p class="mu">${b.p} صفحة • PDF • ${b.mb} ميغابايت</p><div class="row">${b.j?`<button class="btn" onclick="openTRPDF(${TRANS.indexOf(b)})">قراءة في التطبيق</button><button class="btn o" onclick="openTR(${TRANS.indexOf(b)})">📝 قراءة نصية ونسخ</button>`:''}<a class="btn o" href="${b.f}" target="_blank" rel="noopener">فتح PDF</a><a class="btn o" href="${b.f}" download>⬇️ تحميل PDF</a></div></div>`;
+const transCard=b=>`<div class="card"><b>${b.t}</b>${b.d?`<p class="mu">${b.d}</p>`:''}<p class="mu">${uiDigits(b.p)} صفحة • PDF • ${uiDigits(b.mb)} ميغابايت</p><div class="row">${b.j?`<button class="btn" onclick="openTRPDF(${TRANS.indexOf(b)})">قراءة في التطبيق</button><button class="btn o" onclick="openTR(${TRANS.indexOf(b)})">📝 قراءة نصية ونسخ</button>`:''}<a class="btn o" href="${b.f}" target="_blank" rel="noopener">فتح PDF</a><a class="btn o" href="${b.f}" download>⬇️ تحميل PDF</a></div></div>`;
 
 const explanationKey=b=>b.series||Object.keys(NUMBERED_EXPLANATIONS).find(k=>NUMBERED_EXPLANATIONS[k].j===b.j);
 const explanationInfo=g=>TRGROUPS[g]||NUMBERED_EXPLANATIONS[g];
@@ -740,7 +751,7 @@ async function openTR(i,silent=false){cur={i};const d=await loadTR(i),b=TRANS[i]
   <details style="margin-top:10px"><summary><b>تصفّح بالموضوعات</b></summary>${gs.map(g=>`<p class="mu" style="margin:12px 0 4px">${g}</p><div class="row">${x.topics.filter(t=>t.g==g).map(t=>`<button class="btn o" style="font-size:.85em" onclick="trSearch(${i},'#${t.id}')">${t.n}</button>`).join('')}</div>`).join('')}</details></div>`}
  const umdahAudioOnly=scientificAudioRoute&&i===umdahJanaizIndex();
  $('#trs').innerHTML=`<h2>📖 ${b.t}</h2>${umdahAudioOnly?'':`<div class="card" style="border-color:var(--ac)"><p>⚠️ هذا التفريغ لم يراجعه الشيخ حفظه الله. يمكنك تحديد النص ونسخه، أو نسخ الدرس كاملًا بزر «نسخ الدرس».</p><div class="row"><button class="btn" onclick="openTRPDF(${i})">قراءة في التطبيق</button>${b.series?`<a class="btn o" href="${b.f}" target="_blank" rel="noopener">فتح PDF</a>`:''}${b.j==='transcripts/bulugh-hajj.json'?`<a class="btn o" href="transcripts/downloads/bulugh-hajj/kitab-al-hajj.pdf" download="كتاب الحج.pdf" data-whole-book aria-label="تحميل كتاب الحج كاملًا">⬇️ تحميل الكتاب كاملًا</a>`:WHOLE_REVIEWED[b.j]?`<a class="btn o" href="${b.f}" download="${WHOLE_REVIEWED[b.j].file}" data-whole-book aria-label="تحميل ${WHOLE_REVIEWED[b.j].name} كاملًا">⬇️ تحميل الكتاب كاملًا</a>`:`<a class="btn o" href="${b.f}" download>⬇️ تحميل PDF</a>`}</div>${WHOLE_REVIEWED[b.j]?.reviewedCount?`<p class="mu" data-reviewed-count style="margin-bottom:0">الملف المجمع يضم الدروس المراجعة فقط (${WHOLE_REVIEWED[b.j].reviewedCount}). وتبقى ملفات الدروس المفردة متاحة في التطبيق.</p>`:''}</div>`}`+sb+(b.archiveNotice?`<aside class="card" style="margin-top:10px;line-height:1.55">${esc(b.archiveNotice)}</aside>`:'')+`<h3 style="margin:16px 0 8px">الدروس</h3>`+
- d.map((l,k)=>scientificAudioRoute&&isScientificBook(b)&&!(TRANSCRIBED_AUDIO[b.j]?.[l.key||lessonRelease(b.f)?.rows.find(x=>x.at.includes(k))?.k])?'':l.unavailable?`<div class="card"><b>${esc(l.t)}</b><p class="mu">${esc(l.notice||"التسجيل غير متاح.")}</p></div>`:isScientificBook(b)?`<button type="button" class="card lsn scientific-book" onclick="openTRL(${i},${k})"><span class="n" aria-hidden="true">${b.numbs?.[k]||k+1}</span><span><b>${esc(l.t)}</b></span></button>`:`<div class="card lsn" onclick="openTRL(${i},${k})"><span class="n">${b.numbs?.[k]||k+1}</span><div><b>${l.t}</b></div></div>`).join('')+(!umdahAudioOnly&&b.r?`<div class="card lsn" onclick="openRefs(${i})" style="border-color:var(--ac)"><span class="n">📚</span><div><b>فهرس المصادر الواردة في الكتاب</b><div class="mu">${b.rl||'القرآن • الأحاديث • الصحابة • التابعون ومن بعدهم • المعاصرون • الشعر'}</div></div></div>`:'')+
+ d.map((l,k)=>scientificAudioRoute&&isScientificBook(b)&&!(TRANSCRIBED_AUDIO[b.j]?.[l.key||lessonRelease(b.f)?.rows.find(x=>x.at.includes(k))?.k])?'':l.unavailable?`<div class="card"><b>${esc(l.t)}</b><p class="mu">${esc(l.notice||"التسجيل غير متاح.")}</p></div>`:isScientificBook(b)?`<button type="button" class="card lsn scientific-book" onclick="openTRL(${i},${k})"><span class="n" aria-hidden="true">${uiDigits(b.numbs?.[k]||k+1)}</span><span><b>${esc(l.t)}</b></span></button>`:`<div class="card lsn" onclick="openTRL(${i},${k})"><span class="n">${uiDigits(b.numbs?.[k]||k+1)}</span><div><b>${l.t}</b></div></div>`).join('')+(!umdahAudioOnly&&b.r?`<div class="card lsn" onclick="openRefs(${i})" style="border-color:var(--ac)"><span class="n">📚</span><div><b>فهرس المصادر الواردة في الكتاب</b><div class="mu">${b.rl||'القرآن • الأحاديث • الصحابة • التابعون ومن بعدهم • المعاصرون • الشعر'}</div></div></div>`:'')+
  `<div class="row">${trBack(i)}${i===umdahJanaizIndex()?scientificBack():''}<button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;trGo('trs',silent)}
 const TRANSCRIBED_AUDIO={"transcripts/bulugh-salah.json":{"65":"p2:audio/transcribed/bulugh/salah-65.mp3","55":"p2:audio/transcribed/bulugh/salah-55.mp3","54":"p2:audio/transcribed/bulugh/salah-54.mp3","45-part2":"p2:audio/transcribed/bulugh/salah-45-part2.mp3","43-part2":"p2:audio/transcribed/bulugh/salah-43-part2.mp3","35":"p3:audio/transcribed/bulugh/salah-35.mp3","36":"p3:audio/transcribed/bulugh/salah-36.mp3","56":"p2:audio/transcribed/bulugh/salah-56.mp3","57":"p1:audio/transcribed/bulugh/salah-57.mp3","59":"p3:audio/transcribed/bulugh/salah-59.mp3","61":"p2:audio/transcribed/bulugh/salah-61.mp3","60":"p3:audio/transcribed/bulugh/salah-60.mp3","62":"p2:audio/transcribed/bulugh/salah-62.mp3","63":"audio/transcribed/bulugh/salah-63.mp3","66":"audio/transcribed/bulugh/salah-66.mp3","68":"audio/transcribed/bulugh/salah-68.mp3","70":"audio/transcribed/bulugh/salah-70.mp3","71":"audio/transcribed/bulugh/salah-71.mp3","72":"audio/transcribed/bulugh/salah-72.mp3","37":"audio/transcribed/bulugh/salah-37.mp3","75":"audio/transcribed/bulugh/salah-75.mp3","77":"audio/transcribed/bulugh/salah-77.mp3","79":"audio/transcribed/bulugh/salah-79.mp3","80":"audio/transcribed/bulugh/salah-80.mp3","81":"audio/transcribed/bulugh/salah-81.mp3","43-part1":"audio/transcribed/bulugh/salah-43-part1.mp3","45-part1":"audio/transcribed/bulugh/salah-45-part1.mp3","44-part1":"audio/transcribed/bulugh/salah-44-part1.mp3","58":"audio/transcribed/bulugh/salah-58.mp3","38":"p1:audio/transcribed/bulugh/salah-38-edited.mp3","39":"p1:audio/transcribed/bulugh/salah-39-edited.mp3","44-part2":"p3:audio/transcribed/bulugh/salah-44-part2-edited.mp3"},"transcripts/bulugh-taharah.json":{"27-part2":"p2:audio/transcribed/bulugh/taharah-27-part2.mp3","01":"p2:audio/transcribed/bulugh/taharah-01.mp3","06":"p2:audio/transcribed/bulugh/taharah-06.mp3","07":"p3:audio/transcribed/bulugh/taharah-07.mp3","08":"p1:audio/transcribed/bulugh/taharah-08.mp3","10":"p1:audio/transcribed/bulugh/taharah-10.mp3","12":"p3:audio/transcribed/bulugh/taharah-12.mp3","13":"p2:audio/transcribed/bulugh/taharah-13.mp3","14":"p1:audio/transcribed/bulugh/taharah-14.mp3","15":"p3:audio/transcribed/bulugh/taharah-15.mp3","17":"p3:audio/transcribed/bulugh/taharah-17.mp3","18":"p2:audio/transcribed/bulugh/taharah-18.mp3","19":"p1:audio/transcribed/bulugh/taharah-19.mp3","20":"p3:audio/transcribed/bulugh/taharah-20.mp3","26":"p1:audio/transcribed/bulugh/taharah-26.mp3","28":"p3:audio/transcribed/bulugh/taharah-28.mp3","29":"p2:audio/transcribed/bulugh/taharah-29.mp3","30":"p1:audio/transcribed/bulugh/taharah-30.mp3","31":"p3:audio/transcribed/bulugh/taharah-31.mp3","33":"p2:audio/transcribed/bulugh/taharah-33.mp3","27-part1":"audio/transcribed/bulugh/taharah-27-part1.mp3","context-sunnah":"audio/transcribed/bulugh/taharah-context-sunnah.mp3","02":"p3:audio/transcribed/bulugh/taharah-02-edited.mp3","04":"p2:audio/transcribed/bulugh/taharah-04-edited.mp3","05":"p3:audio/transcribed/bulugh/taharah-05-edited.mp3"},"transcripts/bulugh-hajj.json":{"21":"p2:audio/transcribed/bulugh/hajj-21-edited.mp3","22":"p3:audio/transcribed/bulugh/hajj-22.mp3","23":"p3:audio/transcribed/bulugh/hajj-23.mp3","24":"p2:audio/transcribed/bulugh/hajj-24.mp3"},"transcripts/bulugh-janaiz.json":{"82":"p1:audio/transcribed/bulugh/janaiz-82.mp3","83":"p1:audio/transcribed/bulugh/janaiz-83.mp3","84":"p2:audio/transcribed/bulugh/janaiz-84.mp3","85":"p2:audio/transcribed/bulugh/janaiz-85.mp3","86":"p1:audio/transcribed/bulugh/janaiz-86.mp3","88":"p3:audio/transcribed/bulugh/janaiz-88.mp3","90":"p1:audio/transcribed/bulugh/janaiz-90.mp3"},"transcripts/bulugh-siyam.json":{"104":"p1:audio/transcribed/bulugh/siyam-104.mp3","108":"p1:audio/transcribed/bulugh/siyam-108.mp3","109":"p1:audio/transcribed/bulugh/siyam-109.mp3","111":"p3:audio/transcribed/bulugh/siyam-111.mp3","103":"p1:audio/transcribed/bulugh/siyam-103-edited.mp3","105":"p2:audio/transcribed/bulugh/siyam-105-edited.mp3"},"transcripts/umdah-janaiz.json":{"01":"p2:audio/transcribed/umdah/janaiz-01.mp3","02":"p1:audio/transcribed/umdah/janaiz-02.mp3","04":"p2:audio/transcribed/umdah/janaiz-04.mp3","05":"p1:audio/transcribed/umdah/janaiz-05.mp3"},"transcripts/bulugh-zakah.json":{"96":"p3:audio/transcribed/bulugh/zakah-96.mp3","95":"p2:audio/transcribed/bulugh/zakah-95.mp3","97":"p1:audio/transcribed/bulugh/zakah-97.mp3","100":"p1:audio/transcribed/bulugh/zakah-100.mp3","98":"p2:audio/transcribed/bulugh/zakah-98.mp3","101":"audio/transcribed/bulugh/zakah-101.mp3","102":"audio/transcribed/bulugh/zakah-102.mp3","91":"audio/transcribed/bulugh/zakah-91.mp3"}};
 async function openTRL(i,k,p,e,silent=false){const d=await loadTR(i);if(!d)return openTR(i,silent);const sr=(await loadTRS(i)).filter(z=>z.l==k+1);cur={i,k,p,e};const l=d[k],fs=S('fs')||21;if(!l||l.unavailable)return openTR(i,silent);
@@ -811,7 +822,7 @@ function trqRender(){const R=TRQ,i=R.i,d=R.d;let h='';let all=0,tot=0;
   const lessons=new Set(ps.map(p=>p.l)).size;all+=ps.length;tot++;
   h+=`<h3 style="margin:18px 0 6px">${esc(s.t.n)}</h3><p class="mu">${ps.length?`وُجد ${cnt(ps.length,'موضع','موضعين','مواضع','موضعًا')} في ${cnt(lessons,'درس','درسين','دروس','درسًا')}`:'لم أجد مواضع لهذا الموضوع في هذا الكتاب.'}</p>`;
   h+=srt(strong).map(card).join('');
-  if(weak.length)h+=`<details style="margin:10px 0"><summary class="mu">نتائج محتملة الصلة (${weak.length}) — ورد فيها اللفظ دون تفصيل غالبًا</summary>${srt(weak).map(card).join('')}</details>`});
+  if(weak.length)h+=`<details style="margin:10px 0"><summary class="mu">نتائج محتملة الصلة (${uiDigits(weak.length)}) — ورد فيها اللفظ دون تفصيل غالبًا</summary>${srt(weak).map(card).join('')}</details>`});
  $('#trqb').innerHTML=`<div class="card" style="border-color:var(--ac)"><p>⚠️ هذا التفريغ لم يراجعه الشيخ حفظه الله. والبحث آلي في تصنيف المقاطع، فقد يفوته موضع أو يظهر موضع بعيد الصلة؛ فاعتمد على النص الظاهر.</p></div>
 <div class="row"><button class="btn" id="cpall" onclick="trqCopyAll()">📋 اجمع لي ونسخ كل النتائج</button><button class="btn o" onclick="TRQ.sort=TRQ.sort=='rel'?'les':'rel';trqRender()">${R.sort=='rel'?'الترتيب: الأكثر صلة':'الترتيب: حسب الدروس'} (تبديل)</button></div>`+h}
 function passText(p,d){return '['+d[p.l].t+' — '+(p.a==p.b?'الفقرة '+(p.a+1):'الفقرات '+(p.a+1)+'–'+(p.b+1))+']\n'+d[p.l].p.slice(p.a,p.b+1).join('\n')}
@@ -821,7 +832,7 @@ function trqCopyAll(){const R=TRQ;let t='نتائج البحث: '+R.q.replace(/^
  copyText(t,$('#cpall'),'📋 اجمع لي ونسخ كل النتائج')}
 
 function openBooks(){cur={};
- $('#books').innerHTML=`<h2>📚 كتب الشيخ</h2>`+BOOKS.map(b=>`<div class="card"><b>${b.t}</b>${b.d?`<p class="mu">${b.d}</p>`:''}<p class="mu">${b.p} صفحة • PDF • ${b.mb} ميغابايت</p><div class="row"><a class="btn" href="${b.f}" target="_blank" rel="noopener">📖 قراءة</a><a class="btn o" href="${b.f}" download>⬇️ تحميل</a></div></div>`).join('')+`<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('books')}
+ $('#books').innerHTML=`<h2>📚 كتب الشيخ</h2>`+BOOKS.map(b=>`<div class="card"><b>${b.t}</b>${b.d?`<p class="mu">${b.d}</p>`:''}<p class="mu">${uiDigits(b.p)} صفحة • PDF • ${uiDigits(b.mb)} ميغابايت</p><div class="row"><a class="btn" href="${b.f}" target="_blank" rel="noopener">📖 قراءة</a><a class="btn o" href="${b.f}" download>⬇️ تحميل</a></div></div>`).join('')+`<div class="row"><button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('books')}
 /* ===== المقالات: تُقرأ من ملف articles.json ===== */
 let ART=null;
 const nz=t=>String(t).replace(/[ً-ْٰـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
@@ -837,7 +848,7 @@ function artFilter(){const q=nz(($('#asq')||{}).value||'').trim();
  `<div class="card lsn" onclick="openArticle(${i},-1)"><span class="n">📄</span><div><b>${x.title}</b><span class="mu" style="display:block">قراءة نحو ${x.mins} دقيقة</span></div></div>`).join('')||'<p class="mu">لا توجد نتائج.</p>'}
 function openGroup(i){const g=ART[i];cur={a:i};
  $('#artgroup').innerHTML=`<h2>${g.title}</h2><div class="card"><p>مجموعة مقالات في «${g.title}»، عددها ${g.parts.length}. الأفضل قراءتها بالترتيب.</p></div>`+
- g.parts.map((p,j)=>`<div class="card lsn" onclick="openArticle(${i},${j})"><span class="n">${j+1}</span><div><b>${p.label}</b><span class="mu" style="display:block">قراءة نحو ${p.mins} دقيقة</span></div></div>`).join('')+
+ g.parts.map((p,j)=>`<div class="card lsn" onclick="openArticle(${i},${j})"><span class="n">${uiDigits(j+1)}</span><div><b>${p.label}</b><span class="mu" style="display:block">قراءة نحو ${uiDigits(p.mins)} دقيقة</span></div></div>`).join('')+
  `<div class="row"><button class="btn o" onclick="openArticles()">→ المقالات</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;go('artgroup')}
 function openArticle(i,j){const x=ART[i],g=j>=0,a=g?x.parts[j]:x;cur={a:i,p:j};const fs=S('fs')||21;
  const nav=g?`${j>0?`<button class="btn o" onclick="openArticle(${i},${j-1})">→ السابقة</button>`:''}${j<x.parts.length-1?`<button class="btn" onclick="openArticle(${i},${j+1})">التالية ←</button>`:''}`:'';
