@@ -457,23 +457,7 @@ const T=[
   ['الحلقة 33 — الجزء الأول','p2:audio/33-1.mp3'],
   ['الحلقة 33 — الجزء الثاني','p2:audio/33-2.mp3']
  ],intro:''},
- {t:'مقدمات في الاعتقاد',tg:'',yt:'',vids:[
-  ['المحاضرة الأولى','cQT0MAOex2U'],
-  ['المحاضرة الثانية','Om1Q4dmY0lk'],
-  ['المحاضرة الثالثة','NC7D3RDW63Q'],
-  ['المحاضرة الرابعة','hcb0OPatHCI'],
-  ['المحاضرة الخامسة','H8Ort__Yk98'],
-  ['المحاضرة السادسة','tkGrKhP5yig'],
-  ['المحاضرة السابعة','Ghkc1-EkMlc'],
-  ['المحاضرة الثامنة','8Q-fg2s0YgY'],
-  ['المحاضرة التاسعة','vyEPzzx1jQ8'],
-  ['المحاضرة العاشرة','mrZbRgPbG9U'],
-  ['المحاضرة الحادية عشرة','31e7GagsrRU'],
-  ['المحاضرة الثانية عشرة','vQKPP_WDarY'],
-  ['المحاضرة الثالثة عشرة','7TdiZp8_Dow'],
-  ['المحاضرة الرابعة عشرة','wpZ31ko8dAQ'],
-  ['المحاضرة الخامسة عشرة','QK-98eC2FXI']
- ],intro:'شرح الشيخ حفظه الله «مقدمات في الاعتقاد» في خمسة عشر مجلسًا، وهي مقاطع مرئية سجلها في مركز الإمام الألباني.'},
+ {t:'مقدمات في الاعتقاد',itiqadNative:true,intro:''},
  {t:'سلسلة ما لا يسع المسلم جهله',tg:'',yt:'',malaGroup:1,intro:''},
  {t:'تتمة سلسلة ما لا يسع المسلم جهله',tg:'',yt:'',malaGroup:2,intro:''},
  {t:'الواسطية — الشرح الأول',tg:'',yt:'',audio:[
@@ -543,8 +527,8 @@ const T=[
  {"t":"الشفاعة ومنزلة السجود (مفرّغة)","tg":"","yt":"","audio":"p2:audio/transcribed/kalimat/kalima-intercession-and-prostration.mp3","txt":"transcripts/kalima-intercession-and-prostration.json?v=aec4e21df07a","pdf":"transcripts/kalima-intercession-and-prostration-tafrigh.pdf?v=d2b18c64a00f","intro":"تعليم مسائل الاعتقاد، والشفاعة العظمى والشفاعة في دخول الجنة، وفضل السجود في الدعاء.","standalone":true},
  {"t":"كلمة: أحكام وفقه الصيام (٢٦ يوليو ٢٠١١)","tg":"","yt":"","audio":"p2:audio/transcribed/kalimat/ahkam-fiqh-siyam-2011.mp3","txt":"transcripts/kalima-ahkam-fiqh-siyam-2011.json?v=01c03339928e","pdf":"transcripts/kalima-ahkam-fiqh-siyam-2011-tafrigh.pdf?v=9caf45ed5d91","standalone":true}]},
 {n:'لقاءات ومحاضرات',e:'🎙️',u:'مقاطع',intro:'',L:[
- {t:'لقاء مع طلبة علم في إربد',tg:'',yt:'',vids:[['','2KQgoi94mNA']],videoInline:true,intro:''},
- {t:'موقف السلفية من الغلو في التكفير',tg:'',yt:'',vids:[['','k41YcfX6VV8']],videoInline:true,intro:''}]}
+ {t:'لقاء مع طلبة علم في إربد',tg:'',yt:'',nativeVideo:'/abuhani-audio-4/audio/transcribed/irbid-lecture.mp4',intro:''},
+ {t:'موقف السلفية من الغلو في التكفير',tg:'',yt:'',nativeVideo:'/abuhani-audio-4/audio/transcribed/salafi-lecture.mp4',intro:''}]}
 ];
 /* ===== الرسائل: آيات بالسورة والآية، أحاديث بالمرجع ===== */
 /* ===== الواجهة ===== */
@@ -648,6 +632,9 @@ function vplay(b,id,inline=false){b.onclick=null;b.innerHTML=`<iframe src="https
 function openLesson(i,j,move){const l=T[i].L[j],id=i+'_'+j;cur={t:i,l:j};lessonKey=id;
 const eps=[].concat(l.audio||[]).map((e,k,a)=>Array.isArray(e)?e:[a.length>1?'الحلقة '+uiDigits(k+1):'',e]);
 const malaGroup=l.malaGroup||0;
+if(l.nativeVideo){$('#lesson').innerHTML=`<h2>${esc(l.t)}</h2><div class="card" data-original-lecture><video controls playsinline preload="none" style="display:block;width:100%;border-radius:12px;background:#000" aria-label="${esc(l.t)}" src="${l.nativeVideo}"></video></div>`;navFinish('lesson','lesson',move);return;}
+
+if(l.itiqadNative){$('#lesson').innerHTML=`<h2>${esc(l.t)}</h2>${itiqadTextLinks()}${itiqadNativeCard()}`;bindRecordings($('#lesson'),itiqadNativeQueue());navFinish('lesson','lesson',move);return;}
 if(malaGroup){$('#lesson').innerHTML=`<h2>${esc(l.t)}</h2>${malaTextLinks(malaGroup)}${malaRecordingsCard(malaGroup)}`;bindRecordings($('#lesson'),malaQueue(malaGroup));navFinish('lesson','lesson',move);return;}
 $('#lesson').innerHTML=`<h2>${l.t}</h2>${shareButtons()}${l.intro?`<div class="card"><p>${l.intro}</p></div>`:''}
 ${l.txt?`<div class="card"><b>📖 قراءة في التطبيق</b><div id="lpdf" style="margin-top:10px"></div><div class="row"><button class="btn o" onclick="const w=document.getElementById('ltxtwrap');w.hidden=!w.hidden;this.textContent=w.hidden?'📝 قراءة نصية ونسخ':'إخفاء النص'">📝 قراءة نصية ونسخ</button><button class="btn o" onclick="copyLessonTxt(this)">📋 نسخ الكلمة كاملة</button>${l.pdf?`<a class="btn o" href="${hostedLessonAsset(l.pdf)}" target="_blank" rel="noopener">فتح PDF</a>`:''}${lessonRelease(l.pdf)?.talk?lessonFileButtons(lessonRelease(l.pdf).rows[0]):`${l.pdf?`<a class="btn o" href="${hostedLessonAsset(l.pdf)}" download>⬇️ تحميل PDF</a>`:''}`}</div><div id="ltxtwrap" hidden><div id="ltxt"><p class="mu">جارٍ تحميل النص…</p></div></div></div>`:''}
@@ -800,6 +787,10 @@ function malaTracks(group=0){return Object.keys(MALA_MAIN_RECORDINGS).map(Number
 function malaRecordingsCard(group=0){const tracks=malaTracks(group),i=TRANS.findIndex(b=>b.j===MALA_DOC);const bucket=group===1?139:group===2?51:190;const note=tracks.length<bucket?'<p class="mu">تظهر التسجيلات المطابقة هنا، والتفريغ الكامل متاح أدناه.</p>':'';return `<div class="card series-recordings" data-mala-recordings><h3>التسجيلات الصوتية</h3>${note}${tracks.map((o,k)=>`<div class="ep2" data-mala-lesson="${o.n}"><b>${esc(uiDigits(o.t))}</b><div class="row">${playRow(k)}<a class="btn o" href="#lesson=read/mala-yasa/${o.n-1}/0/0" onclick="if(event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){openTRL(${i},${o.n-1},0);return false}">اقرأ التفريغ</a></div></div>`).join('')}</div>`;}
 function malaQueue(group=0){return malaTracks(group).map(x=>playData(x.src,x.t,x.pos));}
 function malaTextLinks(group){const i=TRANS.findIndex(b=>b.j===MALA_DOC),n=group===2?139:0;return `<div class="card" data-mala-reading><h3>التفريغ</h3><div class="row"><a href="#lesson=read/mala-yasa/${n}/0/0" class="btn o">القراءة في التطبيق</a><a href="transcripts/mala-yasa-tafrigh.pdf" class="btn o" target="_blank" rel="noopener">التفريغ PDF</a></div></div>`;}
+const ITIQAD_NATIVE_DOC='transcripts/itiqad.json',ITIQAD_NATIVE_ROWS=[{"n":1,"f":"/abuhani-audio-4/audio/transcribed/itiqad-native-01.mp3","t":"المحاضرة الأولى: مقدمة: انقسام الناس في الانتساب إلى الدين"},{"n":2,"f":"/abuhani-audio-4/audio/transcribed/itiqad-native-02.mp3","t":"المحاضرة الثانية: منزلة علم أصول الدين"},{"n":3,"f":"/abuhani-audio-4/audio/transcribed/itiqad-native-03.mp3","t":"المحاضرة الثالثة: أهل السنة والجماعة وتسمية المسلمين"},{"n":4,"f":"/abuhani-audio-4/audio/transcribed/itiqad-native-04.mp3","t":"المحاضرة الرابعة: التعريف بأهل السنة والجماعة وقِدَم مذهبهم"},{"n":5,"f":"/abuhani-audio-4/audio/transcribed/itiqad-native-05.mp3","t":"المحاضرة الخامسة: مصادر أهل السنة في تلقي العقيدة"},{"n":6,"f":"/abuhani-audio-4/audio/transcribed/itiqad-native-06.mp3","t":"المحاضرة السادسة: العقيدة مبناها على التسليم"},{"n":7,"f":"/abuhani-audio-4/audio/transcribed/itiqad-native-07.mp3","t":"المحاضرة السابعة: دعوة الأنبياء وأسباب الانحراف عن الاعتقاد الحق"},{"n":8,"f":"/abuhani-audio-4/audio/transcribed/itiqad-native-08.mp3","t":"المحاضرة الثامنة: مراتب التحريف والانحراف"},{"n":9,"f":"/abuhani-audio-4/audio/transcribed/itiqad-native-09.mp3","t":"المحاضرة التاسعة: نشأة علم الكلام"},{"n":10,"f":"/abuhani-audio-4/audio/transcribed/itiqad-native-10.mp3","t":"المحاضرة العاشرة: اعترافات أساطين أهل الكلام بالحيرة والإفلاس"},{"n":11,"f":"/abuhani-audio-4/audio/transcribed/itiqad-native-11.mp3","t":"المحاضرة الحادية عشرة: خاتمة اعترافات أهل الكلام، وحكم استخدام مصطلحاتهم"},{"n":12,"f":"/abuhani-audio-4/audio/transcribed/itiqad-native-12.mp3","t":"المحاضرة الثانية عشرة: تتمة حكم استخدام مصطلحات أهل الكلام"},{"n":13,"f":"/abuhani-audio-4/audio/transcribed/itiqad-native-13.mp3","t":"المحاضرة الثالثة عشرة: التأويل والتحريف عند المتكلمين"},{"n":14,"f":"/abuhani-audio-4/audio/transcribed/itiqad-native-14.mp3","t":"المحاضرة الرابعة عشرة: معاني لفظ التأويل"},{"n":15,"f":"/abuhani-audio-4/audio/transcribed/itiqad-native-15.mp3","t":"المحاضرة الخامسة عشرة: التحريف: تعريفه ومسالك المتكلمين فيه"}];
+function itiqadNativeQueue(){return ITIQAD_NATIVE_ROWS.map(x=>playData(x.f,x.t,'pos-tr-'+ITIQAD_NATIVE_DOC+'-'+x.n));}
+function itiqadNativeCard(){const i=TRANS.findIndex(b=>b.j===ITIQAD_NATIVE_DOC);return `<div class="card series-recordings" data-itiqad-original><h3>التسجيلات الصوتية</h3>${ITIQAD_NATIVE_ROWS.map((o,k)=>`<div class="ep2" data-itiqad-lesson="${o.n}"><b>${esc(uiDigits(o.t))}</b><div class="row">${playRow(k)}<a class="btn o" href="#lesson=read/itiqad/${o.n-1}/0/0" onclick="if(event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){openTRL(${i},${o.n-1},0);return false}">اقرأ التفريغ</a></div></div>`).join('')}</div>`;}
+function itiqadTextLinks(){return `<div class="card" data-itiqad-reading><h3>التفريغ</h3><div class="row"><a href="#lesson=read/itiqad/0/0/0" class="btn o">القراءة في التطبيق</a><a href="transcripts/itiqad-tafrigh.pdf" class="btn o" target="_blank" rel="noopener">التفريغ PDF</a></div></div>`;}
 const recordTitle=(s,i)=>s||('التسجيل '+(i+1).toLocaleString('ar-SA'));
 function seriesAudioRows(g,rows,note=''){seriesAudioQueue=rows.map(({t,src,pos},i)=>playData(src,explanationInfo(g).name+' · '+recordTitle(t,i),pos));return rows.length?`<div class="card series-recordings"><h3>التسجيلات الصوتية</h3>${note}${rows.map(({t,src,pos},i)=>`<div class="ep2"${g==='usul-ibn-uthaymin'?' style="display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px"':''}><b>${esc(uiDigits(recordTitle(t,i)))}</b>${playRow(i)}</div>`).join('')}</div>`:''}
 function seriesRecordingBlock(g,def){const rows=[],video=[];
@@ -811,6 +802,7 @@ function seriesRecordingBlock(g,def){const rows=[],video=[];
   for(const l of f.rows)if(map[l.k])rows.push({t:l.t,src:map[l.k],pos:'series-umdah-'+l.k});
  }else for(const t of def.topics){const n=T[0].L.findIndex(x=>x.t===t);if(n<0)continue;const l=T[0].L[n];const a=[].concat(l.audio||[]);a.forEach((rec,i)=>{const [n1,url]=Array.isArray(rec)?rec:[recordTitle('',i),rec];if(url)rows.push({t:n1,src:url,pos:'pos0_'+n+'_'+i});}); if(l.vids||l.ytp||l.yt)video.push({n,t:l.t});}
  if(g==='mala-yasa'){seriesAudioQueue=malaQueue();return malaRecordingsCard();}
+ if(g==='itiqad'){seriesAudioQueue=itiqadNativeQueue();return itiqadNativeCard();}
  const numNote=g==='usul-ibn-uthaymin'&&rows.some(x=>x.pos.endsWith('-06'))?'<p class="mu">صحّح الشيخ في مقدّمة الدرس السابع أن درس المحرّم هو السادس، وإن سمّاه الخامس في بدايته.</p>':'';
  return seriesAudioRows(g,rows,numNote)+(video.length?`<div class="card series-video"><h3>الدروس المسجلة بالفيديو</h3>${video.map(v=>`<button class="btn o" onclick="openLesson(0,${v.n})">${esc(v.t)}</button>`).join('')}</div>`:'')+(!rows.length&&!video.length?'<div class="card"><p class="mu">التفريغ متاح للقراءة. لا يظهر تسجيل صوتي لهذا الشرح في التطبيق حاليًا.</p></div>':'');
 }
@@ -887,9 +879,10 @@ async function openTRL(i,k,p,e,silent){silent=navAction(silent);const d=await lo
  const bb=TRANS[i], available=(v,n)=>!v.unavailable&&(!scientificAudioRoute||!isScientificBook(bb)||!!TRANSCRIBED_AUDIO[bb.j]?.[v.key||lessonRelease(bb.f)?.rows.find(x=>x.at.includes(n))?.k]);const prev=d.reduce((a,v,n)=>n<k&&available(v,n)?n:a,-1),next=d.findIndex((v,n)=>n>k&&available(v,n));
  const lessonKey=l.key||(i===umdahJanaizIndex()?lessonRelease(TRANS[i].f)?.rows.find(x=>x.at.includes(k))?.k:undefined);
  const malaHere=bb.j===MALA_DOC?MALA_MAIN_RECORDINGS[k+1]:null;
- const lessonAudio=malaHere?.f || ((scientificAudioRoute||bb.j===USUL_DOC)?TRANSCRIBED_AUDIO[bb.j]?.[lessonKey]:undefined);
- const trQueue=malaHere?malaQueue():lessonAudio?d.flatMap((v,n)=>{const key=v.key||(i===umdahJanaizIndex()?lessonRelease(bb.f)?.rows.find(x=>x.at.includes(n))?.k:undefined),src=TRANSCRIBED_AUDIO[bb.j]?.[key];return !v.unavailable&&src?[playData(src,v.t,'pos-tr-'+bb.j+'-'+key)]:[];}):[];
- const atAudio=trQueue.findIndex(x=>x.pos==='pos-tr-'+bb.j+'-'+(malaHere?k+1:lessonKey)),editorSeen=new Set();
+ const itiqadHere=bb.j===ITIQAD_NATIVE_DOC?ITIQAD_NATIVE_ROWS[k]:null;
+ const lessonAudio=malaHere?.f || itiqadHere?.f || ((scientificAudioRoute||bb.j===USUL_DOC)?TRANSCRIBED_AUDIO[bb.j]?.[lessonKey]:undefined);
+ const trQueue=malaHere?malaQueue():itiqadHere?itiqadNativeQueue():lessonAudio?d.flatMap((v,n)=>{const key=v.key||(i===umdahJanaizIndex()?lessonRelease(bb.f)?.rows.find(x=>x.at.includes(n))?.k:undefined),src=TRANSCRIBED_AUDIO[bb.j]?.[key];return !v.unavailable&&src?[playData(src,v.t,'pos-tr-'+bb.j+'-'+key)]:[];}):[];
+ const atAudio=trQueue.findIndex(x=>x.pos==='pos-tr-'+bb.j+'-'+(malaHere||itiqadHere?k+1:lessonKey)),editorSeen=new Set();
  $('#trl').innerHTML=`<span class="tag">${TRANS[i].t}</span><h2 style="margin-top:10px">${l.t}</h2>${editorSummary(i,k,bb.j)}<div class="gift-reader-row">${giftButton()}</div>${readerTools(i,k,atAudio)}
 ${!isScientificBook(bb)?currentLessonFiles(bb.f,k):''}
 ${lessonAudio?`<div class="card"><b>🎧 ${isEditedAudio(TRANS[i],l.key)?'التسجيل الصوتي (محرّر)':'التسجيل الصوتي لهذا الدرس'}</b>${playRow(atAudio)}</div>`:''}
@@ -1034,7 +1027,7 @@ function openSaved(move){cur={};paintSaved();navFinish('saved','saved',move);}
 function heardMap(){const h=S(HEARD);return h&&typeof h==='object'&&!Array.isArray(h)?h:{};}
 const heardKey=pos=>String(pos||'').replace(/^(pos\d+_\d+)_\d+$/,'$1');
 function topicKeys(i){return T[i].L.flatMap((l,j)=>[].concat(l.audio||[]).some(x=>Array.isArray(x)?x[1]:x)?['pos'+i+'_'+j]:[]);}
-function bookKeys(b){return b.j===MALA_DOC?malaTracks().map(x=>x.pos):Object.keys(TRANSCRIBED_AUDIO[b.j]||{}).map(k=>'pos-tr-'+b.j+'-'+k);}
+function bookKeys(b){return b.j===MALA_DOC?malaTracks().map(x=>x.pos):b.j===ITIQAD_NATIVE_DOC?itiqadNativeQueue().map(x=>x.pos):Object.keys(TRANSCRIBED_AUDIO[b.j]||{}).map(k=>'pos-tr-'+b.j+'-'+k);}
 function seriesKeys(g){const meta=explanationInfo(g),tracks=TRANS.filter(b=>explanationKey(b)===g).flatMap(bookKeys);return [...new Set([...tracks,...(meta.topics||[]).flatMap(t=>{const j=T[0].L.findIndex(l=>l.t===t);return j>=0&&topicKeys(0).includes('pos0_'+j)?['pos0_'+j]:[];})])];}
 function listenBadge(scope,id){return `<small class="mu listened-badge" data-listen-scope="${scope}" data-listen-id="${id}" hidden></small>`;}
 function updateHeardBadges(){const h=heardMap();document.querySelectorAll('.listened-badge').forEach(el=>{const k=el.dataset.listenId,scope=el.dataset.listenScope;const keys=scope==='series'?seriesKeys(k):scope==='book'?bookKeys(TRANS[+k]):+k===0?[...new Set([...topicKeys(0),...Object.keys(TRANSCRIBED_AUDIO).flatMap(doc=>Object.keys(TRANSCRIBED_AUDIO[doc]).map(z=>'pos-tr-'+doc+'-'+z))])]:topicKeys(+k);el.hidden=!keys.length;if(keys.length)el.textContent='استمعت إلى '+uiDigits(keys.filter(x=>h[x]).length)+' من '+uiDigits(keys.length);});}
