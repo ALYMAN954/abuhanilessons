@@ -549,6 +549,29 @@ const T=[
 {n:'زيارة الشيخ حفظه الله إلى تايلاند',e:'🎬',u:'مقاطع',thaiCollection:true,L:[{"t":"شرح عقيدة الرازيين","thaiVideo":"8HIgZ1CdJ0w","watch":"https://www.youtube.com/watch?v=8HIgZ1CdJ0w"},{"t":"خطر الأفكار المتساهلة وأمثلة من الواقع","thaiVideo":"LOc2Nww-BPg","watch":"https://www.youtube.com/watch?v=LOc2Nww-BPg"},{"t":"تفسير الفاتحة والإخلاص والفلق والناس","thaiVideo":"njDyJxxIWrs","watch":"https://www.youtube.com/watch?v=njDyJxxIWrs"},{"t":"طالب العلم والعلوم العامة والشرعية","thaiVideo":"vZHzYG3KAN8","watch":"https://www.youtube.com/watch?v=vZHzYG3KAN8"},{"t":"شرح حديث «بُني الإسلام على خمس»","thaiVideo":"hl57eVAUe54","watch":"https://www.youtube.com/watch?v=hl57eVAUe54"},{"t":"شرح أصول السنة للإمام الحميدي","thaiVideo":"d3ODtH-ZRys","watch":"https://www.youtube.com/watch?v=d3ODtH-ZRys"},{"t":"شرح القواعد الأربع","thaiVideo":"gndMqXLdtM0","watch":"https://www.youtube.com/watch?v=gndMqXLdtM0"},{"t":"الشباب والتحديات المعاصرة","thaiVideo":"Hw1aDwrpGCI","watch":"https://www.youtube.com/watch?v=Hw1aDwrpGCI"},{"t":"التوحيد أولًا","thaiVideo":"Q3aC3-KREl4","watch":"https://www.youtube.com/watch?v=Q3aC3-KREl4"}]}
 ];
 const MEDIA_LIBRARY=T.findIndex(t=>t.mediaLibrary),THAI_COLLECTION=T.findIndex(t=>t.thaiCollection);
+const THAI_READABLE=new Set([1,2,3,4,5,6,8,9]);
+const THAI_TRANSCRIPT_FILE='thailand-transcripts-a6cb89851dbe.json';
+let thaiTextRequest=null;
+function thaiTextCard(j){return THAI_READABLE.has(j+1)?`<details class="card" id="thai-transcript"><summary><b>📖 قراءة التفريغ في التطبيق</b></summary><div id="thai-transcript-body" aria-busy="false"></div></details>`:'';}
+function thaiTranscriptData(){return thaiTextRequest??=fetch(THAI_TRANSCRIPT_FILE).then(async r=>{if(!r.ok)throw Error('missing Thai transcript');const x=await r.json();if(x.version!==1||!x.lessons)throw Error('invalid Thai transcript');return x.lessons;}).catch(e=>{thaiTextRequest=null;throw e;});}
+function bindThaiTranscript(j,l){
+ const panel=$('#thai-transcript'),box=$('#thai-transcript-body');if(!panel||!box)return;
+ let shown=false,busy=false;
+ const showText=async()=>{
+  if(!panel.open||shown||busy||!box.isConnected)return;
+  busy=true;box.setAttribute('aria-busy','true');box.innerHTML='<p class="mu" role="status">جارٍ تحميل التفريغ…</p>';
+  try{
+   const row=(await thaiTranscriptData())[j+1];
+   if(!box.isConnected)return;
+   if(row?.n!==j+1||row.t!==l.t||row.video!==l.watch||!Array.isArray(row.p)||!row.p.length||row.p.length!==row.times?.length||!Array.isArray(row.sections)||!Array.isArray(row.refs))throw Error('wrong Thai lesson');
+   box.innerHTML=`<p class="mu">كلام الشيخ دون الترجمة التايلاندية. هذا التفريغ لم يراجعه الشيخ حفظه الله، واقتُصر فيه على الكلام الذي اتضح.</p><p class="mu">توقيت بدايات المقاطع تقريبي، بحسب ${row.publisher?'نسخة الناشر الصوتية، وليس بحسب فيديو يوتيوب':'فيديو يوتيوب'}.</p>${renderStandaloneTranscript([{...row,t:'',thaiReader:true}])}`;
+   shown=true;
+  }catch(_){if(box.isConnected){box.innerHTML='<p class="mu" role="status">تعذّر تحميل التفريغ.</p><button type="button" class="btn o" data-thai-retry>إعادة المحاولة</button>';box.querySelector('[data-thai-retry]').addEventListener('click',showText);}}
+  finally{busy=false;if(box.isConnected)box.setAttribute('aria-busy','false');}
+ };
+ panel.addEventListener('toggle',showText);
+}
+
 /* ===== الرسائل: آيات بالسورة والآية، أحاديث بالمرجع ===== */
 /* ===== الواجهة ===== */
 /* The visible Back control only uses browser history for entries this document pushed. */
@@ -704,15 +727,15 @@ const topicLessonCards=(t,i)=>t.L.map((l,j)=>`<div class="card lsn" onclick="ope
 function openThailandNotice(event){if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.shiftKey||event.altKey||event.metaKey)return true;openTopic(THAI_COLLECTION,{...navAction(),focus:true});return false;}
 function openTopic(i,move){const t=T[i];cur={t:i};
 $('#topic').innerHTML=`<h2>${t.e} ${t.n}</h2>${t.intro?`<div class="card"><p>${t.intro}</p></div>`:''}`+
-(i===0?scientificBookButtons():t.mediaLibrary?`<div class="card"><button type="button" class="btn thai-group-button" id="thai-collection-entry" onclick="openTopic(${THAI_COLLECTION})">${esc(T[THAI_COLLECTION].n)}</button><p class="mu">${countLabel(T[THAI_COLLECTION].L.length,'مقاطع')}</p></div><h3>لقاءات ومحاضرات</h3>`+topicLessonCards(t,i):t.thaiCollection?`<p class="mu">${countLabel(t.L.length,'مقاطع')}</p><div class="thai-video-list">${t.L.map((l,j)=>`<button type="button" class="card lsn" data-thai-lesson="${j}" onclick="openLesson(${i},${j})"><span class="n">${uiDigits(j+1)}</span><b>${esc(l.t)}</b></button>`).join('')}</div>`:topicLessonCards(t,i))+
+(i===0?scientificBookButtons():t.mediaLibrary?`<div class="card"><button type="button" class="btn thai-group-button" id="thai-collection-entry" onclick="openTopic(${THAI_COLLECTION})">${esc(T[THAI_COLLECTION].n)}</button><p class="mu">${countLabel(T[THAI_COLLECTION].L.length,'مقاطع')}</p></div><h3>لقاءات ومحاضرات</h3>`+topicLessonCards(t,i):t.thaiCollection?`<p class="mu">${countLabel(t.L.length,'مقاطع')}</p><div class="thai-video-list">${t.L.map((l,j)=>`<button type="button" class="card lsn" data-thai-lesson="${j}" onclick="openLesson(${i},${j})"><span class="n">${uiDigits(j+1)}</span><span><b>${esc(l.t)}</b>${THAI_READABLE.has(j+1)?'<small class="mu" style="display:block">التفريغ متاح</small>':''}</span></button>`).join('')}</div>`:topicLessonCards(t,i))+
 `<div class="row">${t.thaiCollection?`<button type="button" class="btn o" onclick="openTopic(${MEDIA_LIBRARY})">المرئيات</button>`:''}<button class="btn o" onclick="go('index')">→ الفهرس</button><button class="btn o" onclick="go('home')">🏠 الرئيسية</button></div>`;navFinish('topic','topic',move)}
 function vplay(b,id,inline=false){b.onclick=null;b.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${inline?'&playsinline=1':''}" title="فيديو" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;b.classList.remove('vf')}
 function openLesson(i,j,move){const l=T[i].L[j],id=i+'_'+j;cur={t:i,l:j};lessonKey=id;
 const eps=[].concat(l.audio||[]).map((e,k,a)=>Array.isArray(e)?e:[a.length>1?'الحلقة '+uiDigits(k+1):'',e]);
 const malaGroup=l.malaGroup||0;
 if(l.thaiVideo){
- const box=$('#lesson');box.innerHTML=`<h2>${esc(l.t)}</h2><div class="card thai-player"><div class="vid" id="thai-video-frame"></div><div class="row"><a class="btn" id="thai-youtube-link" href="${esc(l.watch)}" target="_blank" rel="noopener">فتح في يوتيوب</a><button type="button" class="btn o" id="thai-video-play">تشغيل داخل التطبيق</button></div></div><div class="row"><button type="button" class="btn o" onclick="openTopic(${THAI_COLLECTION})">${esc(T[THAI_COLLECTION].n)}</button></div>`;
- const play=$('#thai-video-play');play.onclick=()=>{const frame=document.createElement('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+l.thaiVideo+'?autoplay=1&rel=0&playsinline=1';frame.title=l.t;frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;$('#thai-video-frame').replaceChildren(frame);play.hidden=true;frame.focus();};navFinish('lesson','lesson',move);return;
+ const box=$('#lesson');box.innerHTML=`<h2>${esc(l.t)}</h2><div class="card thai-player"><div class="vid" id="thai-video-frame"></div><div class="row"><a class="btn" id="thai-youtube-link" href="${esc(l.watch)}" target="_blank" rel="noopener">فتح في يوتيوب</a><button type="button" class="btn o" id="thai-video-play">تشغيل داخل التطبيق</button></div></div>${thaiTextCard(j)}<div class="row"><button type="button" class="btn o" onclick="openTopic(${THAI_COLLECTION})">${esc(T[THAI_COLLECTION].n)}</button></div>`;
+ const play=$('#thai-video-play');play.onclick=()=>{const frame=document.createElement('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+l.thaiVideo+'?autoplay=1&rel=0&playsinline=1';frame.title=l.t;frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;$('#thai-video-frame').replaceChildren(frame);play.hidden=true;frame.focus();};bindThaiTranscript(j,l);navFinish('lesson','lesson',move);return;
 }
 if(l.nativeVideo){$('#lesson').innerHTML=`<h2>${esc(l.t)}</h2><div class="card" data-original-lecture><video controls playsinline preload="none" style="display:block;width:100%;border-radius:12px;background:#000" aria-label="${esc(l.t)}" src="${l.nativeVideo}"></video></div>`;navFinish('lesson','lesson',move);return;}
 
@@ -739,14 +762,16 @@ async function loadLessonTxt(l,loadedKey){try{const r=await fetch(l.txt);if(!r.o
 function renderStandaloneTranscript(d){
  const categories={verse:'الآيات',hadith:'الأحاديث',athar:'الآثار',poem:'الشعر',uncertain:'الإحالات'};
  const goTo=(i,j)=>`onclick="document.getElementById('talk-${i}-${j}')?.scrollIntoView({behavior:'smooth',block:'start'})"`;
+ const thaiGoTo=(i,j)=>`onclick="thaiReadJump(${i},${j})"`;
  return d.map((x,i)=>{
   const citations=Array.isArray(x.refs)?x.refs:[], passages=Array.isArray(x.sections)?x.sections:[];
-  const parts=passages.length?`<details class="card"><summary><b>مواضع القراءة</b></summary><div class="row">${passages.map(([j,t])=>`<button type="button" class="btn o" ${goTo(i,j)}><bdi>${esc(t)}</bdi></button>`).join('')}</div></details>`:'';
-  const index=citations.length?`<details class="card"><summary><b>فهرس المصادر</b> <span class="mu">(${uiDigits(citations.length)})</span></summary>${Object.entries(categories).map(([k,n])=>{const rows=citations.filter(z=>z.kind===k);return rows.length?`<h4>${n}</h4><ul>${rows.map(z=>`<li style="margin:0 0 12px"><span>${esc(z.q)}</span> <button type="button" class="btn o" aria-label="موضعه في الكلمة" ${goTo(i,z.p)}>انتقل</button></li>`).join('')}</ul>`:''}).join('')}</details>`:'';
+  const parts=passages.length?`<details class="card"><summary><b>${x.thaiReader?'فهرس الموضوعات':'مواضع القراءة'}</b></summary><div class="row">${passages.map(([j,t])=>`<button type="button" class="btn o" ${x.thaiReader?thaiGoTo(i,j):goTo(i,j)}><bdi>${esc(t)}</bdi>${x.thaiReader?` <bdi dir="ltr" class="mu" style="font-size:.85em">${esc(x.times[j])}</bdi>`:''}</button>`).join('')}</div></details>`:'';
+  const index=citations.length?`<details class="card"><summary><b>فهرس المصادر</b> <span class="mu">(${uiDigits(citations.length)})</span></summary>${Object.entries(categories).map(([k,n])=>{const rows=citations.filter(z=>z.kind===k);return rows.length?`<h4>${n}</h4><ul>${rows.map(z=>`<li style="margin:0 0 12px"><span>${esc(z.q)}</span> <button type="button" class="btn o" aria-label="${x.thaiReader?'موضعه في الدرس':'موضعه في الكلمة'}" ${x.thaiReader?thaiGoTo(i,z.p):goTo(i,z.p)}>انتقل</button></li>`).join('')}</ul>`:''}).join('')}</details>`:'';
   function source(z){const u=typeof z.url==='string'&&z.url.startsWith('https://')?z.url:'';return `<li>${esc(z.cite)}${u?` <a href="${esc(u).replace(/"/g,'&quot;')}" rel="noopener noreferrer" target="_blank">المصدر ↗</a>`:''}</li>`}
-  return `<h3 style="margin:14px 0 8px">${esc(x.t)}</h3>${parts}${index}`+x.p.map((p,j)=>{const rr=citations.filter(z=>z.p===j);return `<p id="talk-${i}-${j}" style="line-height:2;text-align:justify;user-select:text;scroll-margin-top:90px">${esc(p)}</p>${rr.length?`<details class="mu"><summary>📄 مصادر الفقرة (${uiDigits(rr.length)})</summary><ul>${rr.map(source).join('')}</ul></details>`:''}`}).join('');
+  return `${x.t?`<h3 style="margin:14px 0 8px">${esc(x.t)}</h3>`:''}${parts}${index}`+x.p.map((p,j)=>{const rr=citations.filter(z=>z.p===j);return `${x.thaiReader?`<div id="talk-${i}-${j}" tabindex="-1" style="scroll-margin-top:90px" data-thai-passage><bdi dir="ltr" class="mu" style="font-size:.86em">${esc(x.times[j])}</bdi>${p.split('\n').map(part=>`<p style="margin:.25em 0 .85em;line-height:2;user-select:text">${esc(part)}</p>`).join('')}</div>`:`<p id="talk-${i}-${j}" style="line-height:2;text-align:justify;user-select:text;scroll-margin-top:90px">${esc(p)}</p>`}${rr.length?`<details class="mu"><summary>📄 مصادر الفقرة (${uiDigits(rr.length)})</summary><ul>${rr.map(source).join('')}</ul></details>`:''}`}).join('');
  }).join('');
 }
+function thaiReadJump(i,j){const p=document.getElementById('talk-'+i+'-'+j);if(!p?.closest('#thai-transcript'))return;p.focus({preventScroll:true});p.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});}
 function copyLessonTxt(b){if(!_ltxt)return;const done=()=>{b.textContent='✅ نُسخت الكلمة';setTimeout(()=>b.textContent='📋 نسخ الكلمة كاملة',2000)};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(_ltxt).then(done).catch(()=>{});
  else{const t=document.createElement('textarea');t.value=_ltxt;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){}t.remove()}}
