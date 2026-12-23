@@ -112,6 +112,7 @@ input,select{font-family:inherit;font-size:calc(16px * var(--ui-factor,1));paddi
 #mala-guide-dialog button{min-height:44px;white-space:normal}
 #mala-guide-status:empty{display:none}
 .reviewed-verse-ref{display:inline-block;font-size:.69em;color:var(--ac2);padding-inline:2px;white-space:nowrap;text-decoration:underline;text-underline-offset:.13em}@media(max-width:520px){#abody[data-reviewed-copy]{padding-inline:15px;line-height:1.98}#abody[data-reviewed-copy] p{text-align:start;text-justify:auto;margin-block:.65em}}
+:root[data-theme="dark"] #native-mala-map{--map-ink:#f7fbff;--map-muted:#dde9f6;--map-canvas:#344a60;--map-sheet:#2f4153;--map-raised:#435b72;--map-edge:#9bb5cc;--map-grid:#e5f1ff35;--map-focus:#f2e3a2;--map-amber-ink:#ffe5a3;--map-amber-card:#5b492c;--map-amber-line:#d9b777;--map-blue-ink:#bce6ff;--map-blue-card:#365774;--map-blue-line:#9bcaed;--map-violet-ink:#e7d7ff;--map-violet-card:#52496e;--map-violet-line:#c8b4ed;--map-teal-ink:#b7f5e2;--map-teal-card:#355d54;--map-teal-line:#9dd9c9;--map-link:#e8d4ff;--map-ring:#e1eaf4;--map-part:#ffb3ad;--map-done:#91f3c4;--map-note:#ffdfad;--map-action:#c7e6fb;--map-action-ink:#1a3449;}
 </style>
 <script>
 if ('serviceWorker' in navigator && window.isSecureContext) {
@@ -580,7 +581,7 @@ const ANAV='abuhaniNavV1',navSession=Date.now().toString(36)+Math.random().toStr
 const navStatic=new Set(['mala-maps','home','index','books','trans','articles','sources','saved','faq']);
 const navScientific=new Set(['trgroup','trs','trl','trpdf','trq']);
 const navValidInt=(x,max)=>Number.isInteger(x)&&x>=0&&x<max;
-const MALA_VIEW_URL='./mala-map-view.js?v=title-spacing-20261222-1';
+const MALA_VIEW_URL='./mala-map-view-palette-20261223.js';
 let malaViewPromise=null;
 function getNativeMala(){
  const host=$('#native-mala-map');
