@@ -550,7 +550,7 @@ const T=[
 ];
 const MEDIA_LIBRARY=T.findIndex(t=>t.mediaLibrary),THAI_COLLECTION=T.findIndex(t=>t.thaiCollection);
 const THAI_READABLE=new Set([1,2,3,4,5,6,7,8,9]);
-const THAI_TRANSCRIPT_FILE='thailand-transcripts-2ad21dad0517.json';
+const THAI_TRANSCRIPT_FILE='thailand-transcripts-2ad21dad0517.json?v=133f016b4e3b';
 let thaiTextRequest=null;
 function thaiTextCard(j){return THAI_READABLE.has(j+1)?`<details class="card" id="thai-transcript"><summary><b>📖 قراءة التفريغ في التطبيق</b></summary><div id="thai-transcript-body" aria-busy="false"></div></details>`:'';}
 function thaiTranscriptData(){return thaiTextRequest??=fetch(THAI_TRANSCRIPT_FILE).then(async r=>{if(!r.ok)throw Error('missing Thai transcript');const x=await r.json();if(x.version!==1||!x.lessons)throw Error('invalid Thai transcript');return x.lessons;}).catch(e=>{thaiTextRequest=null;throw e;});}
