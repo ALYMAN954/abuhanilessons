@@ -11,15 +11,19 @@
 <meta property="og:title" content="دروس وكلمات ومقالات للشيخ أبي هاني لافي بن يوسُف الشَّطَرات">
 <meta property="og:description" content="دروس صوتية وكلمات ومقالات للشيخ أبي هاني لافي بن يوسُف الشَّطَرات حفظه الله ورعاه">
 <meta property="og:url" content="https://alyman954.github.io/abuhanilessons/">
-<meta property="og:image" content="https://alyman954.github.io/abuhanilessons/share.png?v=name-20261219">
+<meta property="og:image" content="https://alyman954.github.io/abuhanilessons/share.png?v=lafy-6474a1754f7b">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="شعار لافي الشطرات، شروح ومحاضرات">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="دروس وكلمات ومقالات للشيخ أبي هاني لافي بن يوسُف الشَّطَرات">
-<meta name="twitter:image" content="https://alyman954.github.io/abuhanilessons/share.png?v=name-20261219">
-<link rel="manifest" href="manifest.webmanifest?v=pwa-20261219">
-<link rel="icon" type="image/png" href="icon-192.png?v=name-20261219">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=name-20261219">
+<meta name="twitter:image" content="https://alyman954.github.io/abuhanilessons/share.png?v=lafy-6474a1754f7b">
+<meta name="twitter:image:alt" content="شعار لافي الشطرات، شروح ومحاضرات">
+<link rel="manifest" href="manifest.webmanifest?v=lafy-6474a1754f7b">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=lafy-6474a1754f7b">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=lafy-6474a1754f7b">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png?v=lafy-6474a1754f7b">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=lafy-6474a1754f7b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="دروس الشيخ">
@@ -48,6 +52,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;background:radial-gradi
 @keyframes br{to{opacity:.55;transform:scale(1.08)}}
 header{position:fixed;top:0;inset-inline:0;z-index:20;display:flex;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 60%,transparent)}
 header .sp{flex:1}
+.nav-brand-mark{width:1em;height:1em;vertical-align:-.16em;border-radius:.22em;display:inline-block}
 button{font-family:inherit;cursor:pointer}
 .ib{background:var(--card);border:1px solid var(--bd);color:var(--tx);border-radius:12px;padding:8px 12px;font-size:calc(15px * var(--ui-factor,1))}
 #tm svg{display:block}.dots{display:flex;align-items:center;gap:1px}.dots button{width:29px;height:36px;padding:0;background:none;border:none;color:var(--tx);display:grid;place-items:center;border-radius:8px}.dots button span{width:19px;height:19px;background:var(--swatch);border:1px solid var(--bd);border-radius:50%;display:block}.dots button[aria-pressed="true"] span{outline:1.5px solid var(--tx);outline-offset:2px}.dots button:focus-visible,#tm:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
@@ -262,7 +267,7 @@ html[data-reader-quiet=warm] body{--bg:#f5ead4;--tx:#382b20;--mu:#5b4936;--card:
 <canvas id="fx"></canvas>
 <header>
 <button type="button" class="ib" id="app-back" onclick="appBack()" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>رجوع</button>
-<button class="ib" onclick="go('home')" aria-label="الرئيسية">🏠 الرئيسية</button>
+<button class="ib" onclick="go('home')" aria-label="الرئيسية"><img class="nav-brand-mark" src="favicon-64.png?v=lafy-6474a1754f7b" width="16" height="16" alt=""> الرئيسية</button>
 <span class="sp"></span>
 <div class="dots" id="dots" role="group" aria-label="ألوان التطبيق"></div>
 <button type="button" class="ib" id="tm" aria-label="الوضع الداكن" aria-pressed="true" onclick="theme()"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.7 14.4A8.8 8.8 0 0 1 9.6 3.3a8.9 8.9 0 1 0 11.1 11.1Z"/></svg></span></button>
@@ -272,7 +277,7 @@ html[data-reader-quiet=warm] body{--bg:#f5ead4;--tx:#382b20;--mu:#5b4936;--card:
 <section class="pg on" id="home">
 <div class="ui-control"><span id="ui-size-label" class="mu">حجم خط التطبيق</span><span class="ui-step" role="group" aria-labelledby="ui-size-label"><button type="button" class="btn o" id="ui-plus" aria-label="تكبير خط التطبيق">+</button><output id="ui-size" aria-live="polite">عادي</output><button type="button" class="btn o" id="ui-minus" aria-label="تصغير خط التطبيق">−</button></span><label class="mu" for="reader-quiet">قراءة هادئة</label><select id="reader-quiet"><option value="off">إيقاف</option><option value="warm">خلفية دافئة</option><option value="dark">خلفية داكنة</option><option value="manuscript">المخطوطة</option></select></div>
 <div class="hero">
-<div class="ring"><span><img src="sheikh-lafi-home.webp?v=2" width="140" height="140" alt="الشيخ أبي هاني لافي بن يوسُف الشَّطَرات"></span></div>
+<div class="ring"><span><img id="home-brand" src="icon-192.png?v=lafy-6474a1754f7b" srcset="icon-192.png?v=lafy-6474a1754f7b 1x, icon-512.png?v=lafy-6474a1754f7b 2x" width="140" height="140" alt="شعار لافي الشطرات، شروح ومحاضرات"></span></div>
 <p class="mu">بسم الله الرحمن الرحيم</p>
 <h1>دروس وكلمات ومقالات<br>للشيخ أبي هاني لافي بن يوسُف الشَّطَرات</h1>
 <p class="mu">حفظه الله ورعاه</p>
