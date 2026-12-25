@@ -677,6 +677,7 @@ function mujamTerm(term,id){
 }
 async function openMujam(previous){const move=navAction(previous);if(!navFresh(move))return;cur={};const box=$('#mujam');
  if(!mujamReady){const intro=mujamAtom('div',undefined,'card mujam-head');intro.append(mujamAtom('h2','معجم المصطلحات العلمية'),mujamAtom('p','فهرس ألفبائي للمصطلحات العقدية وصيغها ومواضعها. تُرتب الكلمات دون احتساب «الـ» التعريف.','mu'));
+  const downloadRow=mujamAtom('div',undefined,'row');const download=mujamAtom('a','تحميل المعجم (PDF)','btn o');download.id='mujam-pdf-download';download.href='./mujam-al-mustalahat-al-ilmiyya.pdf';download.download='معجم المصطلحات العلمية.pdf';downloadRow.append(download);intro.append(downloadRow);
   const status=mujamAtom('p','جارٍ تحميل الفهرس…','mu');status.setAttribute('role','status');intro.append(status);box.replaceChildren(intro);
   navFinish('mujam','mujam',move);
   try{const d=await mujamJSON(MUJAM_MANIFEST);if(!navFresh(move))return;if(d.schema!==1||!Array.isArray(d.terms)||!d.terms.length)throw Error('Wrong index');mujamIndex=d;
