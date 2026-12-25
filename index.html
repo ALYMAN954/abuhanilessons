@@ -105,7 +105,7 @@ input,select{font-family:inherit;font-size:calc(16px * var(--ui-factor,1));paddi
 
 .home-guide{width:100%;min-height:66px;display:flex;align-items:center;gap:13px;text-align:start;color:var(--tx);border-inline-start:4px solid var(--ac);margin:0 0 14px;cursor:pointer}
 .home-guide:hover,.home-guide:focus-visible{border-color:var(--ac);outline:none}.home-guide .guide-icon{color:var(--on);background:var(--ac);border-radius:12px;display:grid;place-items:center;width:38px;height:38px;flex:none;font-size:calc(16px * var(--ui-factor,1))}.home-guide strong{display:block;font-size:calc(18px * var(--ui-factor,1));line-height:1.3}.home-guide small{display:block;color:var(--mu);margin-block-start:4px}
-#guide-dialog{border:1px solid var(--bd);border-radius:18px;background:var(--bg);color:var(--tx);inline-size:min(94vw,460px);padding:14px;max-block-size:92vh;overflow:auto}#guide-dialog::backdrop{background:#000a}#guide-dialog .guide-header{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-block-end:12px}#guide-dialog h2{margin:0}#guide-dialog video{display:block;aspect-ratio:9/16;width:auto;max-width:100%;height:min(68vh,620px);margin:auto;background:#000;border-radius:12px;object-fit:contain}
+#guide-dialog{border:1px solid var(--bd);border-radius:18px;background:var(--bg);color:var(--tx);inline-size:min(94vw,860px);padding:clamp(12px,3vw,20px);max-block-size:92dvh;overflow:auto;box-sizing:border-box}#guide-dialog::backdrop{background:#000a}#guide-dialog .guide-header{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-block-end:12px}#guide-dialog h2{margin:0;font-size:clamp(17px,4.6vw,26px);line-height:1.4}#guide-dialog video{display:block;aspect-ratio:16/9;width:100%;max-height:65dvh;margin:auto;background:#000;border-radius:12px;object-fit:contain}#guide-standalone{display:inline-flex;margin-block-start:12px}
 
 #mala-guide-dialog{border:1px solid var(--bd);border-radius:18px;background:var(--bg);color:var(--tx);width:min(94vw,860px);max-height:90dvh;box-sizing:border-box;padding:clamp(12px,3vw,20px);overflow:auto}
 #mala-guide-dialog::backdrop{background:#000b}
@@ -282,7 +282,10 @@ html[data-reader-quiet=warm] body{--bg:#f5ead4;--tx:#382b20;--mu:#5b4936;--card:
 <h1>دروس وكلمات ومقالات<br>للشيخ أبي هاني لافي بن يوسُف الشَّطَرات</h1>
 <p class="mu">حفظه الله ورعاه</p>
 </div>
-<button type="button" class="card home-guide" id="home-guide" aria-haspopup="dialog" aria-controls="guide-dialog"><span class="guide-icon" aria-hidden="true">▶</span><span><strong>دليل استخدام التطبيق</strong><small>فيديو تعريفي · ٥ دقائق و٢٣ ثانية</small></span></button>
+<section id="home-guides" aria-labelledby="home-guides-title"><h2 id="home-guides-title">أدلة استخدام التطبيق</h2>
+<button type="button" class="card home-guide" id="home-guide-lessons" data-app-guide="lessons" data-guide-src="./guide-lessons-ar.mp4" data-guide-link="./guide-lessons.html" aria-haspopup="dialog" aria-controls="guide-dialog"><span class="guide-icon" aria-hidden="true">▶</span><span><strong>الدروس المفرَّغة والمرئيّات والشروح الصوتيّة</strong><small>فيديو تعريفي · <bdi>٤:٠٧</bdi></small></span></button>
+<button type="button" class="card home-guide" id="home-guide-maps-topics" data-app-guide="maps-topics" data-guide-src="./guide-maps-topics-ar.mp4" data-guide-link="./guide-maps-topics.html" aria-haspopup="dialog" aria-controls="guide-dialog"><span class="guide-icon" aria-hidden="true">▶</span><span><strong>الخرائط الذهنيّة وربط المسائل</strong><small>فيديو تعريفي · <bdi>٣:٤٩</bdi></small></span></button>
+</section>
 <section class="card" id="home-search" aria-labelledby="home-search-heading"><h2 id="home-search-heading">البحث في التطبيق</h2><form id="home-search-form" role="search"><label for="home-query" class="mu">الدروس والكلمات والكتب والمقالات والتفريغات</label><input id="home-query" type="search" placeholder="اكتب كلمة أو عبارة" minlength="2" maxlength="100" required><button type="submit" class="btn">بحث</button></form><p id="home-search-status" class="mu" role="status" aria-live="polite"></p><div id="home-search-results"></div></section>
 <section class="card" id="resume-reading" aria-labelledby="resume-reading-heading" hidden><h2 id="resume-reading-heading">تابع القراءة من حيث توقفت</h2><span id="resume-reading-title"></span><button type="button" class="btn" id="resume-reading-open">العودة إلى الفقرة</button><p role="status" class="mu" id="resume-reading-status"></p></section>
 <section class="card" id="resume-listening" aria-labelledby="resume-heading" hidden><h2 id="resume-heading">تابع الاستماع من حيث توقفت</h2><span id="resume-item"></span><p class="mu">موضع التوقف: <bdi id="resume-time" dir="ltr"></bdi></p><button type="button" class="btn" id="resume-play">متابعة الاستماع</button></section>
@@ -328,8 +331,9 @@ html[data-reader-quiet=warm] body{--bg:#f5ead4;--tx:#382b20;--mu:#5b4936;--card:
 <p id="fixed-error" role="status"></p><a id="fixed-direct" class="btn o" target="_blank" rel="noopener" hidden>فتح الملف الصوتي</a></div></aside>
 <dialog id="note-dialog" aria-labelledby="note-title"><form id="note-form"><h2 id="note-title">ملاحظة أو تظليل</h2><p id="note-excerpt" class="mu"></p><label for="note-highlight"><input id="note-highlight" type="checkbox"> تظليل الفقرة</label><label for="note-input">ملاحظة شخصية</label><textarea id="note-input" rows="4" maxlength="1200" dir="auto"></textarea><p id="note-validation" class="mu" role="status"></p><div class="row"><button type="submit" class="btn">حفظ على هذا الجهاز</button><button id="note-cancel" type="button" class="btn o">إلغاء</button></div></form></dialog>
 <dialog id="quote-dialog" aria-labelledby="quote-title"><h2 id="quote-title">بطاقة مشاركة</h2><p id="quote-state" class="mu" role="status"></p><img id="quote-preview" alt="" hidden><div id="quote-controls" class="row" hidden><button class="btn" type="button" id="quote-share" onclick="quoteShare()">مشاركة الصورة</button><a class="btn o" id="quote-save" download="abuhani-lesson-quote.png">تنزيل الصورة</a></div><form method="dialog"><button class="btn o" type="submit" autofocus>إغلاق</button></form></dialog><dialog id="gift-dialog" aria-labelledby="gift-title"><h2 id="gift-title">أهدِ درسًا</h2><p class="mu" id="gift-name"></p><label for="gift-note">رسالة قصيرة (اختياري)</label><textarea id="gift-note" maxlength="240" rows="3" dir="auto" autofocus></textarea><label class="mu" for="gift-link">رابط الدرس</label><input id="gift-link" readonly dir="ltr"><p class="mu">اختر بنفسك أين ترسل الرسالة. لا يحفظ التطبيق نصّها.</p><div class="row"><button class="btn" type="button" onclick="giftShare()">مشاركة</button><button class="btn o" type="button" onclick="giftCopy()">نسخ الرابط والرسالة</button></div><p id="gift-state" class="mu" role="status"></p><textarea id="gift-manual" aria-label="النص للنسخ" rows="3" dir="auto" readonly hidden></textarea><form method="dialog"><button type="submit" class="btn o">إغلاق</button></form></dialog><dialog id="editor-dialog" aria-labelledby="editor-dialog-title"><h2 id="editor-dialog-title"></h2><p id="editor-dialog-text"></p><div class="row" id="editor-dialog-links"></div><form method="dialog"><button type="submit" class="btn o" autofocus>إغلاق</button></form></dialog><dialog id="guide-dialog" aria-labelledby="guide-title">
-<div class="guide-header"><h2 id="guide-title">دليل استخدام التطبيق</h2><form method="dialog"><button type="submit" class="ib" aria-label="رجوع: إغلاق دليل استخدام التطبيق">رجوع</button></form></div>
-<video id="guide-video" aria-label="فيديو دليل استخدام التطبيق" controls playsinline preload="none" data-src="/abuhani-audio-4/audio/transcribed/abu-hani-app-guide-ar-fihris.mp4?v=ff820cfd1083">متصفحك لا يدعم تشغيل الفيديو.</video>
+<div class="guide-header"><h2 id="guide-title"></h2><form method="dialog"><button type="submit" class="ib" aria-label="إغلاق الدليل">رجوع</button></form></div>
+<video id="guide-video" aria-labelledby="guide-title" controls playsinline preload="none">متصفحك لا يدعم تشغيل الفيديو.</video>
+<a class="btn o" id="guide-standalone">افتح الدليل في صفحة مستقلة</a>
 </dialog>
 <dialog id="mala-guide-dialog" aria-labelledby="mala-guide-title" aria-describedby="mala-guide-desc">
 <div class="mala-guide-head"><h2 id="mala-guide-title">دليل الخرائط الذهنية</h2><form method="dialog"><button type="submit" class="ib" aria-label="رجوع: إغلاق دليل الخرائط الذهنية">رجوع</button></form></div>
@@ -338,7 +342,17 @@ html[data-reader-quiet=warm] body{--bg:#f5ead4;--tx:#382b20;--mu:#5b4936;--card:
 <div class="mala-guide-actions"><p class="mu" id="mala-guide-desc">شاهد طريقة فتح الدروس وتسجيل إنجازك، أو ادخل إلى الخريطة مباشرة.</p><button type="button" class="btn" id="mala-guide-enter">ادخل إلى الخريطة</button></div>
 </dialog>
 <script>
-(()=>{const button=document.getElementById('home-guide'),dialog=document.getElementById('guide-dialog'),video=document.getElementById('guide-video');button.addEventListener('click',()=>{if(!video.getAttribute('src'))video.setAttribute('src',video.dataset.src);dialog.showModal();video.play().catch(()=>{})});dialog.addEventListener('close',()=>{video.pause();button.focus()});})();
+(()=>{
+ const dialog=document.getElementById('guide-dialog'), video=document.getElementById('guide-video'), title=document.getElementById('guide-title'), link=document.getElementById('guide-standalone');let opener=null;
+ document.querySelectorAll('[data-app-guide]').forEach(button=>button.addEventListener('click',()=>{
+  opener=button; const href=button.dataset.guideLink, src=button.dataset.guideSrc;
+  if(typeof dialog.showModal!=='function'){location.href=href;return;}
+  title.textContent=button.querySelector('strong').textContent;link.href=href;
+  if(video.getAttribute('src')!==src)video.src=src;
+  dialog.showModal();video.play().catch(()=>{});
+ }));
+ dialog.addEventListener('close',()=>{video.pause();opener?.focus();});
+})();
 </script>
 
 
