@@ -620,7 +620,7 @@ function bindThaiTranscript(j,l,passage=null){
 }
 
 /* Alphabetical concordance. Headwords and attested spellings only. */
-const MUJAM_MANIFEST='mujam-index-6038356a78.json';
+const MUJAM_MANIFEST='mujam-index-2b42665426.json';
 let mujamIndex=null,mujamScroll=0,mujamReady=false;
 const mujamFiles=new Map();
 function mujamJSON(filename){
@@ -652,7 +652,7 @@ function mujamRows(container,di,rows){
   for(;cursor<end;cursor++){
    const [,k,p,forms,href,pages,alt]=rows[cursor];const li=mujamAtom('li');
    const name=mujamIndex.lessons[di+':'+k];if(name)li.append(mujamAtom('strong',name));
-   li.append(mujamAtom('div',forms.join('، '),'mu'));
+   if(Array.isArray(rows[cursor][7])){const notes=mujamAtom('div');for(const [voice,samples] of rows[cursor][7]){const pair=mujamAtom('p');pair.append(mujamAtom('strong',voice+': '),document.createTextNode(samples.join('، ')));notes.append(pair);}li.append(notes);}else{li.append(mujamAtom('div',forms.join('، '),'mu'));}
    const links=mujamAtom('div',undefined,'row');if(href)links.append(mujamReaderLink(href));
    for(const page of pages){const pdf=mujamPDF(alt?mujamIndex.separateU:base,page);if(pdf)links.append(pdf);}
    li.append(links);ol.append(li);first??=li;
@@ -676,12 +676,12 @@ function mujamTerm(term,id){
  };box.addEventListener('toggle',load);return box;
 }
 async function openMujam(previous){const move=navAction(previous);if(!navFresh(move))return;cur={};const box=$('#mujam');
- if(!mujamReady){const intro=mujamAtom('div',undefined,'card mujam-head');intro.append(mujamAtom('h2','معجم المصطلحات العلمية'),mujamAtom('p','فهرس ألفبائي للمصطلحات العقدية وصيغها ومواضعها. تُرتب الكلمات دون احتساب «الـ» التعريف.','mu'));
+ if(!mujamReady){const intro=mujamAtom('div',undefined,'card mujam-head');intro.append(mujamAtom('h2','معجم المصطلحات العلمية'),mujamAtom('p','فهرس ألفبائي للمصطلحات العلمية في العقيدة والفقه وأصول الفقه ومصطلح الحديث وصيغها ومواضعها. تُرتب الكلمات دون احتساب «الـ» التعريف. جديد: توسيع المواد، وإضافة مواضع كتاب «برهان البيان» المتحقَّق منها (٣٤٨ صفحة).','mu'));
   const downloadRow=mujamAtom('div',undefined,'row');const download=mujamAtom('a','تحميل المعجم (PDF)','btn o');download.id='mujam-pdf-download';download.href='./mujam-al-mustalahat-al-ilmiyya.pdf';download.download='معجم المصطلحات العلمية.pdf';downloadRow.append(download);intro.append(downloadRow);
   const status=mujamAtom('p','جارٍ تحميل الفهرس…','mu');status.setAttribute('role','status');intro.append(status);box.replaceChildren(intro);
   navFinish('mujam','mujam',move);
   try{const d=await mujamJSON(MUJAM_MANIFEST);if(!navFresh(move))return;if(d.schema!==1||!Array.isArray(d.terms)||!d.terms.length)throw Error('Wrong index');mujamIndex=d;
-   status.textContent='النسخة الأولى · '+uiDigits(d.terms.length)+' مصطلحًا. لا تشمل التسجيلات غير المفرّغة أو الصفحات المصوَّرة غير المتحقَّق منها.';
+   status.textContent='النسخة الموسَّعة · '+uiDigits(d.terms.length)+' مصطلحًا. المواضع من الدروس المفرَّغة ومن كتب التطبيق، ومنها «برهان البيان» بجميع صفحاته المتحقَّق منها. لا تشمل التسجيلات غير المفرّغة.';
    const abc=mujamAtom('nav',undefined,'mujam-letters');abc.setAttribute('aria-label','حروف الفهرس');const groups=new Map();
    for(const [id,term] of d.terms.entries()){
     const l=term[1],glyph=l==='ا'?'أ':l;
