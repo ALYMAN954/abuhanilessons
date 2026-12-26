@@ -157,6 +157,10 @@ input,select{font-family:inherit;font-size:calc(16px * var(--ui-factor,1));paddi
 @keyframes mujam-gold-shine{0%,8%{transform:translateX(100%);opacity:0}23%{opacity:.8}55%{transform:translateX(-100%);opacity:0}100%{transform:translateX(-100%);opacity:0}}
 @media(forced-colors:active){#mujam-home{border:2px solid ButtonText;box-shadow:none}#mujam-home::after{display:none}}
 #mujam-home strong{font-size:1.07em}#mujam-home small{display:block;margin-top:4px;color:var(--mu);line-height:1.55}#mujam-home svg{flex:none;color:var(--ac)}
+#mujam-home{background:linear-gradient(135deg,#f8e08f,#d9ae3a);color:#2a1d02;border-color:#b98a1f;border-inline-start:3px solid #8a6310;box-shadow:0 6px 18px rgba(212,175,55,.3)}
+#mujam-home strong{color:#2a1d02}#mujam-home small{color:#4a3508}#mujam-home svg{color:#4a3508}
+#mujam-home:focus-visible{outline-color:var(--tx)}
+@media (forced-colors:active){#mujam-home{background:ButtonFace;color:ButtonText}}
 #mujam .mujam-head{padding:17px clamp(12px,4vw,24px);border-inline-start:3px solid var(--ac)}
 #mujam h2,#mujam .mujam-head p{margin:0 0 8px}#mujam .mujam-head p:last-child{margin-bottom:0}
 #mujam .mujam-letters{display:grid;grid-template-columns:repeat(auto-fit,minmax(42px,1fr));gap:5px;margin:13px 0 21px}
