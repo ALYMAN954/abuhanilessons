@@ -1321,9 +1321,20 @@ function startRecording(rows,i,resumeAt){const item=rows[i],src=audioURL(item);i
  if(!a.paused)a.pause();saveRecording(true);playerRunning=false;
  playQueue=rows;playIndex=i;playPending=Number.isFinite(resumeAt)?resumeAt:(S(item.pos)||0);
  $('#fixed-player').hidden=false;document.body.classList.add('with-player');$('#fixed-title').textContent=item.t;$('#fixed-next').disabled=!rows.slice(i+1).some(x=>audioURL(x));
- $('#fixed-title').title=item.t;playerError('');a.src=src;a.playbackRate=Number($('#fixed-rate').value);a.play().catch(e=>{if(e.name!=='AbortError')playerError('تعذّر التشغيل. جرّب زر التشغيل أو فتح الملف الصوتي.');});
+ $('#fixed-title').title=item.t;setMediaMeta(item);playerError('');a.src=src;a.playbackRate=Number($('#fixed-rate').value);a.play().catch(e=>{if(e.name!=='AbortError')playerError('تعذّر التشغيل. جرّب زر التشغيل أو فتح الملف الصوتي.');});
  $('#fixed-direct').href=src;$('#fixed-direct').hidden=true;paintFixedQueue();measurePlayer();}
 function paintFixedQueue(){const box=$('#fixed-queue-list'),detail=$('#fixed-queue');detail.hidden=playQueue.filter(x=>audioURL(x)).length<2;const shouldFocus=box.contains(document.activeElement);box.replaceChildren();playQueue.forEach((item,i)=>{if(!audioURL(item))return;const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.className='btn o';b.textContent=item.t;if(i===playIndex)b.setAttribute('aria-current','true');b.onclick=()=>startRecording(playQueue,i);li.append(b);box.append(li);if(shouldFocus&&i===playIndex)b.focus({preventScroll:true});});}
+function previousRecording(){let n=-1;for(let j=playIndex-1;j>=0;j--)if(audioURL(playQueue[j])){n=j;break;}if(n>=0)startRecording(playQueue,n,0);}
+const MEDIA_ARTIST='الشيخ أبو هاني لافي الشطرات';
+function setMediaMeta(item){if(!('mediaSession' in navigator)||typeof MediaMetadata!=='function')return;try{navigator.mediaSession.metadata=new MediaMetadata({title:String(item.t||'').slice(0,200),artist:MEDIA_ARTIST,album:'دروس ومحاضرات',artwork:[{src:new URL('icon-512.png',location.href).href,sizes:'512x512',type:'image/png'},{src:new URL('icon-192.png',location.href).href,sizes:'192x192',type:'image/png'}]});}catch(_){}}
+function mediaPosition(a){if(!('mediaSession' in navigator)||!navigator.mediaSession.setPositionState)return;try{if(Number.isFinite(a.duration)&&a.duration>0)navigator.mediaSession.setPositionState({duration:a.duration,playbackRate:a.playbackRate||1,position:Math.min(a.currentTime||0,a.duration)});}catch(_){}}
+function setupMediaSession(a){if(!('mediaSession' in navigator))return;const ms=navigator.mediaSession,on=(k,f)=>{try{ms.setActionHandler(k,f);}catch(_){}};
+ on('play',()=>a.play().catch(()=>{}));on('pause',()=>a.pause());on('stop',()=>a.pause());
+ on('seekbackward',d=>{a.currentTime=Math.max(0,a.currentTime-(d&&d.seekOffset||15));mediaPosition(a);});
+ on('seekforward',d=>{if(Number.isFinite(a.duration))a.currentTime=Math.min(a.duration,a.currentTime+(d&&d.seekOffset||30));mediaPosition(a);});
+ on('seekto',d=>{if(d&&Number.isFinite(d.seekTime)){a.currentTime=d.seekTime;mediaPosition(a);}});
+ on('previoustrack',previousRecording);on('nexttrack',()=>nextRecording());
+ ['loadedmetadata','durationchange','ratechange','seeked','playing','pause'].forEach(e=>a.addEventListener(e,()=>mediaPosition(a)));}
 function nextRecording(automatic=false){const n=playQueue.findIndex((x,i)=>i>playIndex&&!!audioURL(x)); if(n>=0)startRecording(playQueue,n,automatic?0:undefined);}
 function resumeRecording(){const v=S(PLAYER_STORE); if(!v||!Array.isArray(v.queue)||v.queue[v.index]?.pos!==v.item?.pos||!Number.isFinite(v.time))return; startRecording(v.queue,v.index,v.time);}
 function playerError(msg){$('#fixed-error').textContent=msg;$('#fixed-direct').hidden=!msg;measurePlayer();}
@@ -1337,7 +1348,7 @@ function setupPlayer(){const a=player(),rate=$('#fixed-rate');if([.75,1,1.25,1.5
  a.addEventListener('error',()=>{if(!$('#fixed-player').hidden)playerError('تعذّر تحميل الملف الصوتي.');}); a.addEventListener('ended',()=>{saveRecording(true,0);playerRunning=false;nextRecording(true);});
  $('#fixed-next').onclick=()=>nextRecording(); $('#fixed-close').onclick=()=>{if(sleepUntil){$('#fixed-sleep').value='0';setSleep(0);}a.pause();saveRecording(true);$('#fixed-player').hidden=true;document.body.classList.remove('with-player');const target=document.querySelector('.pg.on .play-native')||$('#resume-play');if(target?.offsetParent)target.focus();};
  $('#resume-play').onclick=resumeRecording;addEventListener('pagehide',()=>saveRecording(true));document.addEventListener('visibilitychange',()=>{if(document.hidden)saveRecording(true);});
- new ResizeObserver(measurePlayer).observe($('#fixed-player'));resumeCard();}
+ new ResizeObserver(measurePlayer).observe($('#fixed-player'));setupMediaSession(a);resumeCard();}
 setupPlayer();
 
 
