@@ -1384,11 +1384,12 @@ function shelfLoop(row){
  const kids=[...row.children],speed=22;
  const build=()=>{if(ready||!row.clientWidth)return;const W=row.clientWidth,gap=parseFloat(getComputedStyle(row).columnGap)||12;P=kids.reduce((a,k)=>a+k.offsetWidth+gap,0);if(P<40)return;const n=Math.ceil(W/P)+2;for(let c=1;c<n;c++)kids.forEach(k=>{const d=k.cloneNode(true);d.tabIndex=-1;d.setAttribute('aria-hidden','true');d.onclick=k.onclick;row.append(d);});ready=true;row.style.scrollSnapType='none';row.scrollLeft=-P;x=row.scrollLeft;};
  const stop=()=>{hold=performance.now()+2500;};
+ let over=false;row.addEventListener('pointerenter',e=>{over=e.pointerType==='mouse';});row.addEventListener('pointerleave',()=>{over=false;});
  ['pointerdown','touchstart','wheel','focusin','keydown'].forEach(e=>row.addEventListener(e,stop,{passive:true}));
  row.addEventListener('scroll',()=>{if(performance.now()<hold)x=row.scrollLeft;},{passive:true});
  new IntersectionObserver(e=>{vis=e[0].isIntersecting;last=0;}).observe(row);
  const tick=t=>{requestAnimationFrame(tick);if(!vis||document.hidden){last=0;return;}build();if(!ready)return;
-  if(t<hold||row.matches(':hover')){last=0;x=row.scrollLeft;return;}
+  if(t<hold||over){last=0;x=row.scrollLeft;return;}
   const dt=last?Math.min(.05,(t-last)/1000):0;last=t;x+=speed*dt;
   const max=row.scrollWidth-row.clientWidth;
   if(x>-1)x-=P;else if(x<-(max-1))x+=P;
