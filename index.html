@@ -328,6 +328,14 @@ html[data-reader-quiet=warm] body{--bg:#f5ead4;--tx:#382b20;--mu:#5b4936;--card:
 #bnav{padding-inline:max(8px,calc((100% - 860px)/2))}.hero h1{font-size:calc(clamp(28px,5vw,44px) * var(--ui-factor,1))}@media(max-width:600px){.hero h1{font-size:calc(clamp(24px,6.4vw,34px) * var(--ui-factor,1))}}
 .tfilter{width:100%;box-sizing:border-box;margin:6px 0 12px;padding:11px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit}
 .tgrid{display:grid;gap:12px;grid-template-columns:1fr}.tgrid>.card{margin:0;cursor:pointer;transition:transform .15s,border-color .15s}.tgrid>.card:hover{border-color:var(--ac)}.tgrid>.card[hidden]{display:none}@media(min-width:700px){.tgrid{grid-template-columns:1fr 1fr}}
+#stats{margin:26px 0 8px}#stats h2{margin:0 0 12px}.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:700px){.stat-grid{grid-template-columns:repeat(3,1fr)}}
+.stat{position:relative;overflow:hidden;text-align:center;padding:14px 8px 12px;border-radius:16px;border:1px solid var(--bd);background:linear-gradient(160deg,color-mix(in srgb,var(--card) 92%,transparent),color-mix(in srgb,var(--ac) 8%,var(--card)))}
+.stat small{display:block;color:var(--mu);font-size:.86em;line-height:1.5;min-height:2.6em;display:flex;align-items:center;justify-content:center}
+.stat b{display:block;font-family:Amiri,serif;font-size:calc(2.5rem * var(--ui-factor,1));line-height:1.15;color:var(--ac);text-shadow:0 0 14px color-mix(in srgb,var(--ac) 70%,transparent),0 0 34px color-mix(in srgb,var(--ac) 40%,transparent);animation:statGlow 3.6s ease-in-out infinite;font-variant-numeric:tabular-nums}
+.stat em{display:block;font-style:normal;color:var(--mu);font-size:.74em;margin-top:2px;min-height:1.4em}
+@keyframes statGlow{50%{text-shadow:0 0 6px color-mix(in srgb,var(--ac) 40%,transparent),0 0 18px color-mix(in srgb,var(--ac) 25%,transparent)}}
+@media(prefers-reduced-motion:reduce){.stat b{animation:none}}
+.stat-note{text-align:center;font-size:.8em;margin-top:10px}
 </style>
 </head>
 <body>
@@ -369,6 +377,7 @@ html[data-reader-quiet=warm] body{--bg:#f5ead4;--tx:#382b20;--mu:#5b4936;--card:
 <button type="button" class="card" id="mujam-home" onclick="openMujam()"><span><strong>معجم المصطلحات العلمية</strong><small>فهرس ألفبائي لصيغ الكلمات ومواضعها</small></span><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h6c2 0 3 1 3 3v14c0-2-1-3-3-3H3zM21 4h-6c-2 0-3 1-3 3v14c0-2 1-3 3-3h6zM6 8h2m-2 4h2m8-4h2m-2 4h2"/></svg></button>
 <a class="card maps-home" id="maps-home" href="./#maps" onclick="if(event.button||event.ctrlKey||event.metaKey||event.shiftKey)return;event.preventDefault();openNativeMala()"><span><strong>خرائط الدروس الذهنية</strong><small>خرائط تربط مسائل الدروس ببعضها</small></span><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.6"/><circle cx="4.5" cy="6" r="1.8"/><circle cx="19.5" cy="6" r="1.8"/><circle cx="5" cy="19" r="1.8"/><circle cx="19" cy="18" r="1.8"/><path d="M10 10.5 5.8 7.2M14 10.5l4.2-3.3M10.2 13.6 6.3 17.6M13.8 13.5l3.9 3.3"/></svg></a>
 <section id="shelves" aria-labelledby="shelves-h"><h2 id="shelves-h">رفوف المكتبة</h2><div id="shelf-box"></div></section>
+<section id="stats" aria-labelledby="stats-h"><h2 id="stats-h">التطبيق بالأرقام</h2><div class="stat-grid" id="stat-grid"></div><p class="mu stat-note" id="stat-note"></p></section>
 </section>
  <section class="pg" id="index">
 <h2>الفهرس العام</h2><p class="mu">اختر مادة للبدء</p>
@@ -1396,6 +1405,36 @@ function setupPlayer(){const a=player(),rate=$('#fixed-rate');if([.75,1,1.25,1.5
 setupPlayer();
 const SHELF_TONES=['linear-gradient(160deg,#0f766e,#053a36)','linear-gradient(160deg,#1f3a8a,#0c1a45)','linear-gradient(160deg,#7c2d12,#3b1308)','linear-gradient(160deg,#4d3a8a,#1f1745)','linear-gradient(160deg,#14532d,#052e16)','linear-gradient(160deg,#7a1f33,#33090f)'];
 function shelfRow(title,items){const sec=document.createElement('div'),h=document.createElement('h3'),row=document.createElement('div');sec.className='shelf-wrap';h.textContent=title;row.className='shelf';row.tabIndex=0;row.setAttribute('role','group');row.setAttribute('aria-label',title+' — قابل للتمرير جانبيًا');items.forEach((it,i)=>{const b=document.createElement('button'),t=document.createElement('b'),u=document.createElement('span');b.type='button';b.className='spine';b.style.background=SHELF_TONES[i%SHELF_TONES.length];t.textContent=it.t;u.textContent=it.s||'';b.append(t,u);b.onclick=it.f;row.append(b);});sec.append(h,row);shelfLoop(row);return sec;}
+
+/* ===== إحصاءات التطبيق: تُحسب من البيانات نفسها فلا تحتاج تحديثًا يدويًا ===== */
+const fa=n=>Number(n).toLocaleString('ar-SA');
+async function statData(){
+ const L=T.flatMap(t=>t.L||[]);
+ const audio=L.filter(x=>typeof x.audio==='string'&&x.audio.trim()).length;
+ const video=L.reduce((n,x)=>n+(x.nativeVideo?1:0)+(x.thaiVideo?1:0)+(x.yt?1:0)+(Array.isArray(x.vids)?x.vids.length:0),0);
+ const series=Object.keys({...TRGROUPS,...NUMBERED_EXPLANATIONS}).length;
+ let arts=0,tot=null;
+ try{const a=await loadArt();if(a)arts=Array.isArray(a)?a.length:Object.keys(a).length;}catch(_){}
+ try{const r=await fetch(MUJAM_MANIFEST);if(r.ok)tot=(await r.json()).totals;}catch(_){}
+ const rows=[
+  ['الكتب المفرغة والمؤلَّفة',TRANS.length+BOOKS.length,`${fa(TRANS.length)} مفرَّغ، و${fa(BOOKS.length)} مؤلَّف`],
+  ['المقالات',arts,''],
+  ['الدروس المسموعة',audio,''],
+  ['المرئيات',video,''],
+  ['السلاسل العلمية',series,'شروح وكتب مرتبة'],
+  ['المسائل المربوطة',Object.keys(MASAIL_TOPICS).length,'بين الدروس والمصادر']
+ ];
+ if(tot){rows.push(['درسًا مقروءًا',tot.reader_lessons,'في القارئ الداخلي'],['فقرة مفرَّغة',tot.paragraphs,''],['مصطلحًا في المعجم',tot.terms,''],['موضعًا مفهرسًا',tot.hits,'للمصطلحات في الدروس']);}
+ return rows.filter(r=>r[1]>0);
+}
+async function paintStats(){
+ const box=$('#stat-grid');if(!box)return;let rows;try{rows=await statData();}catch(_){return;}
+ box.replaceChildren();const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,nums=[];
+ for(const [label,n,sub] of rows){const c=document.createElement('div');c.className='stat';const s1=document.createElement('small'),b=document.createElement('b'),e=document.createElement('em');s1.textContent=label;b.textContent=fa(reduce?n:0);e.textContent=sub;c.append(s1,b,e);box.append(c);nums.push([b,n]);}
+ if(reduce)return;
+ const run=()=>{const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/1400),ease=1-Math.pow(1-k,3);nums.forEach(([b,n])=>b.textContent=fa(Math.round(n*ease)));if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);};
+ new IntersectionObserver((en,ob)=>{if(en.some(x=>x.isIntersecting)){ob.disconnect();run();}},{threshold:.3}).observe(box);
+}
 function shelfLoop(row){
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  let P=0,x=0,last=0,hold=0,vis=false,ready=false;
@@ -1416,7 +1455,7 @@ function shelfLoop(row){
 }
 function paintShelves(){const box=$('#shelf-box');if(!box)return;const series={...TRGROUPS,...NUMBERED_EXPLANATIONS},groups=Object.keys(series).sort((a,b)=>series[a].number-series[b].number).filter(k=>TRANS.some(b=>explanationKey(b)===k)).map(g=>({t:explanationInfo(g).name,s:'مفرَّغ',f:()=>openTransGroup(g)})),single=TRANS.map((b,i)=>explanationKey(b)?null:{t:b.t,s:'مفرَّغ',f:()=>openTR(i)}).filter(Boolean);const _m=T.findIndex(t=>t.mediaLibrary),_th=T.findIndex(t=>t.thaiCollection);const _clips=_m>=0?T[_m].L.map((l,k)=>({t:l.t,s:'مقطع',f:()=>openLesson(_m,k)})):[];const _visit=_th>=0?[{t:T[_th].n,s:'٩ مقاطع',f:()=>openTopic(_th)}]:[];box.replaceChildren(shelfRow('المرئيات',[..._clips,..._visit]),shelfRow('الدروس المفرغة',[...groups,...single]),shelfRow('الكتب والمقالات والكلمات والمعاجم',[{t:'كتب الشيخ',s:'PDF',f:()=>openBooks()},{t:'المقالات',s:'نصوص',f:()=>openArticles()},{t:'كلمات الشيخ',s:'كلمات',f:()=>openTopic(Math.max(0,T.findIndex(x=>(x.n||'').startsWith('كلمات'))))},{t:'معجم المصطلحات',s:'فهرس',f:()=>openMujam()},{t:'فهرس المصادر',s:'الحائية',f:()=>openSources()},{t:'ربط المسائل',s:'خرائط',f:()=>openMasail()},{t:'الأسئلة المتكررة',s:'مواضع',f:()=>go('faq')}]));}
 function runSplash(){const sp=$('#splash');if(!sp)return;let dur=2000;try{const L=EDITOR_DATA.daily,now=new Date(),n=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000),q=L[n%L.length][3];if(q){$('#sp-q').textContent='«'+q+'»';$('#sp-k').hidden=false;sp.style.setProperty('--qs',q.length>90?'1.1em':'1.3em');dur=Math.min(4800,1800+q.length*24);}}catch(_){}try{sessionStorage.setItem('sp','1');}catch(_){}const quick=matchMedia('(prefers-reduced-motion:reduce)').matches;let done=false;const close=()=>{if(done)return;done=true;sp.classList.add('out');setTimeout(()=>sp.remove(),600);};sp.addEventListener('click',close);addEventListener('keydown',close,{once:true});sp.style.setProperty('--spd',(dur/1000)+'s');setTimeout(close,quick?600:dur);}
-paintShelves();setTimeout(runSplash,0);
+paintShelves();paintStats();setTimeout(runSplash,0);
 
 
 const HS_APPROVED={"transcripts/bulugh-taharah.json":{"1":"01","2":"02","4":"04","5":"05","6":"06","7":"07","8":"08","9":"09","10":"10","12":"12","13":"13","14":"14","15":"15","17":"17","18":"18","19":"19","20":"20","21":"26","22":"27-part1","23":"27-part2","24":"28","25":"29","26":"30","27":"31","29":"33","0":"context-sunnah"},"transcripts/bulugh-salah.json":{"0":"35","1":"36","2":"37","3":"38","4":"39","8":"43","10":"44","12":"45","14":"46","15":"47","17":"49","22":"54","23":"55","24":"56","25":"57","26":"58","27":"59","28":"60","29":"61","30":"62","31":"63","32":"64","33":"65","34":"66","35":"67","36":"68","38":"70","39":"71","40":"72","41":"73","42":"74","43":"75","44":"76","45":"77","47":"79","48":"80","49":"81"},"transcripts/bulugh-janaiz.json":{"0":"82","1":"83","2":"84","3":"85","4":"86","5":"87","6":"88","7":"89","8":"90"},"transcripts/bulugh-zakah.json":{"8":"100","9":"101","10":"102","0":"91","1":"92","2":"93","3":"94","4":"95","5":"96","6":"97","7":"98"},"transcripts/bulugh-siyam.json":{"0":"103","1":"104","2":"105","3":"108","4":"109","5":"111"},"transcripts/umdah-janaiz.json":{"1":"02","3":"04","4":"05"},"transcripts/bulugh-hajj.json":{"0":"21","1":"22","2":"23","3":"24"}};
