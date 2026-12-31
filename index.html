@@ -1457,7 +1457,51 @@ function shelfLoop(row){
  requestAnimationFrame(tick);
 }
 function paintShelves(){const box=$('#shelf-box');if(!box)return;const series={...TRGROUPS,...NUMBERED_EXPLANATIONS},groups=Object.keys(series).sort((a,b)=>series[a].number-series[b].number).filter(k=>TRANS.some(b=>explanationKey(b)===k)).map(g=>({t:explanationInfo(g).name,s:'مفرَّغ',f:()=>openTransGroup(g)})),single=TRANS.map((b,i)=>explanationKey(b)?null:{t:b.t,s:'مفرَّغ',f:()=>openTR(i)}).filter(Boolean);const _m=T.findIndex(t=>t.mediaLibrary),_th=T.findIndex(t=>t.thaiCollection);const _clips=_m>=0?T[_m].L.map((l,k)=>({t:l.t,s:'مقطع',f:()=>openLesson(_m,k)})):[];const _visit=_th>=0?[{t:T[_th].n,s:'٩ مقاطع',f:()=>openTopic(_th)}]:[];box.replaceChildren(shelfRow('المرئيات',[..._clips,..._visit]),shelfRow('الدروس المفرغة',[...groups,...single]),shelfRow('الكتب والمقالات والكلمات والمعاجم',[{t:'كتب الشيخ',s:'PDF',f:()=>openBooks()},{t:'المقالات',s:'نصوص',f:()=>openArticles()},{t:'كلمات الشيخ',s:'كلمات',f:()=>openTopic(Math.max(0,T.findIndex(x=>(x.n||'').startsWith('كلمات'))))},{t:'معجم المصطلحات',s:'فهرس',f:()=>openMujam()},{t:'فهرس المصادر',s:'الحائية',f:()=>openSources()},{t:'ربط المسائل',s:'خرائط',f:()=>openMasail()},{t:'الأسئلة المتكررة',s:'مواضع',f:()=>go('faq')}]));}
-function runSplash(){const sp=$('#splash');if(!sp)return;let dur=2000;try{const L=EDITOR_DATA.daily,now=new Date(),n=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000),q=L[n%L.length][3];if(q){$('#sp-q').textContent='«'+q+'»';$('#sp-k').hidden=false;sp.style.setProperty('--qs',q.length>90?'1.1em':'1.3em');dur=Math.min(4800,1800+q.length*24);}}catch(_){}try{sessionStorage.setItem('sp','1');}catch(_){}const quick=matchMedia('(prefers-reduced-motion:reduce)').matches;let done=false;const close=()=>{if(done)return;done=true;sp.classList.add('out');setTimeout(()=>sp.remove(),600);};sp.addEventListener('click',close);addEventListener('keydown',close,{once:true});sp.style.setProperty('--spd',(dur/1000)+'s');setTimeout(close,quick?600:dur);}
+
+/* ===== عنوان الرئيسية: جزيئات تتجمّع وتكتب العنوان ثم يثبت كما هو ===== */
+let hpBusy=false;
+function heroParticles(force){
+ const h1=$('.hero h1'),hero=$('.hero');
+ if(!h1||!hero||hpBusy||!$('#home').classList.contains('on'))return;
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ if(!force){try{if(sessionStorage.getItem('hp'))return;sessionStorage.setItem('hp','1');}catch(_){}}
+ const hr=hero.getBoundingClientRect();if(hr.bottom<0||hr.top>innerHeight)return;
+ hpBusy=true;
+ const cs=getComputedStyle(h1),col=cs.color,ac=getComputedStyle(document.documentElement).getPropertyValue('--ac').trim()||col,ac2=getComputedStyle(document.documentElement).getPropertyValue('--ac2').trim()||ac;
+ const box=h1.getBoundingClientRect(),pad=14,W=Math.ceil(box.width)+pad*2,H=Math.ceil(box.height)+pad*2,dpr=Math.min(2,devicePixelRatio||1);
+ // نقيس كل كلمة في مكانها الفعلي، فيطابق ما تكتبه الجزيئات النصَّ الحقيقي
+ const o=document.createElement('canvas');o.width=W*2;o.height=H*2;const g=o.getContext('2d',{willReadFrequently:true});g.scale(2,2);
+ g.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;g.direction='rtl';g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#000';
+ const walker=document.createTreeWalker(h1,NodeFilter.SHOW_TEXT);let node;
+ while(node=walker.nextNode()){const t=node.textContent;const re=/\S+/g;let m;while(m=re.exec(t)){const r=document.createRange();r.setStart(node,m.index);r.setEnd(node,m.index+m[0].length);const rc=r.getClientRects()[0];if(!rc)continue;const mt=g.measureText(m[0]);const asc=mt.fontBoundingBoxAscent||parseFloat(cs.fontSize)*.9;g.fillText(m[0],rc.left-box.left+pad+rc.width/2,rc.top-box.top+pad+(rc.height-(asc+(mt.fontBoundingBoxDescent||0)))/2+asc);}}
+ const W2=W*2,d=g.getImageData(0,0,W2,H*2).data;let P=[],sd=1;
+ for(;sd<=3;sd++){P=[];for(let y=0;y<H*2;y+=sd)for(let x=0;x<W2;x+=sd)if(d[(y*W2+x)*4+3]>90)P.push([x/2,y/2]);if(P.length<=12000)break;}
+ const DOT=sd*.5*1.35;
+ const cv=document.createElement('canvas');cv.width=W*dpr;cv.height=H*dpr;cv.setAttribute('aria-hidden','true');
+ cv.style.cssText=`position:absolute;pointer-events:none;width:${W}px;height:${H}px;left:${box.left-hr.left-pad}px;top:${box.top-hr.top-pad}px;z-index:2`;
+ const prevPos=getComputedStyle(hero).position;if(prevPos==='static')hero.style.position='relative';
+ hero.append(cv);h1.style.transition='none';h1.style.opacity='0';
+ const c=cv.getContext('2d');c.scale(dpr,dpr);
+ const COL=[col,col,ac,ac2],clamp=(v)=>Math.min(1,Math.max(0,v)),io=x=>x<.5?4*x**3:1-((-2*x+2)**3)/2,mix=(a,b,k)=>a+(b-a)*k;
+ const cx=W/2,cy=H/2,N=P.length,T0=performance.now(),GATHER=1.5,HOLD=2.8,FADE=.6;
+ const fin=()=>{cv.remove();h1.style.transition='';h1.style.opacity='';if(prevPos==='static')hero.style.position='';hpBusy=false;};
+ const frame=now=>{
+  const t=(now-T0)/1000;c.clearRect(0,0,W,H);
+  const k0=clamp((t-HOLD)/FADE);
+  h1.style.opacity=String(io(k0));
+  c.globalAlpha=1-io(clamp((t-HOLD-.1)/FADE));
+  for(let i=0;i<N;i++){
+   const [x,y]=P[i],a=i*2.399,r=60+(i*37)%Math.max(W*.5,160),k=io(clamp((t-.15-(i%60)/110)/GATHER));
+   const sx=cx+Math.cos(a+t*.9)*r*1.25,sy=cy+Math.sin(a+t*.9)*r*.55;
+   c.fillStyle=COL[i%4];c.fillRect(mix(sx,x,k),mix(sy,y,k),mix(1.6,DOT,k),mix(1.6,DOT,k));
+  }
+  c.globalAlpha=1;
+  if(t<HOLD+FADE+.2)requestAnimationFrame(frame);else fin();
+ };
+ requestAnimationFrame(frame);
+}
+document.addEventListener('click',e=>{if(e.target.closest('.hero .ring'))heroParticles(true);});
+function runSplash(){const sp=$('#splash');if(!sp){heroParticles();return;}let dur=2000;try{const L=EDITOR_DATA.daily,now=new Date(),n=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000),q=L[n%L.length][3];if(q){$('#sp-q').textContent='«'+q+'»';$('#sp-k').hidden=false;sp.style.setProperty('--qs',q.length>90?'1.1em':'1.3em');dur=Math.min(4800,1800+q.length*24);}}catch(_){}try{sessionStorage.setItem('sp','1');}catch(_){}const quick=matchMedia('(prefers-reduced-motion:reduce)').matches;let done=false;const close=()=>{if(done)return;done=true;sp.classList.add('out');setTimeout(()=>sp.remove(),600);setTimeout(()=>heroParticles(),380);};sp.addEventListener('click',close);addEventListener('keydown',close,{once:true});sp.style.setProperty('--spd',(dur/1000)+'s');setTimeout(close,quick?600:dur);}
 paintShelves();paintStats();setTimeout(runSplash,0);
 
 
