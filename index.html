@@ -337,6 +337,7 @@ html[data-reader-quiet=warm] body{--bg:#f5ead4;--tx:#382b20;--mu:#5b4936;--card:
 @media(prefers-reduced-motion:reduce){.stat b{animation:none}}
 .stat-note{text-align:center;font-size:.8em;margin-top:10px}
 .stat.wide{grid-column:1/-1}.stat.wide b{font-size:calc(2.9rem * var(--ui-factor,1))}
+.owner-card{border:1px dashed var(--ac);border-radius:16px;padding:12px;margin:0 0 14px;background:color-mix(in srgb,var(--ac) 7%,transparent)}.owner-card h3{margin:0 0 8px;font-size:.95em;color:var(--ac)}.owner-card .stat-grid{grid-template-columns:repeat(2,1fr)}.owner-card .stat b{font-size:calc(2rem * var(--ui-factor,1))}.owner-card small.err{color:var(--mu);display:block;line-height:1.7;min-height:0}.owner-off{margin-top:8px;font-size:.82em}
 </style>
 </head>
 <body>
@@ -378,7 +379,7 @@ html[data-reader-quiet=warm] body{--bg:#f5ead4;--tx:#382b20;--mu:#5b4936;--card:
 <button type="button" class="card" id="mujam-home" onclick="openMujam()"><span><strong>معجم المصطلحات العلمية</strong><small>فهرس ألفبائي لصيغ الكلمات ومواضعها</small></span><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h6c2 0 3 1 3 3v14c0-2-1-3-3-3H3zM21 4h-6c-2 0-3 1-3 3v14c0-2 1-3 3-3h6zM6 8h2m-2 4h2m8-4h2m-2 4h2"/></svg></button>
 <a class="card maps-home" id="maps-home" href="./#maps" onclick="if(event.button||event.ctrlKey||event.metaKey||event.shiftKey)return;event.preventDefault();openNativeMala()"><span><strong>خرائط الدروس الذهنية</strong><small>خرائط تربط مسائل الدروس ببعضها</small></span><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.6"/><circle cx="4.5" cy="6" r="1.8"/><circle cx="19.5" cy="6" r="1.8"/><circle cx="5" cy="19" r="1.8"/><circle cx="19" cy="18" r="1.8"/><path d="M10 10.5 5.8 7.2M14 10.5l4.2-3.3M10.2 13.6 6.3 17.6M13.8 13.5l3.9 3.3"/></svg></a>
 <section id="shelves" aria-labelledby="shelves-h"><h2 id="shelves-h">رفوف المكتبة</h2><div id="shelf-box"></div></section>
-<section id="stats" aria-labelledby="stats-h"><h2 id="stats-h">التطبيق بالأرقام</h2><div class="stat-grid" id="stat-grid"></div><p class="mu stat-note" id="stat-note"></p></section>
+<section id="stats" aria-labelledby="stats-h"><h2 id="stats-h">التطبيق بالأرقام</h2><div id="owner-box" hidden></div><div class="stat-grid" id="stat-grid"></div><p class="mu stat-note" id="stat-note"></p></section>
 </section>
  <section class="pg" id="index">
 <h2>الفهرس العام</h2><p class="mu">اختر مادة للبدء</p>
@@ -1438,6 +1439,29 @@ async function paintStats(){
  const run=()=>{const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/1400),ease=1-Math.pow(1-k,3);nums.forEach(([b,n])=>b.textContent=fa(Math.round(n*ease)));if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);};
  new IntersectionObserver((en,ob)=>{if(en.some(x=>x.isIntersecting)){ob.disconnect();run();}},{threshold:.3}).observe(box);
 }
+
+/* ===== زيارات التطبيق: تظهر لصاحب التطبيق وحده على جهازه ===== */
+const GC_BASE='https://abuhani.goatcounter.com/counter/TOTAL.json';
+const ownerOn=()=>{try{return localStorage.getItem('owner-v1')==='1';}catch(_){return false;}};
+function setOwner(on){try{if(on){localStorage.setItem('owner-v1','1');localStorage.setItem('skipgc','t');}else{localStorage.removeItem('owner-v1');localStorage.removeItem('skipgc');}}catch(_){}paintOwner();}
+const ymd=d=>{const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;};
+async function gcCount(qs){const r=await fetch(GC_BASE+(qs?'?'+qs:''),{cache:'no-store'});if(!r.ok)throw new Error(r.status);const j=await r.json();return{n:parseInt(String(j.count).replace(/[^\d]/g,''),10)||0,u:parseInt(String(j.count_unique||'').replace(/[^\d]/g,''),10)||0};}
+async function paintOwner(){
+ const box=$('#owner-box');if(!box)return;
+ if(!ownerOn()){box.hidden=true;box.replaceChildren();return;}
+ box.hidden=false;box.replaceChildren();
+ const card=document.createElement('div');card.className='owner-card';const h=document.createElement('h3');h.textContent='زيارات التطبيق — تظهر لك وحدك على هذا الجهاز';const grid=document.createElement('div');grid.className='stat-grid';card.append(h,grid);box.append(card);
+ const now=new Date(),t=ymd(now),y=ymd(new Date(now-864e5)),w=ymd(new Date(now-6*864e5));
+ const jobs=[['اليوم',`start=${t}&end=${t}`],['أمس',`start=${y}&end=${y}`],['آخر ٧ أيام',`start=${w}&end=${t}`],['المجموع الكلي','']];
+ try{
+  const res=await Promise.all(jobs.map(j=>gcCount(j[1])));
+  jobs.forEach((j,i)=>{const c=document.createElement('div');c.className='stat';const s1=document.createElement('small'),b=document.createElement('b'),e=document.createElement('em');s1.textContent=j[0];b.textContent=fa(res[i].n);e.textContent=res[i].u?`${fa(res[i].u)} زائرًا مختلفًا`:'';c.append(s1,b,e);grid.append(c);});
+ }catch(_){const p=document.createElement('small');p.className='err';p.textContent='تعذّر جلب الأرقام. في لوحة GoatCounter افتح Settings ثم فعّل الخيار «Allow adding visitor counts on your website» واحفظ، ثم أعد فتح التطبيق.';grid.replaceWith(p);}
+ const off=document.createElement('button');off.type='button';off.className='btn o owner-off';off.textContent='إخفاء هذه البطاقة';off.onclick=()=>setOwner(false);card.append(off);
+}
+(()=>{let n=0,tm=0;document.addEventListener('click',e=>{if(!e.target.closest('#stats-h'))return;n++;clearTimeout(tm);tm=setTimeout(()=>n=0,4000);if(n>=7){n=0;setOwner(!ownerOn());}});
+ if(location.hash==='#owner'){setOwner(true);history.replaceState(null,'',location.pathname+location.search);}
+})();
 function shelfLoop(row){
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  let P=0,x=0,last=0,hold=0,vis=false,ready=false;
@@ -1502,7 +1526,7 @@ function heroParticles(force){
 }
 document.addEventListener('click',e=>{if(e.target.closest('.hero .ring'))heroParticles(true);});
 function runSplash(){const sp=$('#splash');if(!sp){heroParticles();return;}let dur=2000;try{const L=EDITOR_DATA.daily,now=new Date(),n=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000),q=L[n%L.length][3];if(q){$('#sp-q').textContent='«'+q+'»';$('#sp-k').hidden=false;sp.style.setProperty('--qs',q.length>90?'1.1em':'1.3em');dur=Math.min(4800,1800+q.length*24);}}catch(_){}try{sessionStorage.setItem('sp','1');}catch(_){}const quick=matchMedia('(prefers-reduced-motion:reduce)').matches;let done=false;const close=()=>{if(done)return;done=true;sp.classList.add('out');setTimeout(()=>sp.remove(),600);setTimeout(()=>heroParticles(),380);};sp.addEventListener('click',close);addEventListener('keydown',close,{once:true});sp.style.setProperty('--spd',(dur/1000)+'s');setTimeout(close,quick?600:dur);}
-paintShelves();paintStats();setTimeout(runSplash,0);
+paintShelves();paintStats();paintOwner();setTimeout(runSplash,0);
 
 
 const HS_APPROVED={"transcripts/bulugh-taharah.json":{"1":"01","2":"02","4":"04","5":"05","6":"06","7":"07","8":"08","9":"09","10":"10","12":"12","13":"13","14":"14","15":"15","17":"17","18":"18","19":"19","20":"20","21":"26","22":"27-part1","23":"27-part2","24":"28","25":"29","26":"30","27":"31","29":"33","0":"context-sunnah"},"transcripts/bulugh-salah.json":{"0":"35","1":"36","2":"37","3":"38","4":"39","8":"43","10":"44","12":"45","14":"46","15":"47","17":"49","22":"54","23":"55","24":"56","25":"57","26":"58","27":"59","28":"60","29":"61","30":"62","31":"63","32":"64","33":"65","34":"66","35":"67","36":"68","38":"70","39":"71","40":"72","41":"73","42":"74","43":"75","44":"76","45":"77","47":"79","48":"80","49":"81"},"transcripts/bulugh-janaiz.json":{"0":"82","1":"83","2":"84","3":"85","4":"86","5":"87","6":"88","7":"89","8":"90"},"transcripts/bulugh-zakah.json":{"8":"100","9":"101","10":"102","0":"91","1":"92","2":"93","3":"94","4":"95","5":"96","6":"97","7":"98"},"transcripts/bulugh-siyam.json":{"0":"103","1":"104","2":"105","3":"108","4":"109","5":"111"},"transcripts/umdah-janaiz.json":{"1":"02","3":"04","4":"05"},"transcripts/bulugh-hajj.json":{"0":"21","1":"22","2":"23","3":"24"}};
